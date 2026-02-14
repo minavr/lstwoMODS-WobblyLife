@@ -24,6 +24,7 @@ public class RaceJobManager : BaseJobManager
         objects.Add(title.gameObject);
             
         var lapsLIB = ui.CreateLIBTrio("Set Laps", "lapsLIB", "1");
+        moneyInput = lapsLIB.Input;
         lapsLIB.Input.Component.characterValidation = InputField.CharacterValidation.Integer;
         lapsLIB.Button.OnClick = () => SetLaps(int.Parse(lapsLIB.Input.Text));
         objects.Add(lapsLIB.Root);

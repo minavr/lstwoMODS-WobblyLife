@@ -27,13 +27,15 @@ public class GarbageJobManager : BaseJobManager
         objects.Add(title.gameObject);
             
         var moneyLIB = ui.CreateLIBTrio("Set Money Earned", "moneyLIB", "0");
+        moneyInput = moneyLIB.Input;
         moneyLIB.Input.Component.characterValidation = InputField.CharacterValidation.Integer;
         moneyLIB.Button.OnClick = () => SetMoneyEarned(int.Parse(moneyLIB.Input.Text));
         objects.Add(moneyLIB.Root);
 
         objects.Add(ui.AddSpacer(5));
-            
+
         var moneyPerBagLIB = ui.CreateLIBTrio("Set Money Per Bag", "moneyPerBagLIB", "5");
+        moneyPerBagInput = moneyPerBagLIB.Input;
         moneyPerBagLIB.Input.Component.characterValidation = InputField.CharacterValidation.Integer;
         moneyPerBagLIB.Button.OnClick = () => SetMoneyPerBag(int.Parse(moneyPerBagLIB.Input.Text));
         objects.Add(moneyPerBagLIB.Root);

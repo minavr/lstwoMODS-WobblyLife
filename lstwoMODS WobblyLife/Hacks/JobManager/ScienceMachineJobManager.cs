@@ -24,6 +24,7 @@ public class ScienceMachineJobManager : BaseJobManager
         objects.Add(title.gameObject);
             
         var moneyPerDeliveredLIB = ui.CreateLIBTrio("Set Money Per Delivered Pipe", "moneyPerDeliveredLIB", "10");
+        moneyInput = moneyPerDeliveredLIB.Input;
         moneyPerDeliveredLIB.Input.Component.characterValidation = InputField.CharacterValidation.Integer;
         moneyPerDeliveredLIB.Button.OnClick = () => SetMoney(int.Parse(moneyPerDeliveredLIB.Input.Text));
         objects.Add(moneyPerDeliveredLIB.Root);

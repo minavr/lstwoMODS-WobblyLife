@@ -24,6 +24,7 @@ public class PowerPlantJobManager : BaseJobManager
         objects.Add(title.gameObject);
             
         var moneyLIB = ui.CreateLIBTrio("Set Money Per Barrel", "moneyLIB", "10");
+        moneyInput = moneyLIB.Input;
         moneyLIB.Input.Component.characterValidation = InputField.CharacterValidation.Integer;
         moneyLIB.Button.OnClick = () => SetMoneyPerBarrel(int.Parse(moneyLIB.Input.Text));
         objects.Add(moneyLIB.Root);

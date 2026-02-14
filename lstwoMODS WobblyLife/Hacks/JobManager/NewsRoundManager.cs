@@ -24,6 +24,7 @@ public class NewsRoundManager : BaseJobManager
         objects.Add(title.gameObject);
             
         var moneyLIB = ui.CreateLIBTrio("Set Current Money Per Player", "moneyLIB", "30");
+        moneyInput = moneyLIB.Input;
         moneyLIB.Input.Component.characterValidation = InputField.CharacterValidation.Integer;
         moneyLIB.Button.OnClick = () => SetMoney(int.Parse(moneyLIB.Input.Text));
         objects.Add(moneyLIB.Root);

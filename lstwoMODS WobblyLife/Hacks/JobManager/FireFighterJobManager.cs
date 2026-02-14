@@ -24,6 +24,7 @@ public class FireFighterJobManager : BaseJobManager
         objects.Add(title.gameObject);
             
         var moneyLIB = ui.CreateLIBTrio("Set Money Per Flame", "moneyLIB", "5");
+        moneyInput = moneyLIB.Input;
         moneyLIB.Input.Component.characterValidation = InputField.CharacterValidation.Integer;
         moneyLIB.Button.OnClick = () => SetMoneyPerFlame(int.Parse(moneyLIB.Input.Text));
         objects.Add(moneyLIB.Root);
