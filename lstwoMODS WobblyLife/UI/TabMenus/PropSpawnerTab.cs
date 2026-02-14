@@ -483,34 +483,25 @@ public class PropSpawnerTab : TabWithIcon
 
     private void TryInstantiatePrefab(string address, Vector3 position)
     {
-        if(!address.EndsWith(".prefab"))
+        // Strip .prefab extension if present
+        if(address.EndsWith(".prefab"))
         {
-            address += ".prefab";
+            address = address.Substring(0, address.Length - ".prefab".Length);
         }
 
-        if(address.StartsWith("Assets/Content/"))
+        // Strip path prefix — game catalog uses flat names (e.g. "Artifact_AncientFossils_Ammonite")
+        int lastSlash = address.LastIndexOf('/');
+        if (lastSlash >= 0)
         {
-            address = address.Substring("Assets/Content/".Length);
+            address = address.Substring(lastSlash + 1);
         }
 
         NetworkPrefab.SpawnNetworkPrefab(address, (behavior) =>
         {
-            if (behavior == null)
-            {
-                NetworkPrefab.SpawnNetworkPrefab("Assets/Content/" + address, (behavior) =>
-                {
-                    if (behavior != null)
-                    {
-                        lastSpawnedProp = behavior.gameObject;
-                    }
-
-                }, position);
-            }
-            else
+            if (behavior != null)
             {
                 lastSpawnedProp = behavior.gameObject;
             }
-
         }, position, bSendTransform: true);
     }
 
