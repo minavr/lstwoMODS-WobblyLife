@@ -71,9 +71,9 @@ public class PlayerTracker : GameObjectTracker
 
         foreach (var body in trackedObjects)
         {
-            var controller = controllerCache[body];
-                
-            if (!body || !controller)
+            // Indexing the dictionary directly threw KeyNotFoundException when the
+            // controller cache had not yet been populated for this body.
+            if (!controllerCache.TryGetValue(body, out var controller) || !body || !controller)
             {
                 continue;
             }

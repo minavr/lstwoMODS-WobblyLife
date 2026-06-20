@@ -16,7 +16,56 @@ public class GameObjectTracker
     protected Camera mainCamera;
     protected Rigidbody playerHipRb;
     
-    protected Material lineMaterial = new(Shader.Find("Unlit/Color"));
+    // Resolve the line-drawing material lazily and null-safely. The legacy
+    // built-in "Unlit/Color" shader can be stripped/renamed by a Unity engine
+    // upgrade (Wobbly Life 1.* "Space Update"), making Shader.Find return null.
+    // An eager `new Material(null)` here threw inside ESPManager's static ctor and
+    // permanently faulted the whole ESP type (flooding the log on every spawn).
+    private static readonly string[] LineShaderCandidates =
+    {
+        "Hidden/Internal-Colored", // engine-guaranteed, ideal for GL line drawing
+        "Unlit/Color",
+        "Sprites/Default",
+        "Legacy Shaders/Diffuse"
+    };
+
+    private static Material _sharedLineMaterial;
+    private static bool _lineMaterialResolved;
+
+    protected Material lineMaterial => GetLineMaterial();
+
+    private static Material GetLineMaterial()
+    {
+        if (_lineMaterialResolved)
+        {
+            return _sharedLineMaterial; // may be null; callers guard
+        }
+        _lineMaterialResolved = true;
+
+        Shader shader = null;
+        foreach (var name in LineShaderCandidates)
+        {
+            shader = Shader.Find(name);
+            if (shader != null)
+            {
+                break;
+            }
+        }
+
+        if (shader == null)
+        {
+            Debug.LogWarning("[lstwoMODS ESP] No usable line shader found; ESP lines/boxes disabled. Tried: "
+                             + string.Join(", ", LineShaderCandidates));
+            return null;
+        }
+
+        _sharedLineMaterial = new Material(shader) { hideFlags = HideFlags.HideAndDontSave };
+        _sharedLineMaterial.SetInt("_SrcBlend", (int)UnityEngine.Rendering.BlendMode.SrcAlpha);
+        _sharedLineMaterial.SetInt("_DstBlend", (int)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
+        _sharedLineMaterial.SetInt("_Cull", (int)UnityEngine.Rendering.CullMode.Off);
+        _sharedLineMaterial.SetInt("_ZWrite", 0);
+        return _sharedLineMaterial;
+    }
 
     public virtual void RefreshCache()
     {
@@ -158,6 +207,12 @@ public class GameObjectTracker
 
     protected virtual void DrawLine(Vector3 worldStart, Vector3 worldEnd, Color color)
     {
+        var mat = lineMaterial;
+        if (!mat || !mainCamera)
+        {
+            return; // shader missing or no camera -> skip silently, never throw
+        }
+
         var screenStart = mainCamera.WorldToScreenPoint(worldStart);
         var screenEnd = mainCamera.WorldToScreenPoint(worldEnd);
 
@@ -171,12 +226,16 @@ public class GameObjectTracker
 
         GL.PushMatrix();
         GL.LoadOrtho();
-        
-        lineMaterial.SetColor("_Color", color);
-        lineMaterial.SetPass(0);
-        
+
+        if (mat.HasProperty("_Color"))
+        {
+            mat.SetColor("_Color", color); // works on Unlit/Color; harmless otherwise
+        }
+        mat.SetPass(0);
+
         GL.Begin(GL.LINES);
 
+        GL.Color(color); // robust per-line color for Hidden/Internal-Colored
         GL.Vertex(normalizedStart);
         GL.Vertex(normalizedEnd);
 

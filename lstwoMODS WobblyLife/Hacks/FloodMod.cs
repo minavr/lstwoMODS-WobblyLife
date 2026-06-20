@@ -57,26 +57,55 @@ public class FloodMod : BaseHack
 
         ui.AddSpacer(6);
 
-        ui.CreateLBBTrio("Flood Controls", "lstwo.FloodMod.Controls", () => { FloodManager.Instance.ServerStartFlood(); }, "Start Flood", "lstwo.FloodMod.StartFlood", 
-            () => { FloodManager.Instance.ServerEndFlood(); }, "End Flood", "lstwo.FloodMod.EndFlood");
+        ui.CreateLBBTrio("Flood Controls", "lstwo.FloodMod.Controls", () => { FloodManager.Instance?.ServerStartFlood(); }, "Start Flood", "lstwo.FloodMod.StartFlood",
+            () => { FloodManager.Instance?.ServerEndFlood(); }, "End Flood", "lstwo.FloodMod.EndFlood");
 
         ui.AddSpacer(6);
 
-        SceneManager.sceneLoaded += (scene, loadMode) =>
+        // Idempotent registration: ConstructUI may run more than once, and the old
+        // inline lambda was added every time and never removed (handler leak).
+        SceneManager.sceneLoaded -= OnSceneLoaded;
+        SceneManager.sceneLoaded += OnSceneLoaded;
+    }
+
+    private static void OnSceneLoaded(Scene scene, LoadSceneMode loadMode)
+    {
+        if (loadMode == LoadSceneMode.Additive || scene.name != "WobblyIsland")
         {
-            if (loadMode == LoadSceneMode.Additive || scene.name != "WobblyIsland")
+            return;
+        }
+
+        try
+        {
+            // FloodManager.Instance is never created anywhere in the mod, so it was
+            // null here and the old code NRE'd on every island load. Guard it.
+            var manager = FloodManager.Instance;
+            if (manager == null)
+            {
+                Debug.LogWarning("[lstwoMODS FloodMod] FloodManager.Instance is null; flood plane not set up for this scene.");
+                return;
+            }
+
+            isFlooding = false;
+
+            var behavior = manager.CreateFloodPlane();
+            if (!behavior)
+            {
+                return; // water/weather hierarchy not found (renamed in 1.*) -> skip
+            }
+
+            var hawk = HawkNetworkManager.DefaultInstance;
+            if (hawk == null)
             {
                 return;
             }
 
-            var behavior = FloodManager.Instance.CreateFloodPlane();
-            isFlooding = false;
-
-            if (behavior)
-            {
-                HawkNetworkManager.DefaultInstance.Assign(behavior);
-            }
-        };
+            hawk.Assign(behavior);
+        }
+        catch (Exception ex)
+        {
+            Debug.LogError("[lstwoMODS FloodMod] OnSceneLoaded failed: " + ex.Message);
+        }
     }
 
     public override void RefreshUI()

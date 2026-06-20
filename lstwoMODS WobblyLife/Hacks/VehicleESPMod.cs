@@ -56,19 +56,44 @@ public class VehicleESPMod : BaseHack
 
     public class Patches
     {
+        private static bool _loggedEspError;
+
+        // Defense-in-depth: an ESP failure must never break the patched game
+        // method or flood the log. Swallow, log once, and let the game run.
+        private static void LogEspErrorOnce(string what, System.Exception e)
+        {
+            if (_loggedEspError) return;
+            _loggedEspError = true;
+            Debug.LogWarning("[lstwoMODS ESP] " + what + " failed (further errors suppressed): " + e.Message);
+        }
+
         [HarmonyPatch(typeof(PlayerVehicle), "OnEnable")]
         [HarmonyPrefix]
         private static bool PlayerVehicleOnEnablePatch(ref PlayerVehicle __instance)
         {
-            ESPManager.vehicleTracker.AddTrackedObject(__instance.gameObject);
+            try
+            {
+                ESPManager.vehicleTracker.AddTrackedObject(__instance.gameObject);
+            }
+            catch (System.Exception e)
+            {
+                LogEspErrorOnce("vehicle track", e);
+            }
             return true;
         }
-        
+
         [HarmonyPatch(typeof(PlayerVehicle), "OnDestroy")]
         [HarmonyPrefix]
         private static bool PlayerVehicleOnDestroyPatch(ref PlayerVehicle __instance)
         {
-            ESPManager.vehicleTracker.RemoveTrackedObject(__instance.gameObject);
+            try
+            {
+                ESPManager.vehicleTracker.RemoveTrackedObject(__instance.gameObject);
+            }
+            catch (System.Exception e)
+            {
+                LogEspErrorOnce("vehicle untrack", e);
+            }
             return true;
         }
     }

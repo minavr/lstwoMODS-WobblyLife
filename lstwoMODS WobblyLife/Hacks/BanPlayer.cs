@@ -16,7 +16,13 @@ public class BanPlayer : PlayerBasedHack
     {
         SteamP2PNetworkManager.SteamInstance.onPlayerConnected += connection =>
         {
-            var steamConnection = (SteamConnection)connection;
+            // In offline/solo play the connection is a plain HawkConnection (a fake
+            // local connection), not a SteamConnection — the old hard cast threw
+            // InvalidCastException on every solo game start. Nothing to ban locally.
+            if (connection is not SteamConnection steamConnection)
+            {
+                return;
+            }
 
             if (PermanentlyBannedPlayers.Value.Select(x => x.Key).Contains(steamConnection.steamId) ||
                 SessionBannedPlayerIDs.Select(x => x.Key).Contains(steamConnection.steamId))
@@ -31,18 +37,22 @@ public class BanPlayer : PlayerBasedHack
 
         ui.CreateLBBTrio("Ban Player", "net.lstwo.banplayer", () =>
         {
-            var steamConnection = (SteamConnection)Player.Controller.networkObject.GetOwner();
-            var steamId = steamConnection.steamId;
-            var name = steamConnection.Name;
-            SessionBannedPlayerIDs.Add(new(steamId, name));
-        }, 
+            // GetOwner() returns HawkConnection; for a local/solo owner it is not a
+            // SteamConnection, so guard instead of hard-casting (no one to ban offline).
+            if (Player.Controller.networkObject.GetOwner() is not SteamConnection steamConnection)
+            {
+                return;
+            }
+            SessionBannedPlayerIDs.Add(new(steamConnection.steamId, steamConnection.Name));
+        },
             "Ban for Session", "net.lstwo.banplayer.session", () =>
         {
-            var steamConnection = (SteamConnection)Player.Controller.networkObject.GetOwner();
-            var steamId = steamConnection.steamId;
-            var name = steamConnection.Name;
-            PermanentlyBannedPlayers.Value.AddItem(new(steamId, name));
-        }, 
+            if (Player.Controller.networkObject.GetOwner() is not SteamConnection steamConnection)
+            {
+                return;
+            }
+            PermanentlyBannedPlayers.Value.AddItem(new(steamConnection.steamId, steamConnection.Name));
+        },
             "Ban Permanently", "net.lstwo.banplayer.permanent");
         
         ui.AddSpacer(6);

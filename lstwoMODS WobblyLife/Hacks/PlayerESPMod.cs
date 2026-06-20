@@ -47,11 +47,23 @@ public class PlayerESPMod : BaseHack
     
     public class Patches
     {
+        private static bool _loggedEspError;
+
         [HarmonyPatch(typeof(PlayerBody), "Awake")]
         [HarmonyPostfix]
         private static void PlayerBodyAwakePatch(ref PlayerBody __instance)
         {
-            ESPManager.playerTracker.AddTrackedObject(__instance);
+            // Defense-in-depth: never let an ESP failure flood the log or break Awake.
+            try
+            {
+                ESPManager.playerTracker.AddTrackedObject(__instance);
+            }
+            catch (System.Exception e)
+            {
+                if (_loggedEspError) return;
+                _loggedEspError = true;
+                Debug.LogWarning("[lstwoMODS ESP] player track failed (further errors suppressed): " + e.Message);
+            }
         }
     }
 }
