@@ -58,7 +58,7 @@ public class FloodMod : BaseHack
         ui.AddSpacer(6);
 
         ui.CreateLBBTrio("Flood Controls", "lstwo.FloodMod.Controls", StartFloodClicked, "Start Flood", "lstwo.FloodMod.StartFlood",
-            () => { FloodManager.Instance?.ServerEndFlood(); }, "End Flood", "lstwo.FloodMod.EndFlood");
+            () => { FloodManager.Instance?.EndFlood(); }, "End Flood", "lstwo.FloodMod.EndFlood");
 
         ui.AddSpacer(6);
     }
@@ -81,7 +81,7 @@ public class FloodMod : BaseHack
             return;
         }
 
-        manager.ServerStartFlood();
+        manager.StartFlood();
     }
 
     private static bool _assignRequested;
@@ -107,14 +107,16 @@ public class FloodMod : BaseHack
             // scene so Hawk's registration batch services it.
             var go = new GameObject("lstwo.FloodManager");
             go.AddComponent<FloodManager>(); // Awake sets FloodManager.Instance
-            Debug.Log("[lstwoMODS FloodMod] FloodManager created; requesting networking...");
+            Debug.Log("[lstwoMODS FloodMod] FloodManager created.");
         }
 
         var manager = FloodManager.Instance;
         var hawk = HawkNetworkManager.DefaultInstance;
 
-        // Assign exactly once per manager instance (avoids duplicate queue entries).
-        if (manager != null && hawk != null && !_assignRequested)
+        // Only network it for online play. Solo/offline drives the flood locally and
+        // needs no networkObject — and Hawk won't initialize a runtime-added behaviour
+        // after the server is already up anyway. Assign at most once per instance.
+        if (manager != null && hawk != null && !hawk.IsOffline() && !_assignRequested)
         {
             _assignRequested = true;
             hawk.Assign(manager);
@@ -172,6 +174,75 @@ public class FloodMod : BaseHack
             RPC_START_FLOOD = networkObject.RegisterRPC(ClientStartFlood);
             RPC_END_FLOOD = networkObject.RegisterRPC(ClientEndFlood);
             RPC_CHANGE_FLOOD_SPEED = networkObject.RegisterRPC(ClientChangeFloodSpeed);
+        }
+
+        // Unified entry used by the UI. In solo/offline there is no networking (and Hawk
+        // won't initialize a runtime-added behaviour after the server is already up), so
+        // drive the flood locally — no networkObject/RPCs needed. An online host keeps
+        // the networked path so remote clients stay in sync.
+        public void StartFlood()
+        {
+            if (isFlooding || floodWaterPlane == null)
+            {
+                return;
+            }
+
+            var hawk = HawkNetworkManager.DefaultInstance;
+            if (hawk == null || hawk.IsOffline())
+            {
+                isFlooding = true;
+                floodWaterPlane.SetActive(true);
+                if (waterBoundsObj != null) waterBoundsObj.SetActive(false);
+                floodWaterPlane.transform.position = Vector3.up * -floodStartDepth;
+                floodCoroutine = StartCoroutine(LocalFloodCoroutine());
+                Debug.Log("[lstwoMODS FloodMod] Flood started (local/solo).");
+                return;
+            }
+
+            ServerStartFlood();
+        }
+
+        public void EndFlood()
+        {
+            var hawk = HawkNetworkManager.DefaultInstance;
+            if (hawk == null || hawk.IsOffline())
+            {
+                isFlooding = false;
+                if (floodWaterPlane != null) floodWaterPlane.SetActive(false);
+                if (waterBoundsObj != null) waterBoundsObj.SetActive(true);
+                Debug.Log("[lstwoMODS FloodMod] Flood ended (local/solo).");
+                return;
+            }
+
+            ServerEndFlood();
+        }
+
+        // Local (non-networked) flood loop for solo play: raise the plane and force
+        // storm weather. Mirrors ServerFloodCoroutine without the networkObject guard.
+        private IEnumerator LocalFloodCoroutine()
+        {
+            while (isFlooding)
+            {
+                if (floodWaterPlane == null)
+                {
+                    yield break;
+                }
+
+                floodWaterPlane.transform.position += Vector3.up * floodRiseSpeed * Time.deltaTime;
+
+                var weather = WeatherSystem.Instance;
+                if (weather != null)
+                {
+                    var all = weather.GetAllWeatherData();
+                    if (all != null && all.Length > 4 &&
+                        all.ToList().IndexOf(weather.GetCurrentWeatherData()) != 4)
+                    {
+                        weather.ServerSetWeatherByIndex(4);
+                    }
+                }
+
+                yield return null;
+            }
         }
 
         public IEnumerator ServerFloodCoroutine()
