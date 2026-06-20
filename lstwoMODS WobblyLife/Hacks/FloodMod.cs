@@ -77,35 +77,63 @@ public class FloodMod : BaseHack
 
         try
         {
-            // FloodManager.Instance is never created anywhere in the mod, so it was
-            // null here and the old code NRE'd on every island load. Guard it.
-            var manager = FloodManager.Instance;
-            if (manager == null)
-            {
-                Debug.LogWarning("[lstwoMODS FloodMod] FloodManager.Instance is null; flood plane not set up for this scene.");
-                return;
-            }
-
             isFlooding = false;
 
-            var behavior = manager.CreateFloodPlane();
-            if (!behavior)
-            {
-                return; // water/weather hierarchy not found (renamed in 1.*) -> skip
-            }
-
-            var hawk = HawkNetworkManager.DefaultInstance;
-            if (hawk == null)
+            // The FloodManager (a HawkNetworkBehaviour that owns the flood RPCs) was
+            // never created anywhere in the mod, so FloodManager.Instance was always
+            // null and the whole feature silently no-opped. Create it on the freshly
+            // loaded gameplay scene and network it. In solo/host IsServer() is true,
+            // so Hawk's registration batch initializes it (sets networkObject, runs
+            // RegisterRPCs) within a few frames; RPCs then loop back locally so the
+            // flood actually runs.
+            var manager = EnsureFloodManager();
+            if (manager == null)
             {
                 return;
             }
 
-            hawk.Assign(behavior);
+            // Build the local flood-water plane for this scene (hidden until started).
+            // Returns null if no source water object can be found in the 1.* island
+            // scene; the feature then stays disabled instead of crashing.
+            if (!manager.CreateFloodPlane())
+            {
+                Debug.LogWarning("[lstwoMODS FloodMod] No source water found in scene; flood disabled here.");
+            }
         }
         catch (Exception ex)
         {
             Debug.LogError("[lstwoMODS FloodMod] OnSceneLoaded failed: " + ex.Message);
         }
+    }
+
+    // Creates the FloodManager (once per world) and registers it as a networked
+    // object via HawkNetworkManager.Assign — the correct path for a runtime-created
+    // scene object (NetworkPrefab/InstantiateNetworkPrefab needs a baked, registered
+    // asset id and is unusable for a runtime GameObject). Assign is asynchronous:
+    // networkObject becomes non-null a few frames later, so the Server* methods guard
+    // against that window. NOTE: this is correct for solo/host play (the supported
+    // case); a non-host client in true multiplayer would need a baked network prefab
+    // for its FloodManager to receive a server-assigned networkObject.
+    private static FloodManager EnsureFloodManager()
+    {
+        if (FloodManager.Instance == null)
+        {
+            // Dedicated, ACTIVE GameObject — not the flood plane, which is inactive,
+            // and coroutines cannot run on inactive objects. It lives in the gameplay
+            // scene so Hawk's registration batch services it.
+            var go = new GameObject("lstwo.FloodManager");
+            go.AddComponent<FloodManager>(); // Awake sets FloodManager.Instance
+        }
+
+        var manager = FloodManager.Instance;
+        var hawk = HawkNetworkManager.DefaultInstance;
+
+        if (manager != null && hawk != null && manager.networkObject == null)
+        {
+            hawk.Assign(manager);
+        }
+
+        return manager;
     }
 
     public override void RefreshUI()
@@ -152,11 +180,26 @@ public class FloodMod : BaseHack
 
             while (isFlooding)
             {
+                if (floodWaterPlane == null)
+                {
+                    yield break;
+                }
+
                 floodWaterPlane.transform.position += Vector3.up * floodRiseSpeed * Time.deltaTime;
 
-                if (WeatherSystem.Instance.GetAllWeatherData().ToList().IndexOf(WeatherSystem.Instance.GetCurrentWeatherData()) != 4)
+                // Force "storm" weather (index 4) for the flood look. Guard against a
+                // null WeatherSystem (the game logs "Cannot find an object with a
+                // WeatherSystem" in some phases) and against a changed weather count in
+                // 1.* (ServerSetWeatherByIndex silently no-ops out of range anyway).
+                var weather = WeatherSystem.Instance;
+                if (weather != null)
                 {
-                    WeatherSystem.Instance.ServerSetWeatherByIndex(4);
+                    var all = weather.GetAllWeatherData();
+                    if (all != null && all.Length > 4 &&
+                        all.ToList().IndexOf(weather.GetCurrentWeatherData()) != 4)
+                    {
+                        weather.ServerSetWeatherByIndex(4);
+                    }
                 }
 
                 yield return null;
@@ -193,13 +236,13 @@ public class FloodMod : BaseHack
 
         private void ClientEndFlood(HawkNetReader reader, HawkRPCInfo info)
         {
-            floodWaterPlane.SetActive(false);
-            waterBoundsObj.SetActive(true);
+            if (floodWaterPlane != null) floodWaterPlane.SetActive(false);
+            if (waterBoundsObj != null) waterBoundsObj.SetActive(true);
         }
 
         public void ServerStartFlood()
         {
-            if (isFlooding || networkObject == null || !networkObject.IsServer())
+            if (isFlooding || floodWaterPlane == null || networkObject == null || !networkObject.IsServer())
             {
                 return;
             }
@@ -216,8 +259,8 @@ public class FloodMod : BaseHack
 
         private void ClientStartFlood(HawkNetReader reader, HawkRPCInfo info)
         {
-            floodWaterPlane.SetActive(true);
-            waterBoundsObj.SetActive(false);
+            if (floodWaterPlane != null) floodWaterPlane.SetActive(true);
+            if (waterBoundsObj != null) waterBoundsObj.SetActive(false);
 
             if(networkObject.IsServer())
             {
@@ -269,18 +312,39 @@ public class FloodMod : BaseHack
             floodWaterPlane.layer = LayerMask.NameToLayer("Water");
             Destroy(floodWaterPlane.GetComponent<MeshCollider>());
 
-            // Getting Existing Water Component
+            // Find an existing source Water object to copy material/data from. The
+            // legacy hardcoded "WaterBounds" -> child "Water" path is tried first, but
+            // that name is not referenced anywhere in the 1.* game code and may have
+            // been renamed by the Space Update, so fall back to scanning the scene for
+            // any Water component that has a MeshRenderer.
+            Transform _water = null;
             waterBoundsObj = GameObject.Find("WaterBounds");
-
-            if (waterBoundsObj == null)
+            if (waterBoundsObj != null)
             {
-                return null;
+                _water = waterBoundsObj.transform.Find("Water");
             }
 
-            var _water = waterBoundsObj.transform.Find("Water");
+            if (_water == null || !_water.GetComponent<MeshRenderer>() || !_water.GetComponent<Water>())
+            {
+                _water = null;
+                foreach (var w in FindObjectsOfType<Water>())
+                {
+                    if (w.GetComponent<MeshRenderer>())
+                    {
+                        _water = w.transform;
+                        if (waterBoundsObj == null)
+                        {
+                            waterBoundsObj = w.gameObject; // toggled off while flooding
+                        }
+                        break;
+                    }
+                }
+            }
 
             if (_water == null)
             {
+                Destroy(floodWaterPlane);
+                floodWaterPlane = null;
                 return null;
             }
 
