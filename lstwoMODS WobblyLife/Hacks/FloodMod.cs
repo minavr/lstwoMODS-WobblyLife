@@ -57,80 +57,73 @@ public class FloodMod : BaseHack
 
         ui.AddSpacer(6);
 
-        ui.CreateLBBTrio("Flood Controls", "lstwo.FloodMod.Controls", () => { FloodManager.Instance?.ServerStartFlood(); }, "Start Flood", "lstwo.FloodMod.StartFlood",
+        ui.CreateLBBTrio("Flood Controls", "lstwo.FloodMod.Controls", StartFloodClicked, "Start Flood", "lstwo.FloodMod.StartFlood",
             () => { FloodManager.Instance?.ServerEndFlood(); }, "End Flood", "lstwo.FloodMod.EndFlood");
 
         ui.AddSpacer(6);
-
-        // Idempotent registration: ConstructUI may run more than once, and the old
-        // inline lambda was added every time and never removed (handler leak).
-        SceneManager.sceneLoaded -= OnSceneLoaded;
-        SceneManager.sceneLoaded += OnSceneLoaded;
     }
 
-    private static void OnSceneLoaded(Scene scene, LoadSceneMode loadMode)
+    // Builds the flood plane on demand (the world is fully loaded by the time the user
+    // clicks, so the source water object exists) and starts the flood. Logs a clear
+    // reason if it can't, so failures are diagnosable from the BepInEx log.
+    private static void StartFloodClicked()
     {
-        if (loadMode == LoadSceneMode.Additive || scene.name != "WobblyIsland")
+        var manager = EnsureFloodManager();
+        if (manager == null)
         {
+            Debug.LogWarning("[lstwoMODS FloodMod] Can't start: not in a world / manager unavailable.");
             return;
         }
 
-        try
+        if (floodWaterPlane == null && !manager.CreateFloodPlane())
         {
-            isFlooding = false;
-
-            // The FloodManager (a HawkNetworkBehaviour that owns the flood RPCs) was
-            // never created anywhere in the mod, so FloodManager.Instance was always
-            // null and the whole feature silently no-opped. Create it on the freshly
-            // loaded gameplay scene and network it. In solo/host IsServer() is true,
-            // so Hawk's registration batch initializes it (sets networkObject, runs
-            // RegisterRPCs) within a few frames; RPCs then loop back locally so the
-            // flood actually runs.
-            var manager = EnsureFloodManager();
-            if (manager == null)
-            {
-                return;
-            }
-
-            // Build the local flood-water plane for this scene (hidden until started).
-            // Returns null if no source water object can be found in the 1.* island
-            // scene; the feature then stays disabled instead of crashing.
-            if (!manager.CreateFloodPlane())
-            {
-                Debug.LogWarning("[lstwoMODS FloodMod] No source water found in scene; flood disabled here.");
-            }
+            Debug.LogWarning("[lstwoMODS FloodMod] Can't start: no source Water object found in this scene.");
+            return;
         }
-        catch (Exception ex)
-        {
-            Debug.LogError("[lstwoMODS FloodMod] OnSceneLoaded failed: " + ex.Message);
-        }
+
+        manager.ServerStartFlood();
     }
 
-    // Creates the FloodManager (once per world) and registers it as a networked
-    // object via HawkNetworkManager.Assign — the correct path for a runtime-created
-    // scene object (NetworkPrefab/InstantiateNetworkPrefab needs a baked, registered
-    // asset id and is unusable for a runtime GameObject). Assign is asynchronous:
-    // networkObject becomes non-null a few frames later, so the Server* methods guard
-    // against that window. NOTE: this is correct for solo/host play (the supported
-    // case); a non-host client in true multiplayer would need a baked network prefab
-    // for its FloodManager to receive a server-assigned networkObject.
+    private static bool _assignRequested;
+    private static bool _networkedLogged;
+
+    // Creates the FloodManager (once per world) and registers it as a networked object
+    // via HawkNetworkManager.Assign — the correct path for a runtime-created scene
+    // object (InstantiateNetworkPrefab needs a baked, registered asset id and is
+    // unusable for a runtime GameObject). Assign is asynchronous: networkObject becomes
+    // non-null a few frames later, so the Server* methods guard against that window.
+    // Idempotent — safe to call every frame. NOTE: correct for solo/host play (the
+    // supported case); a non-host multiplayer client would need a baked network prefab.
     private static FloodManager EnsureFloodManager()
     {
         if (FloodManager.Instance == null)
         {
+            _assignRequested = false;
+            _networkedLogged = false;
+            isFlooding = false;
+
             // Dedicated, ACTIVE GameObject — not the flood plane, which is inactive,
             // and coroutines cannot run on inactive objects. It lives in the gameplay
             // scene so Hawk's registration batch services it.
             var go = new GameObject("lstwo.FloodManager");
             go.AddComponent<FloodManager>(); // Awake sets FloodManager.Instance
+            Debug.Log("[lstwoMODS FloodMod] FloodManager created; requesting networking...");
         }
 
         var manager = FloodManager.Instance;
         var hawk = HawkNetworkManager.DefaultInstance;
 
-        if (manager != null && hawk != null && manager.networkObject == null)
+        // Assign exactly once per manager instance (avoids duplicate queue entries).
+        if (manager != null && hawk != null && !_assignRequested)
         {
+            _assignRequested = true;
             hawk.Assign(manager);
+        }
+
+        if (manager != null && manager.networkObject != null && !_networkedLogged)
+        {
+            _networkedLogged = true;
+            Debug.Log("[lstwoMODS FloodMod] FloodManager networked (IsServer=" + manager.networkObject.IsServer() + ").");
         }
 
         return manager;
@@ -144,6 +137,16 @@ public class FloodMod : BaseHack
 
     public override void Update()
     {
+        // Lazily ensure the networked FloodManager exists while in the island. Update()
+        // runs every frame for every registered hack (Core Plugin.Update), regardless of
+        // whether/when the mod menu was opened — unlike the old SceneManager.sceneLoaded
+        // handler subscribed in ConstructUI, which missed the island's scene-load
+        // whenever the menu was opened after entering the world, so the manager (and the
+        // whole flood feature) was never set up.
+        if (SceneManager.GetActiveScene().name == "WobblyIsland")
+        {
+            EnsureFloodManager();
+        }
     }
 
     public class FloodManager : HawkNetworkBehaviour
@@ -242,8 +245,23 @@ public class FloodMod : BaseHack
 
         public void ServerStartFlood()
         {
-            if (isFlooding || floodWaterPlane == null || networkObject == null || !networkObject.IsServer())
+            if (isFlooding)
             {
+                return;
+            }
+            if (floodWaterPlane == null)
+            {
+                Debug.LogWarning("[lstwoMODS FloodMod] Start: no flood plane built.");
+                return;
+            }
+            if (networkObject == null)
+            {
+                Debug.LogWarning("[lstwoMODS FloodMod] Start: FloodManager not networked yet — try again in a moment.");
+                return;
+            }
+            if (!networkObject.IsServer())
+            {
+                Debug.LogWarning("[lstwoMODS FloodMod] Start: not the server/host.");
                 return;
             }
 
