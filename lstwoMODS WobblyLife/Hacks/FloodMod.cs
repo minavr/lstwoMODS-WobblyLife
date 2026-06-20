@@ -28,8 +28,12 @@ public class FloodMod : BaseHack
     private static bool isFlooding = false;
     private static Coroutine floodCoroutine;
 
-    private static float floodRiseSpeed = 0.35f;
-    private static float floodStartDepth = 20f;
+    private static float floodRiseSpeed = 1f;
+    private static float floodStartDepth = 5f;
+
+    // World position of the real sea (the source water object) — the flood is anchored
+    // to this, not to world origin, since WobblyIsland's water is not at y=0 / x=z=0.
+    private static Vector3 floodAnchor;
 
     private static HacksUIHelper.LIBTrio speedLIB;
     private static HacksUIHelper.LIBTrio startDepthLIB;
@@ -193,9 +197,9 @@ public class FloodMod : BaseHack
                 isFlooding = true;
                 floodWaterPlane.SetActive(true);
                 if (waterBoundsObj != null) waterBoundsObj.SetActive(false);
-                floodWaterPlane.transform.position = Vector3.up * -floodStartDepth;
+                floodWaterPlane.transform.position = new Vector3(floodAnchor.x, floodAnchor.y - floodStartDepth, floodAnchor.z);
                 floodCoroutine = StartCoroutine(LocalFloodCoroutine());
-                Debug.Log("[lstwoMODS FloodMod] Flood started (local/solo).");
+                Debug.Log("[lstwoMODS FloodMod] Flood started (local/solo) at sea level y=" + floodAnchor.y + ", plane y=" + floodWaterPlane.transform.position.y + ".");
                 return;
             }
 
@@ -416,16 +420,22 @@ public class FloodMod : BaseHack
             if (_water == null || !_water.GetComponent<MeshRenderer>() || !_water.GetComponent<Water>())
             {
                 _water = null;
+                var bestSize = -1f;
                 foreach (var w in FindObjectsOfType<Water>())
                 {
-                    if (w.GetComponent<MeshRenderer>())
+                    var rend = w.GetComponent<MeshRenderer>();
+                    if (!rend)
                     {
+                        continue;
+                    }
+
+                    // Pick the largest water surface (the main ocean), not a pond/pool.
+                    var size = rend.bounds.size.x * rend.bounds.size.z;
+                    if (size > bestSize)
+                    {
+                        bestSize = size;
                         _water = w.transform;
-                        if (waterBoundsObj == null)
-                        {
-                            waterBoundsObj = w.gameObject; // toggled off while flooding
-                        }
-                        break;
+                        waterBoundsObj = w.gameObject; // toggled off while flooding
                     }
                 }
             }
@@ -436,6 +446,9 @@ public class FloodMod : BaseHack
                 floodWaterPlane = null;
                 return null;
             }
+
+            // Anchor the flood to the real sea level/centre, not world origin.
+            floodAnchor = _water.position;
 
             // Setting Water Material
             var material = _water.GetComponent<MeshRenderer>().material;
