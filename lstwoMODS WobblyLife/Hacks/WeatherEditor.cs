@@ -40,6 +40,14 @@ public class WeatherEditor : BaseHack
 
     private WeatherData customWeather;
 
+    private Toggle lockWeatherToggle;
+    private bool lockWeather;
+    private int lockedWeatherIndex = -1;
+
+    private InputFieldRef strikeDelayInput;
+    private bool lightningStorm;
+    private float lightningStormTimer;
+
     public override void ConstructUI(GameObject root)
     {
         var ui = new HacksUIHelper(root);
@@ -159,6 +167,38 @@ public class WeatherEditor : BaseHack
             RefreshWeatherDatas();
             RefreshDropdownValues();
         };
+
+        ui.AddSpacer(6);
+
+        ui.CreateLabel("<b>Weather Lock</b>");
+
+        lockWeatherToggle = ui.CreateToggle("lstwo.WeatherEditor.LockWeather", "Lock Weather", (b) =>
+        {
+            lockWeather = b;
+            ApplyWeatherLock();
+        });
+
+        ui.AddSpacer(6);
+
+        ui.CreateLabel("<b>Lightning</b>");
+
+        ui.CreateButton("Create Lightning", () =>
+        {
+            StrikeAtLocalPlayer(Vector3.zero);
+        }, "lstwo.WeatherEditor.CreateLightning");
+
+        ui.AddSpacer(6);
+
+        strikeDelayInput = ui.CreateLIDuo("Strike Delay (s)", "lstwo.WeatherEditor.StrikeDelay", "lstwo.WeatherEditor.StrikeDelayInput", "e.g. 1").Input;
+        strikeDelayInput.Component.characterValidation = InputField.CharacterValidation.Decimal;
+
+        ui.AddSpacer(6);
+
+        ui.CreateToggle("lstwo.WeatherEditor.LightningStorm", "Lightning Storm", (b) =>
+        {
+            lightningStorm = b;
+            lightningStormTimer = 0f;
+        });
 
         ui.AddSpacer(6);
 
@@ -342,7 +382,65 @@ public class WeatherEditor : BaseHack
         isStormToggle.isOn = data.data.bIsStorm;
     }
 
+    private void ApplyWeatherLock()
+    {
+        if (!WeatherSystem.InstanceExists) return;
+
+        var bAutoField = typeof(WeatherSystem).GetField("bAuto", Plugin.Flags);
+        if (bAutoField == null) return;
+
+        // When locked, disable the game's automatic weather scheduler so the chosen weather sticks.
+        bAutoField.SetValue(WeatherSystem.Instance, !lockWeather);
+
+        if (lockWeather)
+        {
+            lockedWeatherIndex = WeatherSystem.Instance.GetAllWeatherData().ToList().IndexOf(WeatherSystem.Instance.GetCurrentWeatherData());
+        }
+        else
+        {
+            lockedWeatherIndex = -1;
+        }
+    }
+
+    private void StrikeAtLocalPlayer(Vector3 offset)
+    {
+        if (!WeatherSystem.InstanceExists) return;
+        if (!GameInstance.InstanceExists) return;
+
+        var controller = GameInstance.Instance.GetFirstLocalPlayerController();
+        if (controller == null) return;
+
+        var character = controller.GetPlayerCharacter();
+        if (character == null) return;
+
+        WeatherSystem.Instance.ServerLightingStrike(character.GetPlayerPosition() + offset);
+    }
+
     public override void Update()
     {
+        if (lockWeather && WeatherSystem.InstanceExists && lockedWeatherIndex >= 0)
+        {
+            // Re-assert the auto flag in case the game (or weather reset) flipped it back on.
+            var bAutoField = typeof(WeatherSystem).GetField("bAuto", Plugin.Flags);
+            if (bAutoField != null && (bool)bAutoField.GetValue(WeatherSystem.Instance))
+            {
+                bAutoField.SetValue(WeatherSystem.Instance, false);
+            }
+        }
+
+        if (lightningStorm)
+        {
+            float delay = TryParseFloat(strikeDelayInput != null ? strikeDelayInput.Text : "", 1f);
+            if (delay < 0.05f) delay = 0.05f;
+
+            lightningStormTimer += Time.deltaTime;
+            if (lightningStormTimer >= delay)
+            {
+                lightningStormTimer = 0f;
+
+                var randomCircle = UnityEngine.Random.insideUnitCircle * 50f;
+                StrikeAtLocalPlayer(new Vector3(randomCircle.x, 0f, randomCircle.y));
+            }
+        }
     }
 }

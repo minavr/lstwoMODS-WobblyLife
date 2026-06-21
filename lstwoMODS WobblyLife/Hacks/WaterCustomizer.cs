@@ -28,6 +28,58 @@ public class WaterCustomizer : BaseHack
 
         ui.AddSpacer(12);
 
+        presetLDB = ui.CreateLDBTrio("Color Preset", "lstwo.WaterCustomizer.ColorPreset", onClick: () =>
+        {
+            var index = presetLDB.Dropdown.value;
+
+            if (index < 0 || index >= colorPresets.Length)
+            {
+                return;
+            }
+
+            var preset = colorPresets[index];
+
+            foreach (var materialOverride in waterMaterials)
+            {
+                if (preset.RestoreOriginal)
+                {
+                    materialOverride.RestoreOriginalColors();
+                }
+                else
+                {
+                    materialOverride.OverrideValues.Color = preset.Color;
+                    materialOverride.OverrideValues.FoamColor = preset.FoamColor;
+                    materialOverride.OverrideValues.EdgeColor = preset.EdgeColor;
+                    materialOverride.OverrideValues.DeepColor = preset.DeepColor;
+                }
+
+                materialOverride.RefreshOverride();
+            }
+
+            if (waterMaterials.Count > 0)
+            {
+                var applied = waterMaterials[0].OverrideValues;
+
+                waterColorLIB.Input.Text = applied.Color.ToHex();
+                foamColorLIB.Input.Text = applied.FoamColor.ToHex();
+                edgeColorLIB.Input.Text = applied.EdgeColor.ToHex();
+                deepWaterColorLIB.Input.Text = applied.DeepColor.ToHex();
+            }
+        },
+        buttonText: "Apply");
+
+        presetLDB.Dropdown.ClearOptions();
+
+        foreach (var preset in colorPresets)
+        {
+            presetLDB.Dropdown.options.Add(new Dropdown.OptionData(preset.Name));
+        }
+
+        presetLDB.Dropdown.value = 0;
+        presetLDB.Dropdown.RefreshShownValue();
+
+        ui.AddSpacer(12);
+
         waterColorLIB = ui.CreateLIBTrio("Water Color", "lstwo.WaterCustomizer.WaterColor");
         waterColorLIB.Button.OnClick = () =>
         {
@@ -241,6 +293,19 @@ public class WaterCustomizer : BaseHack
 
     private static List<WaterMaterialOverride> waterMaterials = new();
 
+    private HacksUIHelper.LDBTrio presetLDB;
+
+    private static readonly ColorPreset[] colorPresets =
+    {
+        new("Default / Ocean") { RestoreOriginal = true },
+        new("Lava", "#FF3300", "#FF9900", "#FFCC33", "#8C1400"),
+        new("Acid / Toxic", "#39FF14", "#B6FF7A", "#CCFF66", "#1F7A0A"),
+        new("Blood", "#6E0000", "#A30000", "#C81E1E", "#330000"),
+        new("Ink", "#0A0A0A", "#3D3D3D", "#1F1F1F", "#000000"),
+        new("Tropical", "#00E5E5", "#CFFFFF", "#7FFFFF", "#007A8C"),
+        new("Milk", "#FFFFFF", "#FFFFFF", "#F2F2F2", "#E6E6E6"),
+    };
+
     private HacksUIHelper.LIBTrio waterColorLIB;
     private HacksUIHelper.LIBTrio foamColorLIB;
     private HacksUIHelper.LIBTrio edgeColorLIB;
@@ -250,6 +315,35 @@ public class WaterCustomizer : BaseHack
     private HacksUIHelper.LIBTrio noiseCutoffLIB;
     private HacksUIHelper.LIBTrio depthLIB;
     private HacksUIHelper.LIBTrio deepDepthLIB;
+
+    private class ColorPreset
+    {
+        public string Name;
+        public bool RestoreOriginal;
+        public Color Color;
+        public Color FoamColor;
+        public Color EdgeColor;
+        public Color DeepColor;
+
+        public ColorPreset(string name)
+        {
+            Name = name;
+        }
+
+        public ColorPreset(string name, string color, string foamColor, string edgeColor, string deepColor)
+        {
+            Name = name;
+            Color = ParseHex(color);
+            FoamColor = ParseHex(foamColor);
+            EdgeColor = ParseHex(edgeColor);
+            DeepColor = ParseHex(deepColor);
+        }
+
+        private static Color ParseHex(string hex)
+        {
+            return ColorUtility.TryParseHtmlString(hex, out var color) ? color : Color.white;
+        }
+    }
 
     private class WaterMaterialOverride
     {
@@ -265,6 +359,14 @@ public class WaterCustomizer : BaseHack
 
             originalValues = new(material);
             OverrideValues = new(material);
+        }
+
+        public void RestoreOriginalColors()
+        {
+            OverrideValues.Color = originalValues.Color;
+            OverrideValues.FoamColor = originalValues.FoamColor;
+            OverrideValues.EdgeColor = originalValues.EdgeColor;
+            OverrideValues.DeepColor = originalValues.DeepColor;
         }
 
         public void RefreshOverride()

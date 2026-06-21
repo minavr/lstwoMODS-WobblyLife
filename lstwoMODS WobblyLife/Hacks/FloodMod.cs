@@ -37,6 +37,11 @@ public class FloodMod : BaseHack
 
     private static HacksUIHelper.LIBTrio speedLIB;
     private static HacksUIHelper.LIBTrio startDepthLIB;
+    private static HacksUIHelper.LIBTrio heightOffsetLIB;
+
+    // Instant water-height offset (metres relative to real sea level), used by the
+    // "Set Water Height" button. Range matches the UI hint (~ -1 .. 14.5).
+    private static float heightOffset = 0f;
 
     public override void ConstructUI(GameObject root)
     {
@@ -65,6 +70,46 @@ public class FloodMod : BaseHack
             () => { FloodManager.Instance?.EndFlood(); }, "End Flood", "lstwo.FloodMod.EndFlood");
 
         ui.AddSpacer(6);
+
+        // Instantly place the flood plane at sea level + offset (no gradual rise).
+        heightOffsetLIB = ui.CreateLIBTrio("Water Height Offset (m, -1 to 14.5)", "lstwo.FloodMod.HeightOffsetLIB", "0.0", SetWaterHeightClicked, "Set Water Height");
+        heightOffsetLIB.Input.Component.characterValidation = InputField.CharacterValidation.Decimal;
+
+        ui.AddSpacer(6);
+
+        // Dry the oceans (Drought) / bring the original sea back (Restore Water).
+        ui.CreateLBBTrio("Drought Controls", "lstwo.FloodMod.DroughtControls",
+            () => { FloodManager.Instance?.TriggerDrought(); }, "Trigger Drought", "lstwo.FloodMod.TriggerDrought",
+            () => { FloodManager.Instance?.RestoreWater(); }, "Restore Water", "lstwo.FloodMod.RestoreWater");
+
+        ui.AddSpacer(6);
+    }
+
+    // Mirrors StartFloodClicked: ensure the manager + flood plane exist, then place the
+    // water instantly at sea level + offset (no flood loop). Parses the offset with
+    // TryParse + clamp so bad input can't blow up or fling the plane out of range.
+    private static void SetWaterHeightClicked()
+    {
+        var manager = EnsureFloodManager();
+        if (manager == null)
+        {
+            Debug.LogWarning("[lstwoMODS FloodMod] Can't set water height: not in a world / manager unavailable.");
+            return;
+        }
+
+        if (floodWaterPlane == null && manager.CreateFloodPlane() == null)
+        {
+            Debug.LogWarning("[lstwoMODS FloodMod] Can't set water height: no source Water object found in this scene.");
+            return;
+        }
+
+        if (!float.TryParse(heightOffsetLIB.Input.Text, out heightOffset))
+        {
+            heightOffset = 0f;
+        }
+        heightOffset = Mathf.Clamp(heightOffset, -1f, 14.5f);
+
+        manager.SetWaterHeight(heightOffset);
     }
 
     // Builds the flood plane on demand (the world is fully loaded by the time the user
@@ -139,6 +184,7 @@ public class FloodMod : BaseHack
     {
         speedLIB.Input.Text = floodRiseSpeed.ToString();
         startDepthLIB.Input.Text = floodStartDepth.ToString();
+        heightOffsetLIB.Input.Text = heightOffset.ToString();
     }
 
     public override void Update()
@@ -219,6 +265,60 @@ public class FloodMod : BaseHack
             }
 
             ServerEndFlood();
+        }
+
+        // Instantly place the flood water plane at sea level + offset, with no gradual
+        // rise. Stops any running flood first so the loop won't fight the manual height.
+        // Solo-friendly: drives the plane directly (no networkObject/RPCs needed); a host
+        // simply sees the same local placement.
+        public void SetWaterHeight(float offset)
+        {
+            if (floodWaterPlane == null)
+            {
+                Debug.LogWarning("[lstwoMODS FloodMod] Set water height: no flood plane built.");
+                return;
+            }
+
+            // Stop any ongoing flood without re-hiding the plane (EndFlood would deactivate
+            // it and re-show the original sea, which is the opposite of what we want here).
+            isFlooding = false;
+            if (floodCoroutine != null)
+            {
+                StopCoroutine(floodCoroutine);
+                floodCoroutine = null;
+            }
+
+            if (waterBoundsObj != null) waterBoundsObj.SetActive(false);
+            floodWaterPlane.SetActive(true);
+            floodWaterPlane.transform.position = new Vector3(floodAnchor.x, floodAnchor.y + offset, floodAnchor.z);
+
+            Debug.Log("[lstwoMODS FloodMod] Water height set to sea level y=" + floodAnchor.y + " + offset " + offset + " => y=" + floodWaterPlane.transform.position.y + ".");
+        }
+
+        // Dry the oceans: stop any flood, hide the flood plane AND deactivate the original
+        // sea (waterBoundsObj) so the sea floor becomes walkable. Solo-friendly; guards
+        // nulls so it's harmless before a flood plane has ever been built.
+        public void TriggerDrought()
+        {
+            isFlooding = false;
+            if (floodCoroutine != null)
+            {
+                StopCoroutine(floodCoroutine);
+                floodCoroutine = null;
+            }
+
+            if (floodWaterPlane != null) floodWaterPlane.SetActive(false);
+            if (waterBoundsObj != null) waterBoundsObj.SetActive(false);
+
+            Debug.Log("[lstwoMODS FloodMod] Drought triggered — oceans dried.");
+        }
+
+        // Re-show the original sea after a drought. Leaves the flood plane hidden.
+        public void RestoreWater()
+        {
+            if (waterBoundsObj != null) waterBoundsObj.SetActive(true);
+
+            Debug.Log("[lstwoMODS FloodMod] Water restored.");
         }
 
         // Local (non-networked) flood loop for solo play: raise the plane and force

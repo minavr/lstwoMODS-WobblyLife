@@ -13,8 +13,13 @@ public class FirstPerson : BaseHack
     public static bool firstPersonEnabledPlayer1 = false;
     public static bool firstPersonEnabled = false;
     public static bool enableCutoff = true;
+    public static bool smoothCamera = false;
+    public static float smoothingSpeed = 10f;
 
     public static List<GameplayCamera> gameplayCameras = new List<GameplayCamera>();
+
+    private UnityEngine.UI.Toggle smoothCameraToggle;
+    private HacksUIHelper.LIBTrio smoothingLIB;
 
     public override string Name => "First Person";
 
@@ -36,10 +41,26 @@ public class FirstPerson : BaseHack
         ui.CreateToggle("lstwo.FirstPerson.EnableCutoff", "Enable Character Cutoff when in First Person", (b) => enableCutoff = b, true);
 
         ui.AddSpacer(6);
+
+        smoothCameraToggle = ui.CreateToggle("lstwo.FirstPerson.SmoothCamera", "Smooth Camera", (b) => smoothCamera = b);
+
+        ui.AddSpacer(6);
+
+        smoothingLIB = ui.CreateLIBTrio("Smoothing", "lstwo.FirstPerson.Smoothing", "10.0");
+        smoothingLIB.Input.Component.characterValidation = UnityEngine.UI.InputField.CharacterValidation.Decimal;
+        smoothingLIB.Button.OnClick = () =>
+        {
+            if (float.TryParse(smoothingLIB.Input.Text, out var parsed))
+                smoothingSpeed = Mathf.Clamp(parsed, 0.01f, 100f);
+        };
+
+        ui.AddSpacer(6);
     }
 
     public override void RefreshUI()
     {
+        if (smoothCameraToggle != null) smoothCameraToggle.isOn = smoothCamera;
+        if (smoothingLIB != null) smoothingLIB.Input.Text = smoothingSpeed.ToString();
     }
 
     public override void Update()
@@ -171,14 +192,33 @@ public static class FirstPersonCameraExtension
 
             Vector3 combinedRotation = new(mouseRotation.x, mouseRotation.y, mouseRotation.z);
             rotationAxisField.SetValue(instance, mouseRotation);
-            camera.transform.SetPositionAndRotation(playerCameraTransform.position + Vector3.up * .5f, Quaternion.Euler(combinedRotation));
+            ApplyFirstPersonTransform(camera.transform, playerCameraTransform.position + Vector3.up * .5f, Quaternion.Euler(combinedRotation));
         }
         else
         {
             var playerCameraTransform = instance.transform.Find("Player").Find("Wobbly").Find("Hip").Find("Chest").Find("Head");
 
-            camera.transform.SetPositionAndRotation(playerCameraTransform.position + Vector3.up * .3f, playerCameraTransform.rotation);
+            ApplyFirstPersonTransform(camera.transform, playerCameraTransform.position + Vector3.up * .3f, playerCameraTransform.rotation);
         }
+    }
+
+    // Applies the target camera position/rotation. When Smooth Camera is enabled the
+    // transform is eased toward the target with Lerp/Slerp (factor = Time.deltaTime * speed)
+    // instead of snapping. Falls back to the original snapping behaviour when off.
+    private static void ApplyFirstPersonTransform(Transform cameraTransform, Vector3 targetPosition, Quaternion targetRotation)
+    {
+        if (cameraTransform == null) return;
+
+        if (!FirstPerson.smoothCamera)
+        {
+            cameraTransform.SetPositionAndRotation(targetPosition, targetRotation);
+            return;
+        }
+
+        var t = Mathf.Clamp01(Time.deltaTime * FirstPerson.smoothingSpeed);
+        var smoothedPosition = Vector3.Lerp(cameraTransform.position, targetPosition, t);
+        var smoothedRotation = Quaternion.Slerp(cameraTransform.rotation, targetRotation, t);
+        cameraTransform.SetPositionAndRotation(smoothedPosition, smoothedRotation);
     }
 }
 
