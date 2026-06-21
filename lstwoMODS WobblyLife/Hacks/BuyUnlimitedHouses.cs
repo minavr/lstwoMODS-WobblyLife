@@ -25,7 +25,16 @@ public class BuyUnlimitedHouses : BaseHack
 
     public override void ConstructUI(GameObject root)
     {
-        new Harmony("lstwo.NotAzza.BuyUnlimitedHouses").PatchAll(typeof(Patches));
+        // Wrap patching so a failure can never abort the rest of ConstructUI (which would
+        // leave the toggle unbuilt and the patches in a half-applied state).
+        try
+        {
+            new Harmony("lstwo.NotAzza.BuyUnlimitedHouses").PatchAll(typeof(Patches));
+        }
+        catch (Exception e)
+        {
+            Debug.LogError("[lstwoMODS BuyUnlimitedHouses] Harmony patch failed: " + e.Message);
+        }
         var ui = new HacksUIHelper(root);
 
         ui.AddSpacer(6);
@@ -49,6 +58,13 @@ public class BuyUnlimitedHouses : BaseHack
         [HarmonyPrefix]
         public static bool Show(ref UIPlayerBasedHouseBuyHouse __instance, ref BuyHouseSign houseSign)
         {
+            // Mod off -> let the game's own Show run (don't be stricter than vanilla, which
+            // would otherwise disable the buy button whenever you already own a house).
+            if (!enabled)
+            {
+                return true;
+            }
+
             var r = new QuickReflection<UIPlayerBasedHouseBuyHouse>(__instance, Plugin.Flags);
 
             r.SetField("houseSign", houseSign);
@@ -72,7 +88,10 @@ public class BuyUnlimitedHouses : BaseHack
             bool flag2 = playerControllerUnlocker && playerControllerUnlocker.GetHousesUnlockedCount() >= 1 && !enabled;
             if ((Button)r.GetField("buyButton"))
             {
-                ((Button)r.GetField("buyButton")).interactable = buyableHouse && buyableHouse.IsEnoughMoney(num) && !flag && !flag2;
+                // Enabled here (early-returned above otherwise): keep the button clickable for
+                // any house you don't already own. Money is checked at purchase time, not here,
+                // so being short on cash no longer greys out the button.
+                ((Button)r.GetField("buyButton")).interactable = buyableHouse && !flag && !flag2;
             }
             if ((Button)r.GetField("cancelButton"))
             {
