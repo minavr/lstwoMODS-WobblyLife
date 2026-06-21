@@ -142,15 +142,6 @@ public class BuyUnlimitedHouses : BaseHack
                 return false; // already own this exact house
             }
 
-            // Wobbly Life permanently stores at most 2 houses (UnlockHouse only adds when the owned
-            // count is <= 1). Buying beyond that deducts money WITHOUT unlocking the house, so refuse
-            // here instead of wasting the cash. (Truly unlimited would need a deeper, safe hook.)
-            if (unlocker && unlocker.GetHousesUnlockedCount() >= 2)
-            {
-                Debug.Log("[lstwoMODS BuyUnlimitedHouses] Wobbly Life caps owned houses at 2 — sell one first (no money taken).");
-                return false;
-            }
-
             int money = 0;
             var employment = playerController.GetPlayerControllerEmployment();
             if (employment)
@@ -171,5 +162,58 @@ public class BuyUnlimitedHouses : BaseHack
             return false;
         }
 
+        // Wobbly Life permanently stores at most 2 houses: PlayerControllerUnlocker.UnlockHouse only
+        // calls AddHouse when the owned count is <= 1, so a 3rd purchase deducts money (in
+        // BuyableHouse.Buy, before UnlockHouse) but never unlocks the house. This postfix steps in
+        // ONLY when the mod is on and the game's UnlockHouse refused (__result == false): it adds the
+        // house via the public save API and fires the game's own unlock side-effects, so 3rd+ houses
+        // truly unlock (door works, money already matched). No IL editing — runs only on purchase,
+        // fully try/caught, so it can never destabilise the per-frame hack loop like the transpiler did.
+        [HarmonyPatch(typeof(PlayerControllerUnlocker), "UnlockHouse", new Type[] { typeof(Scene), typeof(Guid) })]
+        [HarmonyPostfix]
+        public static void UnlockHousePostfix(PlayerControllerUnlocker __instance, Scene scene, Guid houseGUID, ref bool __result)
+        {
+            if (!enabled || __result)
+            {
+                return; // mod off, or the game already unlocked it normally (you owned < 2)
+            }
+
+            try
+            {
+                var pcField = typeof(PlayerControllerUnlocker).GetField("playerController", Plugin.Flags);
+                var pc = pcField?.GetValue(__instance) as PlayerController;
+                if (pc == null)
+                {
+                    return;
+                }
+
+                var data = pc.GetPlayerPersistentData();
+                if (data == null)
+                {
+                    return;
+                }
+
+                if (data.HousesData.ContainsHouse(scene, houseGUID))
+                {
+                    __result = true; // already owned
+                    return;
+                }
+
+                if (data.HousesData.AddHouse(scene, houseGUID))
+                {
+                    __result = true;
+
+                    // Fire the game's own unlock side-effects (BuyableHouseManager / sign / door).
+                    var onUnlocked = typeof(PlayerControllerUnlocker).GetMethod("OnHouseUnlocked", Plugin.Flags);
+                    onUnlocked?.Invoke(__instance, new object[] { scene, houseGUID });
+
+                    Debug.Log("[lstwoMODS BuyUnlimitedHouses] Force-unlocked extra house (bypassed the 2-house cap).");
+                }
+            }
+            catch (Exception e)
+            {
+                Debug.LogError("[lstwoMODS BuyUnlimitedHouses] extra-house unlock failed: " + e.Message);
+            }
+        }
     }
 }
