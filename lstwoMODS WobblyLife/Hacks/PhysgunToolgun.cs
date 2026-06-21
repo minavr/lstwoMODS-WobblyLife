@@ -63,6 +63,9 @@ public class PhysgunToolgun : BaseHack
     private float grabBodyDrag;          // cached so we can restore drag we temporarily raised
     private float grabBodyAngularDrag;
 
+    // ---- Beam visual ---------------------------------------------------------------------------
+    private LineRenderer beam;           // physgun beam (lazily created, reused, hidden when not held)
+
     // ---- Freeze bookkeeping --------------------------------------------------------------------
     // Maps a frozen Rigidbody to its original isKinematic value so "Unfreeze All" / disable can restore.
     private readonly Dictionary<Rigidbody, bool> frozenBodies = new();
@@ -268,6 +271,12 @@ public class PhysgunToolgun : BaseHack
             // Steer the prop toward the target point with velocity (the floating beam).
             SteerGrabbedBody(camera);
 
+            // Draw the physgun beam from the player to the held prop.
+            if (TryGetHandOrigin(out var beamOrigin))
+            {
+                UpdateBeam(beamOrigin, grabbedBody.position);
+            }
+
             // F while holding toggles freeze on the held prop.
             if (Input.GetKeyDown(KeyCode.F))
             {
@@ -370,6 +379,7 @@ public class PhysgunToolgun : BaseHack
         }
 
         grabbedBody = null;
+        HideBeam();
     }
 
     // ============================================================================================
@@ -605,6 +615,91 @@ public class PhysgunToolgun : BaseHack
 
         behaviour = go.GetComponentInParent<HawkNetworkBehaviour>();
         return behaviour != null;
+    }
+
+    // ============================================================================================
+    // PHYSGUN BEAM (visual)
+    // ============================================================================================
+
+    /// <summary>Lazily creates (and reuses) the LineRenderer used to draw the physgun beam.</summary>
+    private LineRenderer EnsureBeam()
+    {
+        if (beam)
+        {
+            return beam;
+        }
+
+        var go = new GameObject("lstwo.PhysgunBeam");
+        beam = go.AddComponent<LineRenderer>();
+        beam.useWorldSpace = true;
+        beam.positionCount = 2;
+        beam.numCapVertices = 4;
+        beam.numCornerVertices = 4;
+        beam.startWidth = 0.06f;
+        beam.endWidth = 0.06f;
+        beam.textureMode = LineTextureMode.Stretch;
+        beam.alignment = LineAlignment.View;
+        beam.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        beam.receiveShadows = false;
+
+        // "Unlit/Color" can be stripped in 1.0.0.3 (see the ESP shader fix), so use a fallback
+        // chain; Sprites/Default honours the per-vertex line colours below.
+        var sh = Shader.Find("Sprites/Default")
+                 ?? Shader.Find("Legacy Shaders/Particles/Alpha Blended")
+                 ?? Shader.Find("Hidden/Internal-Colored")
+                 ?? Shader.Find("Unlit/Color");
+        if (sh != null)
+        {
+            beam.material = new Material(sh) { hideFlags = HideFlags.HideAndDontSave };
+        }
+
+        beam.startColor = new Color(0.25f, 0.85f, 1f, 0.9f); // physgun cyan at the gun
+        beam.endColor = new Color(0.85f, 0.97f, 1f, 0.9f);   // brighter at the prop
+        return beam;
+    }
+
+    /// <summary>Shows the beam between origin and end.</summary>
+    private void UpdateBeam(Vector3 origin, Vector3 end)
+    {
+        var lr = EnsureBeam();
+        if (!lr)
+        {
+            return;
+        }
+        lr.enabled = true;
+        lr.SetPosition(0, origin);
+        lr.SetPosition(1, end);
+    }
+
+    /// <summary>Hides the beam (kept allocated for reuse).</summary>
+    private void HideBeam()
+    {
+        if (beam)
+        {
+            beam.enabled = false;
+        }
+    }
+
+    /// <summary>Approx. world position the beam emanates from (player chest/hand height).</summary>
+    private static bool TryGetHandOrigin(out Vector3 origin)
+    {
+        origin = Vector3.zero;
+        if (!GameInstance.InstanceExists)
+        {
+            return false;
+        }
+        var c = GameInstance.Instance.GetFirstLocalPlayerController();
+        if (!c)
+        {
+            return false;
+        }
+        var ch = c.GetPlayerCharacter();
+        if (!ch)
+        {
+            return false;
+        }
+        origin = ch.GetPlayerPosition() + Vector3.up * 0.6f;
+        return true;
     }
 
     // ============================================================================================
