@@ -66,6 +66,10 @@ public class PhysgunToolgun : BaseHack
     // ---- Beam visual ---------------------------------------------------------------------------
     private LineRenderer beam;           // physgun beam (lazily created, reused, hidden when not held)
 
+    // ---- Aim indicator -------------------------------------------------------------------------
+    private GameObject aimMarker;        // world-space sphere snapped onto the aimed prop
+    private PhysgunCrosshair crosshair;  // screen-centre dot
+
     // ---- Freeze bookkeeping --------------------------------------------------------------------
     // Maps a frozen Rigidbody to its original isKinematic value so "Unfreeze All" / disable can restore.
     private readonly Dictionary<Rigidbody, bool> frozenBodies = new();
@@ -100,6 +104,7 @@ public class PhysgunToolgun : BaseHack
                     // Drop anything held and restore every frozen prop the moment the mod is switched off.
                     ReleaseGrab();
                     UnfreezeAll();
+                    HideAimIndicator();
                 }
             },
             false);
@@ -201,6 +206,7 @@ public class PhysgunToolgun : BaseHack
             if (!IsServerSession())
             {
                 LogThrottled("Inactive: not the server/host session (solo should be — check you're in a world).");
+                HideAimIndicator();
                 // If we somehow lost server authority mid-grab, let go cleanly.
                 if (grabbedBody != null)
                 {
@@ -213,6 +219,7 @@ public class PhysgunToolgun : BaseHack
             if (camera == null)
             {
                 LogThrottled("Inactive: no gameplay camera available.");
+                HideAimIndicator();
                 if (grabbedBody != null)
                 {
                     ReleaseGrab();
@@ -222,6 +229,7 @@ public class PhysgunToolgun : BaseHack
 
             HandlePhysgun(camera);
             HandleToolgun(camera);
+            UpdateAimIndicator(camera);
         }
         catch (Exception ex)
         {
@@ -706,6 +714,137 @@ public class PhysgunToolgun : BaseHack
         }
         origin = ch.GetPlayerPosition() + Vector3.up * 0.6f;
         return true;
+    }
+
+    // ============================================================================================
+    // AIM INDICATOR (screen-centre crosshair + world-space target highlight)
+    // ============================================================================================
+
+    private void UpdateAimIndicator(Camera camera)
+    {
+        EnsureCrosshair().show = true;
+
+        // While holding, the beam is the indicator — hide the target marker (crosshair stays green).
+        if (grabbedBody != null)
+        {
+            HideMarker();
+            crosshair.onTarget = true;
+            return;
+        }
+
+        // Not holding: snap the marker onto the valid prop under the crosshair (green crosshair);
+        // hide it (white crosshair) when there's nothing grabbable there.
+        if (TryRaycastCenter(camera, out var hit) && hit.rigidbody != null && IsValidDynamicProp(hit.rigidbody.gameObject))
+        {
+            var m = EnsureMarker();
+            m.transform.position = hit.point;
+            var dist = Vector3.Distance(camera.transform.position, hit.point);
+            var s = Mathf.Clamp(dist * 0.03f, 0.08f, 0.6f); // keep it visible at any range
+            m.transform.localScale = new Vector3(s, s, s);
+            if (!m.activeSelf)
+            {
+                m.SetActive(true);
+            }
+            crosshair.onTarget = true;
+        }
+        else
+        {
+            HideMarker();
+            crosshair.onTarget = false;
+        }
+    }
+
+    private void HideAimIndicator()
+    {
+        HideMarker();
+        if (crosshair)
+        {
+            crosshair.show = false;
+        }
+    }
+
+    private void HideMarker()
+    {
+        if (aimMarker && aimMarker.activeSelf)
+        {
+            aimMarker.SetActive(false);
+        }
+    }
+
+    /// <summary>Small glowing sphere (no collider, so it never blocks our own raycast) snapped onto the aimed prop.</summary>
+    private GameObject EnsureMarker()
+    {
+        if (aimMarker)
+        {
+            return aimMarker;
+        }
+
+        aimMarker = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+        aimMarker.name = "lstwo.PhysgunAimMarker";
+
+        var col = aimMarker.GetComponent<Collider>();
+        if (col)
+        {
+            UnityEngine.Object.Destroy(col); // crucial: must not be hit by our own centre raycast
+        }
+
+        var mr = aimMarker.GetComponent<MeshRenderer>();
+        if (mr)
+        {
+            mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            mr.receiveShadows = false;
+            var sh = Shader.Find("Sprites/Default")
+                     ?? Shader.Find("Legacy Shaders/Particles/Alpha Blended")
+                     ?? Shader.Find("Hidden/Internal-Colored")
+                     ?? Shader.Find("Unlit/Color");
+            if (sh != null)
+            {
+                mr.material = new Material(sh) { hideFlags = HideFlags.HideAndDontSave, color = new Color(0.3f, 0.95f, 1f, 0.7f) };
+            }
+        }
+
+        aimMarker.transform.localScale = Vector3.one * 0.15f;
+        aimMarker.SetActive(false);
+        return aimMarker;
+    }
+
+    private PhysgunCrosshair EnsureCrosshair()
+    {
+        if (crosshair)
+        {
+            return crosshair;
+        }
+        var go = new GameObject("lstwo.PhysgunCrosshair");
+        crosshair = go.AddComponent<PhysgunCrosshair>();
+        return crosshair;
+    }
+
+    /// <summary>Screen-centre dot drawn via OnGUI. White normally, green when aiming at a grabbable prop.</summary>
+    private class PhysgunCrosshair : MonoBehaviour
+    {
+        public bool show;
+        public bool onTarget;
+        private static Texture2D _dot;
+
+        private void OnGUI()
+        {
+            if (!show)
+            {
+                return;
+            }
+            if (_dot == null)
+            {
+                _dot = new Texture2D(1, 1);
+                _dot.SetPixel(0, 0, Color.white);
+                _dot.Apply();
+            }
+
+            var prev = GUI.color;
+            GUI.color = onTarget ? new Color(0.3f, 1f, 0.5f, 0.95f) : new Color(1f, 1f, 1f, 0.55f);
+            const float size = 6f;
+            GUI.DrawTexture(new Rect(Screen.width / 2f - size / 2f, Screen.height / 2f - size / 2f, size, size), _dot);
+            GUI.color = prev;
+        }
     }
 
     // ============================================================================================
