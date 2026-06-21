@@ -16,7 +16,7 @@ namespace lstwoMODS_WobblyLife.Hacks;
 
 public class WeatherEditor : BaseHack
 {
-    public override string Name => "Weather Editor";
+    public override string Name => "(azza) Weather Editor";
 
     public override string Description => "";
 

@@ -10,7 +10,7 @@ namespace lstwoMODS_WobblyLife.Hacks;
 
 public class SpaceTeleporter : BaseHack
 {
-    public override string Name => "Space Teleporter";
+    public override string Name => "(azza) Space Teleporter";
 
     public override string Description =>
         "Teleport the local player to named space locations (Space Port, Space Mall, Mining Facility, etc.). " +

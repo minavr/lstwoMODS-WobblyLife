@@ -11,7 +11,7 @@ namespace lstwoMODS_WobblyLife.Hacks;
 
 public class Airstrikes : PlayerBasedHack
 {
-    public override string Name => "Airstrikes";
+    public override string Name => "(azza) Airstrikes";
     public override string Description => "";
     public override HacksTab HacksTab => Plugin.PlayerHacksTab;
 

@@ -18,7 +18,7 @@ namespace lstwoMODS_WobblyLife.Hacks;
 
 public class FloodMod : BaseHack
 {
-    public override string Name => "Flood Mod";
+    public override string Name => "(azza) Flood Mod";
     public override string Description => "";
     public override HacksTab HacksTab => Plugin.ExtraHacksTab;
 

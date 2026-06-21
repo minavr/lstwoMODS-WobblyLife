@@ -287,7 +287,7 @@ public class WaterCustomizer : BaseHack
         deepDepthLIB.Input.Text = waterMaterial.OverrideValues.WaterDeepDepth.ToString();
     }
 
-    public override string Name => "Water Customizer";
+    public override string Name => "(azza) Water Customizer";
     public override string Description => "";
     public override HacksTab HacksTab => Plugin.ClientHacksTab;
 

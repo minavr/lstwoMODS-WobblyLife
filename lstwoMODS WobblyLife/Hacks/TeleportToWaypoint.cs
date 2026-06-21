@@ -8,7 +8,7 @@ namespace lstwoMODS_WobblyLife.Hacks;
 
 public class TeleportToWaypoint : BaseHack
 {
-    public override string Name => "Teleport to Waypoint";
+    public override string Name => "(azza) Teleport to Waypoint";
     public override string Description => "Teleport yourself to the map waypoint marker, landing on the highest solid surface there.";
     public override HacksTab HacksTab => Plugin.ExtraHacksTab;
 

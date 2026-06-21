@@ -21,7 +21,7 @@ public class FirstPerson : BaseHack
     private UnityEngine.UI.Toggle smoothCameraToggle;
     private HacksUIHelper.LIBTrio smoothingLIB;
 
-    public override string Name => "First Person";
+    public override string Name => "(azza) First Person";
 
     public override string Description => "";
 
