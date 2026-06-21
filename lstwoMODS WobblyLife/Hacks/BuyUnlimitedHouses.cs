@@ -142,6 +142,15 @@ public class BuyUnlimitedHouses : BaseHack
                 return false; // already own this exact house
             }
 
+            // Wobbly Life permanently stores at most 2 houses (UnlockHouse only adds when the owned
+            // count is <= 1). Buying beyond that deducts money WITHOUT unlocking the house, so refuse
+            // here instead of wasting the cash. (Truly unlimited would need a deeper, safe hook.)
+            if (unlocker && unlocker.GetHousesUnlockedCount() >= 2)
+            {
+                Debug.Log("[lstwoMODS BuyUnlimitedHouses] Wobbly Life caps owned houses at 2 — sell one first (no money taken).");
+                return false;
+            }
+
             int money = 0;
             var employment = playerController.GetPlayerControllerEmployment();
             if (employment)
@@ -162,41 +171,5 @@ public class BuyUnlimitedHouses : BaseHack
             return false;
         }
 
-        // The actual ownership cap lives in PlayerControllerUnlocker.UnlockHouse:
-        //   if (houses == null || houses.Count <= 1) AddHouse(...);
-        // i.e. the game only ever stores up to 2 houses. BuyableHouse.Buy deducts the
-        // money BEFORE calling UnlockHouse, so buying a 3rd house took the cash but never
-        // unlocked it (AddHouse was skipped) -> money gone, house not enterable.
-        // This transpiler makes that Count check see 0 while the mod is enabled, so
-        // AddHouse always runs and the house is truly unlocked (door works, no waste).
-        public static int EffectiveHouseCount(List<Guid> houses)
-        {
-            if (!enabled)
-            {
-                return houses?.Count ?? 0;
-            }
-            return 0;
-        }
-
-        [HarmonyPatch(typeof(PlayerControllerUnlocker), "UnlockHouse", new Type[] { typeof(Scene), typeof(Guid) })]
-        [HarmonyTranspiler]
-        public static IEnumerable<CodeInstruction> UnlockHouse_Transpiler(IEnumerable<CodeInstruction> instructions)
-        {
-            var helper = AccessTools.Method(typeof(Patches), nameof(EffectiveHouseCount));
-            foreach (var ci in instructions)
-            {
-                if (ci.opcode == OpCodes.Callvirt && ci.operand is MethodInfo m
-                    && m.Name == "get_Count" && m.DeclaringType != null
-                    && m.DeclaringType.IsGenericType
-                    && m.DeclaringType.GetGenericTypeDefinition() == typeof(List<>))
-                {
-                    yield return new CodeInstruction(OpCodes.Call, helper);
-                }
-                else
-                {
-                    yield return ci;
-                }
-            }
-        }
     }
 }

@@ -91,7 +91,11 @@ public class PhysgunToolgun : BaseHack
             (b) =>
             {
                 enabled = b;
-                if (!enabled)
+                if (enabled)
+                {
+                    Debug.Log("[lstwoMODS Physgun] Enabled (server=" + IsServerSession() + ", camera=" + (GetGameplayCamera() != null) + ").");
+                }
+                else
                 {
                     // Drop anything held and restore every frozen prop the moment the mod is switched off.
                     ReleaseGrab();
@@ -196,6 +200,7 @@ public class PhysgunToolgun : BaseHack
             // (Solo play = host = server, which is the supported scenario.)
             if (!IsServerSession())
             {
+                LogThrottled("Inactive: not the server/host session (solo should be — check you're in a world).");
                 // If we somehow lost server authority mid-grab, let go cleanly.
                 if (grabbedBody != null)
                 {
@@ -207,6 +212,7 @@ public class PhysgunToolgun : BaseHack
             var camera = GetGameplayCamera();
             if (camera == null)
             {
+                LogThrottled("Inactive: no gameplay camera available.");
                 if (grabbedBody != null)
                 {
                     ReleaseGrab();
