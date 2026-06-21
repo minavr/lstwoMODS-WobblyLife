@@ -13,7 +13,7 @@ public class BuyUnlimitedHouses : BaseHack
 {
     public static bool enabled = false;
 
-    public override string Name => "Buy Unlimited Houses";
+    public override string Name => "(azza) Buy Unlimited Houses";
 
     public override string Description => "";
 
@@ -81,6 +81,60 @@ public class BuyUnlimitedHouses : BaseHack
             if ((Button)r.GetField("sellButton"))
             {
                 ((Button)r.GetField("sellButton")).interactable = flag;
+            }
+            return false;
+        }
+
+        // The one-house limit ("you already own a house" / sell-previous prompt) lives in
+        // UIPlayerBasedHouseBuyHouse.TryPurchaseHouse_Internal in WL 1.0.0.3 (the old Show
+        // patch only kept the buy button clickable). When the mod is enabled, buy the house
+        // directly and skip that limit. BuyHouseSign.Buy -> BuyableHouse.Buy only checks
+        // money + whether THIS house is already owned, never the house count.
+        [HarmonyPatch(typeof(UIPlayerBasedHouseBuyHouse), "TryPurchaseHouse_Internal")]
+        [HarmonyPrefix]
+        public static bool TryPurchaseHouse_Internal(ref UIPlayerBasedHouseBuyHouse __instance)
+        {
+            if (!enabled)
+            {
+                return true; // off -> vanilla behaviour (limit + sell prompt)
+            }
+
+            var r = new QuickReflection<UIPlayerBasedHouseBuyHouse>(__instance, Plugin.Flags);
+            var houseSign = (BuyHouseSign)r.GetField("houseSign");
+            var playerController = __instance.GetPlayerController();
+            if (!houseSign || !playerController)
+            {
+                return false;
+            }
+
+            var buyableHouse = houseSign.GetBuyableHouse();
+            if (!buyableHouse)
+            {
+                return false;
+            }
+
+            var unlocker = playerController.GetPlayerControllerUnlocker();
+            if (unlocker && unlocker.IsHouseUnlocked(buyableHouse))
+            {
+                return false; // already own this exact house
+            }
+
+            int money = 0;
+            var employment = playerController.GetPlayerControllerEmployment();
+            if (employment)
+            {
+                money = employment.GetLocalMoney();
+            }
+            if (!buyableHouse.IsEnoughMoney(money))
+            {
+                return false; // not enough money -> don't buy
+            }
+
+            houseSign.Buy(playerController);
+
+            if ((Button)r.GetField("buyButton"))
+            {
+                ((Button)r.GetField("buyButton")).interactable = false;
             }
             return false;
         }
