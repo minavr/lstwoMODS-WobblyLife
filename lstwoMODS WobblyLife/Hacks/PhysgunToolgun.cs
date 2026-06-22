@@ -841,10 +841,23 @@ public class PhysgunToolgun : BaseHack
                 _dot.Apply();
             }
 
+            // On a grabbable target: big, garish bright-green marker so it's unmistakable.
+            // Otherwise: small dim white dot.
             var prev = GUI.color;
-            GUI.color = onTarget ? new Color(0.3f, 1f, 0.5f, 0.95f) : new Color(1f, 1f, 1f, 0.55f);
-            const float size = 6f;
-            GUI.DrawTexture(new Rect(Screen.width / 2f - size / 2f, Screen.height / 2f - size / 2f, size, size), _dot);
+            float cx = Screen.width / 2f;
+            float cy = Screen.height / 2f;
+            if (onTarget)
+            {
+                GUI.color = new Color(0f, 1f, 0.08f, 1f); // pure bright green
+                const float s = 20f;
+                GUI.DrawTexture(new Rect(cx - s / 2f, cy - s / 2f, s, s), _dot);
+            }
+            else
+            {
+                GUI.color = new Color(1f, 1f, 1f, 0.5f);
+                const float s = 6f;
+                GUI.DrawTexture(new Rect(cx - s / 2f, cy - s / 2f, s, s), _dot);
+            }
             GUI.color = prev;
         }
     }
