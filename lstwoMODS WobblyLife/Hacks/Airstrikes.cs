@@ -1,6 +1,7 @@
 using lstwoMODS_Core;
 using lstwoMODS_Core.UI.TabMenus;
 using lstwoMODS_Core.Hacks;
+using lstwoMODS_WobblyLife.UI.TabMenus;
 using System;
 using System.Collections.Generic;
 using UnityEngine;
@@ -13,7 +14,7 @@ public class Airstrikes : PlayerBasedHack
 {
     public override string Name => "(azza) Airstrikes";
     public override string Description => "";
-    public override HacksTab HacksTab => Plugin.PlayerHacksTab;
+    public override HacksTab HacksTab => Plugin.AzzaHacksTab;
 
     // The game's "RemoteExplosive" prop spawns with a Bomb component (see Bomb / BombRemoteDetonator
     // in Game.dll). Calling Bomb.Explode() server-side (true in solo) triggers an ExplosionParticle
@@ -192,6 +193,19 @@ public class Airstrikes : PlayerBasedHack
 
     public override void Update()
     {
+        // In the AzzaLike tab there's no player dropdown, so default the target to the local
+        // player (solo). Re-resolve if the cached controller was destroyed (respawn).
+        if ((Player == null || Player.Controller == null) && GameInstance.InstanceExists)
+        {
+            var c = GameInstance.Instance.GetFirstLocalPlayerController();
+            if (c)
+            {
+                var r = new PlayerRef();
+                r.SetPlayerController(c);
+                Player = r;
+            }
+        }
+
         UpdateContinuous();
         UpdateActiveBombs();
     }

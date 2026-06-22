@@ -20,7 +20,7 @@ public class FloodMod : BaseHack
 {
     public override string Name => "(azza) Flood Mod";
     public override string Description => "";
-    public override HacksTab HacksTab => Plugin.ExtraHacksTab;
+    public override HacksTab HacksTab => Plugin.AzzaHacksTab;
 
     private static GameObject floodWaterPlane;
     private static GameObject waterBoundsObj;

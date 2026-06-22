@@ -25,7 +25,7 @@ public class FirstPerson : BaseHack
 
     public override string Description => "";
 
-    public override HacksTab HacksTab => Plugin.ClientHacksTab;
+    public override HacksTab HacksTab => Plugin.AzzaHacksTab;
 
     public override void ConstructUI(GameObject root)
     {

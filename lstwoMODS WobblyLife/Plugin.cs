@@ -37,6 +37,7 @@ public class Plugin : BaseUnityPlugin
     public static HacksTab ClientHacksTab { get; private set; }
     public static HacksTab SaveHacksTab { get; private set; }
     public static HacksTab ExtraHacksTab { get; private set; }
+    public static HacksTab AzzaHacksTab { get; private set; }
     public static PropSpawnerTab PropSpawnerTab { get; private set; }
     public static CustomItemsTab CustomItemsTab { get; private set; }
 
@@ -129,6 +130,8 @@ public class Plugin : BaseUnityPlugin
         ClientHacksTab = new(AssetBundle.LoadAsset<Sprite>("ClientModsIcon"), "Client Mods");
         SaveHacksTab = new(AssetBundle.LoadAsset<Sprite>("SaveModsIcon"), "Save File Mods");
         ExtraHacksTab = new(AssetBundle.LoadAsset<Sprite>("ExtraModsIcon"), "Extra Mods");
+        // Separate tab gathering all the AzzaMods-parity "(azza)" mods.
+        AzzaHacksTab = new(AssetBundle.LoadAsset<Sprite>("ExtraModsIcon"), "AzzaLike");
         PropSpawnerTab = new(AssetBundle.LoadAsset<Sprite>("PropSpawnerIcon"));
         CustomItemsTab = new(AssetBundle.LoadAsset<Sprite>("CustomItemsIcon"));
 

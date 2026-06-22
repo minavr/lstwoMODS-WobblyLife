@@ -41,7 +41,7 @@ public class EmotePlayer : PlayerBasedHack
 
     public override string Description => "Play emotes on the selected player and make them say custom text.";
 
-    public override HacksTab HacksTab => Plugin.PlayerHacksTab;
+    public override HacksTab HacksTab => Plugin.AzzaHacksTab;
 
     private const int MaxSayingLength = 256;
 
@@ -115,6 +115,19 @@ public class EmotePlayer : PlayerBasedHack
 
     public override void Update()
     {
+        // In the AzzaLike tab there's no player dropdown, so default to the local player (solo:
+        // act on yourself). Re-resolve if the cached controller was destroyed (respawn).
+        if ((Player == null || Player.Controller == null) && GameInstance.InstanceExists)
+        {
+            var c = GameInstance.Instance.GetFirstLocalPlayerController();
+            if (c)
+            {
+                var r = new PlayerRef();
+                r.SetPlayerController(c);
+                Player = r;
+            }
+        }
+
         if (!loopEmote)
         {
             return;

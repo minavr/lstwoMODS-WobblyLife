@@ -1,6 +1,7 @@
 using lstwoMODS_Core;
 using lstwoMODS_Core.Hacks;
 using lstwoMODS_Core.UI.TabMenus;
+using lstwoMODS_WobblyLife.UI.TabMenus;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -53,7 +54,7 @@ public class PlayerOpacity : PlayerBasedHack
         "Adjust the transparency of the selected player's character, " +
         "from fully opaque to fully invisible. Local-cosmetic only.";
 
-    public override HacksTab HacksTab => Plugin.PlayerHacksTab;
+    public override HacksTab HacksTab => Plugin.AzzaHacksTab;
 
     // Candidate main-colour shader properties, in priority order. Wobbly Life custom
     // shaders and Unity built-ins use various names; we fade whichever exists.
@@ -225,6 +226,19 @@ public class PlayerOpacity : PlayerBasedHack
         // never leave a respawned body half-transparent.
         try
         {
+            // In the AzzaLike tab there's no player dropdown, so default to the local player
+            // (solo: fade yourself). Re-resolve if the cached controller was destroyed (respawn).
+            if ((Player == null || Player.Controller == null) && GameInstance.InstanceExists)
+            {
+                var c = GameInstance.Instance.GetFirstLocalPlayerController();
+                if (c)
+                {
+                    var r = new PlayerRef();
+                    r.SetPlayerController(c);
+                    Player = r;
+                }
+            }
+
             if (Player == null)
             {
                 return;

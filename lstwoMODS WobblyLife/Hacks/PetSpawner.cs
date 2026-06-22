@@ -35,7 +35,7 @@ public class PetSpawner : BaseHack
 {
     public override string Name => "(azza) Pet Spawner";
     public override string Description => "Spawn any pet, in any quantity. Customise colour, name and size, then teleport or remove the whole batch.";
-    public override HacksTab HacksTab => Plugin.ExtraHacksTab;
+    public override HacksTab HacksTab => Plugin.AzzaHacksTab;
 
     private const int MinQuantity = 1;
     private const int MaxQuantity = 50;

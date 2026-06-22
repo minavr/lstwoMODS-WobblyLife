@@ -38,7 +38,7 @@ public class PhysgunToolgun : BaseHack
         "Garry's-Mod style sandbox. Hold MMB to grab & float props (scroll = push/pull, R = rotate, " +
         "F = freeze). Toolgun on the prop under the crosshair: C = duplicate, Delete = delete, [ ] = scale.";
 
-    public override HacksTab HacksTab => Plugin.ClientHacksTab;
+    public override HacksTab HacksTab => Plugin.AzzaHacksTab;
 
     // ---- Tunables (set from the menu) ----------------------------------------------------------
     private bool enabled;                 // master toggle gating ALL input handling
