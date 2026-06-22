@@ -157,9 +157,31 @@ public class SpaceTeleporter : BaseHack
             interactor.ForceRequestExit();
         }
 
-        character.SetPlayerPosition(handle.transform.position);
+        character.SetPlayerPosition(ResolveLanding(handle.transform.position));
 
         SetStatus($"Teleported to \"{handle.GetTitle()}\".");
+    }
+
+    /// <summary>
+    /// The DeveloperTeleportHandle markers are dev tools and are often placed below the surface /
+    /// inside geometry, so teleporting exactly onto them spawns the player under the map or under
+    /// water. Cast a ray straight DOWN from high above the marker's X/Z and drop the player onto
+    /// the highest solid surface there (slightly above it), which lands them on the ground/floor
+    /// instead of embedded. Falls back to the raw marker position (nudged up) if nothing is hit.
+    /// </summary>
+    private static Vector3 ResolveLanding(Vector3 markerPos)
+    {
+        const float castStartHeight = 300f;
+        const float castDistance = 1000f;
+        const float upOffset = 1.5f;
+
+        var origin = new Vector3(markerPos.x, markerPos.y + castStartHeight, markerPos.z);
+        if (Physics.Raycast(origin, Vector3.down, out var hit, castDistance, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
+        {
+            return hit.point + Vector3.up * upOffset;
+        }
+
+        return markerPos + Vector3.up * upOffset;
     }
 
     private void SetStatus(string text)

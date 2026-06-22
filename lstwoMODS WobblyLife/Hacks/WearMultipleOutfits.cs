@@ -169,16 +169,13 @@ public class WearMultipleOutfits : BaseHack
     {
         if (reference == null)
         {
-            return "#" + index;
+            return "Item #" + (index + 1);
         }
 
-        var slot = reference.selectionType.ToString();
-        var guid = reference.clothingGuidStr;
-        if (!string.IsNullOrEmpty(guid) && guid.Length > 8)
-        {
-            guid = guid.Substring(0, 8);
-        }
-        return slot + " - " + (string.IsNullOrEmpty(guid) ? ("#" + index) : guid);
+        // Wobbly Life clothing references carry NO readable display name (only a sprite icon and a
+        // GUID), so we label each by its slot + a running number. Pick by trying; the wardrobe's
+        // icon is the real visual reference. e.g. "Hat #1", "Top #2", "Bottom #3".
+        return reference.selectionType + " #" + (index + 1);
     }
 
     private CharacterCustomize GetLocalCustomize()
