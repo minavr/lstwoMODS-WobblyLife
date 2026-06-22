@@ -446,12 +446,6 @@ public class PhysgunToolgun : BaseHack
         {
             ScaleAimed(camera, Mathf.Max(scaleStep, 1.01f));
         }
-
-        // H = diagnostic dump of whatever is under the crosshair (temporary, for tuning).
-        if (Input.GetKeyDown(KeyCode.H))
-        {
-            LogAimDebug(camera);
-        }
     }
 
     private void DuplicateProp(HawkNetworkBehaviour behaviour)
@@ -598,25 +592,6 @@ public class PhysgunToolgun : BaseHack
         return true;
     }
 
-    /// <summary>Diagnostic (bound to H): logs what the centre ray hits, to tune target validation.</summary>
-    private static void LogAimDebug(Camera camera)
-    {
-        if (!TryRaycastCenter(camera, out var hit))
-        {
-            Debug.Log("[lstwoMODS Physgun] Aim debug: ray hit NOTHING.");
-            return;
-        }
-
-        var go = hit.collider ? hit.collider.gameObject : null;
-        Debug.Log("[lstwoMODS Physgun] Aim debug: collider='" + (go ? go.name : "null") +
-                  "' layer=" + (go ? LayerMask.LayerToName(go.layer) : "?") +
-                  " rigidbody=" + (hit.rigidbody ? hit.rigidbody.gameObject.name : "NULL") +
-                  " valid=" + (hit.rigidbody != null && go != null && IsValidDynamicProp(go)) +
-                  " WDO=" + (go && go.GetComponentInParent<WorldDynamicObject>() != null) +
-                  " HNB=" + (go && go.GetComponentInParent<HawkNetworkBehaviour>() != null) +
-                  " Player=" + (go && go.GetComponentInParent<PlayerCharacter>() != null) +
-                  " Vehicle=" + (go && go.GetComponentInParent<PlayerVehicle>() != null));
-    }
 
     /// <summary>Finds the Rigidbody of the valid dynamic prop under the crosshair.</summary>
     private bool TryGetAimedDynamicBody(Camera camera, out Rigidbody rb)
