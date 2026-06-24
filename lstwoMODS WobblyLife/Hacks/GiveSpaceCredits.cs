@@ -7,36 +7,36 @@ using UnityEngine.UI;
 namespace lstwoMODS_WobblyLife.Hacks;
 
 /// <summary>
-/// AzzaMods parity stub: "Give Space Credits".
+/// AzzaMods parity: "Give Space Credits".
 ///
-/// This feature targets a SEPARATE space/premium currency ("Space Credits") that is distinct from
-/// the regular employment money. That currency DOES NOT EXIST in this game build
-/// (WobblyLife.GameLibs 0.9.6.5 / runtime 1.0.0.3).
+/// Wobbly Life 1.0.0.3 has only ONE currency under the hood — the employment "money" balance
+/// (verified: a single `int money` save field; `PlayerControllerEmployment.UpdateMoney(int)` is the
+/// only granting path; "CreditsManager" is the end-credits roll, not a wallet). In the Space level the
+/// game spends that same money, just presented as "Space Credits".
 ///
-/// Verified against the decompiled reference (Game.decompiled.cs, ~185k lines):
-///   - ZERO occurrences of credit / currency / wallet / premium / spacecredit / spacemoney.
-///   - No Add/Set/Get/Update/Give-Credits method of any kind exists.
-///   - enum RewardType { MoneyBag, Money, Clothes, Vehicle, Pet } has NO Credits member.
-///   - The persisted save struct PlayerMiscData holds exactly one currency field: `public int money;`.
-///   - The only currency-granting path is PlayerControllerEmployment.UpdateMoney(int) (the SAME path
-///     the existing "Give Money" mod uses) — that grants regular employment money, NOT space credits.
-///   - There is no space-credits balance field to add to, and no space-credits HUD to refresh.
+/// So, per the requested design, this mod ONLY acts while the player is in Space: it adds the amount to
+/// the money balance (the currency you spend in Space). Outside Space it does nothing, to avoid being a
+/// duplicate of the regular Give Money mod.
 ///
-/// Because no separate space-credits currency, balance, granting method, or HUD exists in this build,
-/// implementing the feature faithfully is impossible. Per the project rule "If something is genuinely
-/// not available, DO NOT invent it", this mod ships as an explanatory stub rather than (a) inventing a
-/// non-existent API or (b) silently granting normal employment money under a misleading "Space Credits"
-/// label (which would just duplicate the existing Give Money mod). No game APIs are called.
+/// In-space detection uses GameInstance.GetActiveLoadScene() (present in the 0.9.6.5 reference) compared
+/// to the Space scene value (LoadScene.Space == 10 in 1.0.0.3). The "Space" enum member does NOT exist
+/// in the 0.9.6.5 compile reference, so we compare the underlying int (10) rather than the named member.
 /// </summary>
 public class GiveSpaceCredits : BaseHack
 {
     public override string Name => "(azza) Give Space Credits";
 
     public override string Description =>
-        "Intended to grant a separate Space Credits / premium currency. This game build (1.0.0.3) has no " +
-        "such currency — only a single employment Money balance exists — so the feature is not supported here.";
+        "Adds Space Credits while you are in Space (Wobbly Life uses one money balance; in Space it is " +
+        "spent as credits). Does nothing outside Space, so it isn't just a duplicate of Give Money.";
 
     public override HacksTab HacksTab => Plugin.AzzaHacksTab;
+
+    // LoadScene.Space == 10 in build 1.0.0.3.
+    private const int SpaceSceneValue = 10;
+
+    private HacksUIHelper.LIBTrio amountLib;
+    private Text statusLabel;
 
     public override void ConstructUI(GameObject root)
     {
@@ -44,27 +44,77 @@ public class GiveSpaceCredits : BaseHack
 
         ui.AddSpacer(6);
 
-        ui.CreateLabel("<b>Give Space Credits</b>");
+        ui.CreateLabel("<b>Give Space Credits</b> (only works while in Space)");
 
         ui.AddSpacer(6);
 
-        ui.CreateLabel(
-            "Not supported in this game version (1.0.0.3).\n\n" +
-            "A separate \"Space Credits\" / premium currency does not exist in this build: there is no " +
-            "credits balance to add to and no credits HUD to refresh. Only the regular employment " +
-            "<b>Money</b> currency is present.\n\n" +
-            "To add or remove that Money, use the existing <b>Give Money</b> mod instead.");
+        amountLib = ui.CreateLIBTrio("Amount", "lstwo.GiveSpaceCredits.Amount", "1000", GiveCredits, "Give Space Credits");
+        amountLib.Input.Component.characterValidation = InputField.CharacterValidation.Integer;
 
         ui.AddSpacer(6);
+
+        statusLabel = ui.CreateLabel("");
+
+        ui.AddSpacer(6);
+    }
+
+    private static bool IsInSpace()
+    {
+        // GetActiveLoadScene() exists in the 0.9.6.5 reference; compare its int value to the Space scene
+        // (10) since the LoadScene.Space member was only added in 1.0.0.3.
+        return GameInstance.InstanceExists && (int)GameInstance.Instance.GetActiveLoadScene() == SpaceSceneValue;
+    }
+
+    private void GiveCredits()
+    {
+        if (!IsInSpace())
+        {
+            SetStatus("You are not in Space — no credits added. (Travel to Space first.)");
+            return;
+        }
+
+        var controller = GameInstance.Instance.GetFirstLocalPlayerController();
+        if (controller == null)
+        {
+            SetStatus("No local player.");
+            return;
+        }
+
+        var employment = controller.GetPlayerControllerEmployment();
+        if (employment == null)
+        {
+            SetStatus("No employment data on the local player.");
+            return;
+        }
+
+        if (!int.TryParse(amountLib.Input.Text, out var amount) || amount == 0)
+        {
+            SetStatus("Enter a non-zero amount.");
+            return;
+        }
+
+        employment.UpdateMoney(amount);
+        SetStatus($"Added {amount} space credits. Balance: {employment.GetLocalMoney()}.");
     }
 
     public override void RefreshUI()
     {
-        // Nothing to sync — this is an informational stub with no game state.
+        if (statusLabel == null) return;
+
+        SetStatus(IsInSpace()
+            ? "In Space — ready to add credits."
+            : "Not in Space. This mod only adds credits while you are in Space.");
+    }
+
+    private void SetStatus(string text)
+    {
+        if (statusLabel != null)
+        {
+            statusLabel.text = text;
+        }
     }
 
     public override void Update()
     {
-        // No per-frame behaviour.
     }
 }
