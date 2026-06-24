@@ -1,5 +1,6 @@
 using lstwoMODS_Core;
 using lstwoMODS_Core.UI.TabMenus;
+using lstwoMODS_WobblyLife.UI.TabMenus;
 using UnityEngine;
 
 namespace lstwoMODS_WobblyLife.Hacks;
@@ -12,20 +13,65 @@ public class TeleportPlayer : PlayerBasedHack
 
         ui.AddSpacer(6);
 
-        var exitToggle = ui.CreateToggle("lstwo.TeleportAllPlayers.ForceExit", "Force Exit (Vehicles, Telephone Boxes, etc.)");
+        var exitToggle = ui.CreateToggle("lstwo.TeleportPlayer.ForceExit", "Force Exit (Vehicles, Telephone Boxes, etc.)");
 
-        ui.CreateLDBTrio("Destination (Player to teleport to)", "net.lstwo.teleportallplayers.destinationldb", "");
+        ui.AddSpacer(6);
+
+        ui.CreateLBBTrio("Teleport to Players", "lstwo.TeleportPlayer.TeleportToPlayers",
+            onClick1: () => TeleportToPlayer(exitToggle.isOn), onClick2: () => BringPlayer(exitToggle.isOn),
+            buttonText1: "Teleport to Player", buttonText2: "Bring Player",
+            buttonName1: "lstwo.TeleportPlayer.TeleportToPlayer", buttonName2: "lstwo.TeleportPlayer.BringPlayer");
 
         ui.AddSpacer(6);
     }
-    
-    public void Teleport(bool forceExit, PlayerController destination)
+
+    private PlayerRef GetLocalPlayer()
     {
-        if (Player == null || !GameInstance.InstanceExists) return;
+        if (!GameInstance.InstanceExists) return null;
 
-        var pos = destination.GetPlayerCharacter().GetPlayerPosition();
+        var controller = GameInstance.Instance.GetFirstLocalPlayerController();
+        if (!controller) return null;
 
-        if (forceExit)
+        var local = new PlayerRef();
+        local.SetPlayerController(controller);
+        return local;
+    }
+
+    // Move the LOCAL player to the SELECTED player's position.
+    public void TeleportToPlayer(bool forceExit)
+    {
+        if (Player == null || Player.Character == null || !GameInstance.InstanceExists) return;
+
+        var local = GetLocalPlayer();
+        if (local == null || local.Character == null) return;
+
+        // No-op if local is the selected player.
+        if (local.Controller == Player.Controller) return;
+
+        var pos = Player.Character.GetPlayerPosition();
+
+        if (forceExit && local.ControllerInteractor != null)
+        {
+            local.ControllerInteractor.ForceRequestExit();
+        }
+
+        local.Character.SetPlayerPosition(pos);
+    }
+
+    // Move the SELECTED player to the LOCAL player's position.
+    public void BringPlayer(bool forceExit)
+    {
+        if (Player == null || Player.Character == null || !GameInstance.InstanceExists) return;
+
+        var local = GetLocalPlayer();
+        if (local == null || local.Character == null) return;
+
+        // No-op if local is the selected player.
+        if (local.Controller == Player.Controller) return;
+
+        var pos = local.Character.GetPlayerPosition();
+
+        if (forceExit && Player.ControllerInteractor != null)
         {
             Player.ControllerInteractor.ForceRequestExit();
         }

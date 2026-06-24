@@ -23,9 +23,15 @@ public class SetGravity : BaseHack
     private InputFieldRef inputY;
     private InputFieldRef inputZ;
 
+    private InputFieldRef inputRotation;
+
+    private static Vector3? defaultGravity;
+
     public override void ConstructUI(GameObject root)
     {
         var ui = new HacksUIHelper(root);
+
+        defaultGravity ??= Physics.gravity;
 
         ui.AddSpacer(6);
 
@@ -67,6 +73,77 @@ public class SetGravity : BaseHack
         };
 
         ui.AddSpacer(6);
+
+        ui.CreateButton("Reset Gravity", () =>
+        {
+            if (defaultGravity.HasValue)
+            {
+                Physics.gravity = defaultGravity.Value;
+            }
+
+            RefreshUI();
+        }, "lstwo.SetGravity.ResetGravity");
+
+        ui.AddSpacer(6);
+
+        ui.CreateLabel("<b>Wobbly Player Rotation</b>");
+
+        ui.AddSpacer(6);
+
+        var rot = ui.CreateLIBTrio("Rotation (degrees, clockwise: 0/360 = upright, 90 = feet-left, 180 = upside down, 270 = feet-right)", "lstwo.SetGravity.WobblyRotationInput", " 0", () => RotatePlayers(), "Rotate Wobbly Players");
+        inputRotation = rot.Input;
+        inputRotation.Component.characterValidation = InputField.CharacterValidation.Decimal;
+
+        ui.AddSpacer(6);
+
+        ui.CreateButton("Reset Wobbly Players Rotation", () =>
+        {
+            ApplyRotationToAll(Quaternion.identity);
+
+            if (inputRotation != null)
+            {
+                inputRotation.Text = "0";
+            }
+        }, "lstwo.SetGravity.ResetWobblyRotation");
+
+        ui.AddSpacer(6);
+    }
+
+    private void RotatePlayers()
+    {
+        if (inputRotation == null)
+        {
+            return;
+        }
+
+        var text = inputRotation.Text.Trim();
+
+        if (!float.TryParse(text, out var degrees))
+        {
+            return;
+        }
+
+        // Clockface / 0-360 mapping: roll around the forward (Z) axis so the
+        // whole wobbly body tips over. 0 = upright, 180 = upside down.
+        ApplyRotationToAll(Quaternion.AngleAxis(degrees, Vector3.forward));
+    }
+
+    private void ApplyRotationToAll(Quaternion rotation)
+    {
+        if (!GameInstance.InstanceExists)
+        {
+            return;
+        }
+
+        foreach (var controller in GameInstance.Instance.GetPlayerControllers())
+        {
+            if (!controller)
+            {
+                continue;
+            }
+
+            controller.SetRotation(rotation);
+        }
     }
 
     public override void RefreshUI()

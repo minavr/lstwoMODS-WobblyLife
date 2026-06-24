@@ -9,7 +9,17 @@ public class GameObjectTracker
     public bool drawText = false;
     public bool drawBoxes = false;
     public bool drawLines = false;
-    
+
+    // Max ESP Distance cutoff. When > 0, objects farther than this from the
+    // local player (or fallback camera) are skipped entirely (box/line/text).
+    // Note: this is also the divisor for the distance->HSV gradient.
+    public float maxDistance = 300f;
+
+    // Custom ESP color. When useCustomColor is true, boxes AND lines draw in
+    // customColor instead of Color.white / the distance-HSV gradient.
+    public bool useCustomColor = false;
+    public Color customColor = Color.white;
+
     public List<GameObject> trackedObjects = new();
     
     protected Dictionary<GameObject, Bounds> objectBoundsCache = new();
@@ -120,21 +130,29 @@ public class GameObjectTracker
             return;
         }
 
+        var refPos = GetReferencePosition();
+
         foreach (var obj in trackedObjects)
         {
             if (!obj)
             {
                 continue;
             }
-            
+
             var worldPos = obj.transform.position;
+
+            if (IsBeyondMaxDistance(refPos, worldPos))
+            {
+                continue;
+            }
+
             var screenPos = mainCamera.WorldToScreenPoint(worldPos);
 
             if (!(screenPos.z > 0))
             {
                 continue;
             }
-            
+
             screenPos.y = Screen.height - screenPos.y;
 
             if (drawText)
@@ -144,6 +162,22 @@ public class GameObjectTracker
         }
     }
 
+    // Reference position the gradient/distance-cutoff measure from: the local
+    // player's hip if available, otherwise the rendering camera. Null-safe.
+    protected Vector3 GetReferencePosition()
+    {
+        if (playerHipRb)
+        {
+            return playerHipRb.transform.position;
+        }
+        return mainCamera ? mainCamera.transform.position : Vector3.zero;
+    }
+
+    protected bool IsBeyondMaxDistance(Vector3 refPos, Vector3 worldPos)
+    {
+        return maxDistance > 0f && Vector3.Distance(refPos, worldPos) > maxDistance;
+    }
+
     public virtual void DrawGL()
     {
         if (!draw || !ESPManager.draw || !mainCamera || !GameInstance.InstanceExists || !GameInstance.Instance.GetGamemode())
@@ -151,23 +185,34 @@ public class GameObjectTracker
             return;
         }
         
+        var refPos = GetReferencePosition();
+        var gradientDivisor = maxDistance > 0f ? maxDistance : 300f;
+
         foreach (var obj in trackedObjects)
         {
             if (!obj)
             {
                 continue;
             }
-            
+
             var worldPos = obj.transform.position;
+
+            if (IsBeyondMaxDistance(refPos, worldPos))
+            {
+                continue;
+            }
 
             if (drawBoxes && objectBoundsCache.TryGetValue(obj, out var bounds))
             {
-                DrawBox(obj, bounds, Color.white);
+                DrawBox(obj, bounds, useCustomColor ? customColor : Color.white);
             }
 
             if (drawLines)
             {
-                DrawLine(playerHipRb.transform.position, worldPos, Color.HSVToRGB(Mathf.Clamp01(Vector3.Distance(worldPos, playerHipRb.transform.position) / 300f), 1f, 1f));
+                var lineColor = useCustomColor
+                    ? customColor
+                    : Color.HSVToRGB(Mathf.Clamp01(Vector3.Distance(worldPos, refPos) / gradientDivisor), 1f, 1f);
+                DrawLine(refPos, worldPos, lineColor);
             }
         }
     }

@@ -4,12 +4,25 @@ using lstwoMODS_Core;
 using lstwoMODS_Core.Hacks;
 using lstwoMODS_Core.UI.TabMenus;
 using UnityEngine;
+using UnityEngine.UI;
 using lstwoMODS_WobblyLife.Hacks.ESP;
 
 namespace lstwoMODS_WobblyLife.Hacks;
 
 public class VehicleESPMod : BaseHack
 {
+    private Slider _colorR, _colorG, _colorB;
+
+    private void ApplyCustomColor()
+    {
+        if (_colorR == null || _colorG == null || _colorB == null)
+        {
+            return;
+        }
+
+        ESPManager.vehicleTracker.customColor = new Color(_colorR.value, _colorG.value, _colorB.value, 1f);
+    }
+
     public override void ConstructUI(GameObject root)
     {
         new Harmony("lstwo.lstwoMODS_WobblyLife.VehicleESP").PatchAll(typeof(Patches));
@@ -30,7 +43,44 @@ public class VehicleESPMod : BaseHack
         ui.AddSpacer(6);
         
         ui.CreateToggle("lstwo.VehicleESP.DrawText", "Draw Text", b => ESPManager.vehicleTracker.drawText = b);
-        
+
+        ui.AddSpacer(6);
+
+        var maxDistTrio = ui.CreateLIBTrio("Max ESP Distance", "lstwo.VehicleESP.MaxDistance", "300", null, "Apply");
+        maxDistTrio.Input.Component.characterValidation = InputField.CharacterValidation.Decimal;
+        maxDistTrio.Input.Text = ESPManager.vehicleTracker.maxDistance.ToString();
+        maxDistTrio.Button.OnClick = () =>
+        {
+            if (float.TryParse(maxDistTrio.Input.Text, out var dist))
+            {
+                ESPManager.vehicleTracker.maxDistance = dist;
+            }
+        };
+
+        ui.AddSpacer(6);
+
+        ui.CreateToggle("lstwo.VehicleESP.UseCustomColor", "Use Custom ESP Color", b =>
+        {
+            ESPManager.vehicleTracker.useCustomColor = b;
+            ApplyCustomColor();
+        });
+
+        ui.AddSpacer(6);
+
+        ui.CreateLabel("Custom ESP Color (R / G / B)");
+
+        _colorR = ui.CreateSlider("lstwo.VehicleESP.ColorR");
+        _colorG = ui.CreateSlider("lstwo.VehicleESP.ColorG");
+        _colorB = ui.CreateSlider("lstwo.VehicleESP.ColorB");
+        _colorR.minValue = _colorG.minValue = _colorB.minValue = 0f;
+        _colorR.maxValue = _colorG.maxValue = _colorB.maxValue = 1f;
+        _colorR.value = ESPManager.vehicleTracker.customColor.r;
+        _colorG.value = ESPManager.vehicleTracker.customColor.g;
+        _colorB.value = ESPManager.vehicleTracker.customColor.b;
+        _colorR.onValueChanged.AddListener(_ => ApplyCustomColor());
+        _colorG.onValueChanged.AddListener(_ => ApplyCustomColor());
+        _colorB.onValueChanged.AddListener(_ => ApplyCustomColor());
+
         ui.AddSpacer(6);
     }
 

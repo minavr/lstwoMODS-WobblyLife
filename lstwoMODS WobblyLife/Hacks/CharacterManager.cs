@@ -78,6 +78,8 @@ public class CharacterManager : PlayerBasedHack
     private ButtonRef playerColorApplyBtn;
     private Slider playerColorSliderR, playerColorSliderG, playerColorSliderB;
 
+    private readonly System.Collections.Generic.Dictionary<PlayerController, Color> originalPlayerColors = new();
+
     public override void ConstructUI(GameObject root)
     {
         var ui = new HacksUIHelper(root);
@@ -114,6 +116,10 @@ public class CharacterManager : PlayerBasedHack
 
         ui.AddSpacer(6);
 
+        ui.CreateButton("Reset Character Color", ResetPlayerColor, "lstwo.CharacterManager.playerColorResetBtn");
+
+        ui.AddSpacer(6);
+
         ui.CreateButton("Inspect \"Player Character\" Component", () =>
         {
             if (Player != null && Player.Character)
@@ -133,6 +139,11 @@ public class CharacterManager : PlayerBasedHack
             return;
         }
 
+        if (Player.Controller != null && !originalPlayerColors.ContainsKey(Player.Controller))
+        {
+            originalPlayerColors[Player.Controller] = PlayerColor;
+        }
+
         NewPlayerColor = PlayerColor;
     }
 
@@ -146,6 +157,20 @@ public class CharacterManager : PlayerBasedHack
     public void SetPlayerColor(Color color, bool smoothTransition = true, float timeTillDefault = 0)
     {
         Player?.Character.GetPlayerCharacterCustomize().SetCharacterColor(color, smoothTransition, timeTillDefault);
+    }
+
+    public void ResetPlayerColor()
+    {
+        if (Player == null || Player.Controller == null)
+        {
+            return;
+        }
+
+        if (originalPlayerColors.TryGetValue(Player.Controller, out var cached))
+        {
+            SetPlayerColor(cached, true, 0);
+            NewPlayerColor = cached;
+        }
     }
 
     private void SetPlayerColorBtnR(float r)
