@@ -35,10 +35,44 @@ public class FishingHelper : BaseHack
         }
             
         var firstActiveMissionByType = UnitySingleton<WorldMissionManager>.Instance.GetFirstActiveMissionByType<WorldMissionFishing>();
-            
+
         if (firstActiveMissionByType)
         {
             firstActiveMissionByType.IncrementCaughtCount(fishCatchable.GetAssetid(), controller);
+        }
+    }
+
+    public static void LockFishCatchable(FishCatchableScriptableObject fishCatchable)
+    {
+        if (!fishCatchable)
+        {
+            return;
+        }
+
+        var controller = GameInstance.Instance.GetFirstLocalPlayerController();
+
+        if (!controller || !controller.IsLocal())
+        {
+            return;
+        }
+
+        // There is no public "reset caught count" API. WorldMissionFishing.GetCaughtData(assetid)
+        // returns the live FishingCaughtData object (a reference type) whose caughtCount field is
+        // public, so zeroing it directly mutates the underlying save data. Fall back to the
+        // non-active lookup if the mission isn't currently active.
+        var mission = UnitySingleton<WorldMissionManager>.Instance.GetFirstActiveMissionByType<WorldMissionFishing>()
+                      ?? UnitySingleton<WorldMissionManager>.Instance.GetFirstMissionByType<WorldMissionFishing>();
+
+        if (!mission)
+        {
+            return;
+        }
+
+        var caughtData = mission.GetCaughtData(fishCatchable.GetAssetid());
+
+        if (caughtData != null)
+        {
+            caughtData.caughtCount = 0;
         }
     }
     
@@ -50,7 +84,11 @@ public class FishingHelper : BaseHack
         ui.AddSpacer(6);
 
         ui.CreateToggle("lstwo.FishingHelper.InstantFishBite", "Instant Fish Bite", (b) => bInstantFishBite = b);
-        
+
+        ui.AddSpacer(6);
+
+        ui.CreateToggle("lstwo.FishingHelper.EasyFishing", "Easy Fishing", (b) => bEasyFishing = b);
+
         ui.AddSpacer(6);
 
         ui.CreateToggle("lstwo.FishingHelper.ForceFishArea", "Force Fish Area", (b) => bForceFishArea = b);
@@ -87,7 +125,7 @@ public class FishingHelper : BaseHack
         
         ui.AddSpacer(6);
 
-        unlockFishLDB = ui.CreateLDBTrio("Unlock Fish", "lstwo.FishingHelper.UnlockFish");
+        unlockFishLDB = ui.CreateLDBTrio("Selected Fish", "lstwo.FishingHelper.UnlockFish");
         unlockFishLDB.Button.OnClick = () =>
         {
             var selectedIndex = unlockFishLDB.Dropdown.value;
@@ -97,17 +135,57 @@ public class FishingHelper : BaseHack
                 UnlockFishCatchable(allFishCatchables[selectedIndex]);
             }
         };
-        
+
         ui.AddSpacer(6);
-        
-        ui.CreateLBDuo("Unlock All Fish", "lstwo.FishingHelper.UnlockAllFish", () =>
-        {
-            foreach (var fishCatchable in allFishCatchables)
+
+        ui.CreateLBBTrio("Selected Fish", "lstwo.FishingHelper.UnlockLockFish",
+            () =>
             {
-                UnlockFishCatchable(fishCatchable);
-            }
-        }, "Unlock", "lstwo.FishingHelper.UnlockAllFishButton");
-        
+                var selectedIndex = unlockFishLDB.Dropdown.value;
+
+                if (selectedIndex < allFishCatchables?.Count)
+                {
+                    UnlockFishCatchable(allFishCatchables[selectedIndex]);
+                }
+            }, "Unlock", "lstwo.FishingHelper.UnlockFishButton",
+            () =>
+            {
+                var selectedIndex = unlockFishLDB.Dropdown.value;
+
+                if (selectedIndex < allFishCatchables?.Count)
+                {
+                    LockFishCatchable(allFishCatchables[selectedIndex]);
+                }
+            }, "Lock", "lstwo.FishingHelper.LockFishButton");
+
+        ui.AddSpacer(6);
+
+        ui.CreateLBBTrio("All Fish", "lstwo.FishingHelper.UnlockLockAllFish",
+            () =>
+            {
+                if (allFishCatchables == null)
+                {
+                    return;
+                }
+
+                foreach (var fishCatchable in allFishCatchables)
+                {
+                    UnlockFishCatchable(fishCatchable);
+                }
+            }, "Unlock All", "lstwo.FishingHelper.UnlockAllFishButton",
+            () =>
+            {
+                if (allFishCatchables == null)
+                {
+                    return;
+                }
+
+                foreach (var fishCatchable in allFishCatchables)
+                {
+                    LockFishCatchable(fishCatchable);
+                }
+            }, "Lock All", "lstwo.FishingHelper.LockAllFishButton");
+
         ui.AddSpacer(6);
     }
 
@@ -159,6 +237,7 @@ public class FishingHelper : BaseHack
     public override HacksTab HacksTab => Plugin.SaveHacksTab;
 
     private static bool bInstantFishBite;
+    private static bool bEasyFishing;
     private static bool bForceFishArea;
     private static FishAreaScriptableObject forcedFishArea;
     private static bool bForceFishRarity;
@@ -275,6 +354,55 @@ public class FishingHelper : BaseHack
             }
 
             return true;
+        }
+
+        // Easy Fishing.
+        // The reel-in / tug-of-war minigame is driven per-frame (on the driving player) by
+        // FishingRod.DriverUpdateCatching. The struggle state lives in private instance fields on
+        // FishingRod that are seeded from the fish's FishDifficultyScriptableObject:
+        //   - fishCurrentSpeed / fishTargetSpeed : how hard the fish swims/drags the rod around
+        //                                          (the lever that yanks the rod out of alignment).
+        //   - fishPullingValue                   : progress toward making the fish "sleep" / be reeled in
+        //                                          (it must reach fishSleepPullTimeSeconds).
+        // A postfix runs after the original frame's logic so we just nudge those values: weaken the
+        // fish's drag and push the catch-progress up. NO transpiler — plain postfix + reflection.
+        [HarmonyPatch(typeof(FishingRod), "DriverUpdateCatching")]
+        [HarmonyPostfix]
+        public static void DriverUpdateCatchingPostfix(FishingRod __instance)
+        {
+            if (!bEasyFishing || !__instance)
+            {
+                return;
+            }
+
+            var r = new QuickReflection<FishingRod>(__instance, Plugin.Flags);
+
+            // Weaken the fish's drag so it is much harder for it to pull the rod out of alignment.
+            if (r.GetField("fishCurrentSpeed") is float fishCurrentSpeed)
+            {
+                r.SetField("fishCurrentSpeed", fishCurrentSpeed * 0.15f);
+            }
+
+            if (r.GetField("fishTargetSpeed") is float fishTargetSpeed)
+            {
+                r.SetField("fishTargetSpeed", fishTargetSpeed * 0.15f);
+            }
+
+            // Push the catch progress toward the sleep threshold so the fish tires out quickly,
+            // making it much easier to reel in.
+            if (r.GetField("fishPullingValue") is float fishPullingValue &&
+                r.GetField("fishSleepPullTimeSeconds") is float fishSleepPullTimeSeconds &&
+                fishSleepPullTimeSeconds > 0f)
+            {
+                var boosted = fishPullingValue + fishSleepPullTimeSeconds * 0.25f;
+
+                if (boosted > fishSleepPullTimeSeconds)
+                {
+                    boosted = fishSleepPullTimeSeconds;
+                }
+
+                r.SetField("fishPullingValue", boosted);
+            }
         }
     }
 }

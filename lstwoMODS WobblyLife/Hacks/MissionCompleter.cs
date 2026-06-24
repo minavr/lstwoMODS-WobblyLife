@@ -44,14 +44,52 @@ internal class MissionManager : BaseHack
         }
     }
 
+    // Writes the in-memory save data (including the mission-completion list we just
+    // mutated via Uncomplete) out to disk. Without this the reset is lost the moment
+    // the game's autosave/quit-save runs from its own state. Matches AzzaMods: the
+    // reset only "sticks" once it is written to the save file AND the world is reloaded.
+    private void SaveMissions()
+    {
+        if (SaveGameManager.InstanceExists && SaveGameManager.Instance != null)
+        {
+            SaveGameManager.Instance.SaveAll();
+        }
+    }
+
     public void UncompleteAllMissions()
     {
+        if (!SaveGameManager.InstanceExists || SaveGameManager.Instance == null)
+        {
+            return;
+        }
+
+        var saveMissionData = SaveGameManager.Instance.GetSaveMissionData();
         var missions = WorldMissionManager.Instance.GetAllMissions();
 
         foreach (var mission in missions)
         {
-            SaveGameManager.Instance.GetSaveMissionData().Uncomplete(mission.GetGuid());
+            saveMissionData.Uncomplete(mission.GetGuid());
         }
+
+        SaveMissions();
+    }
+
+    public void UncompleteCompletedMissions()
+    {
+        if (!SaveGameManager.InstanceExists || SaveGameManager.Instance == null)
+        {
+            return;
+        }
+
+        var saveMissionData = SaveGameManager.Instance.GetSaveMissionData();
+        var missions = WorldMissionManager.Instance.GetCompletedMissions();
+
+        foreach (var mission in missions)
+        {
+            saveMissionData.Uncomplete(mission.GetGuid());
+        }
+
+        SaveMissions();
     }
 
     public void CompleteMission(WorldMission mission)
@@ -61,10 +99,15 @@ internal class MissionManager : BaseHack
 
     public void UncompleteMission(WorldMission mission)
     {
+        if (!SaveGameManager.InstanceExists || SaveGameManager.Instance == null)
+        {
+            return;
+        }
+
         SaveGameManager.Instance.GetSaveMissionData().Uncomplete(mission.GetGuid());
+        SaveMissions();
     }
 
-    // NOTE: Uncompleting makes them just get re-completed after reloading
     public override void ConstructUI(GameObject root)
     {
         var ui = new HacksUIHelper(root);
@@ -74,9 +117,14 @@ internal class MissionManager : BaseHack
         ui.CreateLBBTrio("Complete Missions", "lstwo.MissionManager.CompleteMissions", CompleteActiveMissions, "Complete Active", "lstwo.MissionManager.CompleteActive",
             CompleteAllMissions, "Complete All", "lstwo.MissionManager.CompleteAll");
 
-        //ui.AddSpacer(6);
+        ui.AddSpacer(6);
 
-        //ui.CreateLBDuo("Uncomplete Missions", "lstwo.MissionManager.UncompleteMissions", UncompleteAllMissions, "Uncomplete All Missions");
+        ui.CreateLBBTrio("Reset Missions", "lstwo.MissionManager.ResetMissions", UncompleteCompletedMissions, "Reset Completed", "lstwo.MissionManager.ResetCompleted",
+            UncompleteAllMissions, "Reset All", "lstwo.MissionManager.ResetAll");
+
+        ui.AddSpacer(6);
+
+        ui.CreateLabel("<i>Resetting writes to the save file. To apply it: Reset, then Save & Quit to the main menu, then reload your save.</i>");
 
         ui.AddSpacer(6);
 
@@ -91,16 +139,16 @@ internal class MissionManager : BaseHack
 
         ui.AddSpacer(6);
 
-        //uncompleteMissionLDB = ui.CreateLDBTrio("Uncomplete Mission", "lstwo.MissionManager.UncompleteMission", "Select Mission", buttonText: "Uncomplete");
-        //uncompleteMissionLDB.Button.OnClick = () =>
-        //{
-        //    if (missions.Count > 0 && uncompleteMissionLDB.Dropdown.value < missions.Count)
-        //    {
-        //        CompleteMission(missions[uncompleteMissionLDB.Dropdown.value]);
-        //    }
-        //};
+        uncompleteMissionLDB = ui.CreateLDBTrio("Reset Mission", "lstwo.MissionManager.UncompleteMission", "Select Mission", buttonText: "Reset");
+        uncompleteMissionLDB.Button.OnClick = () =>
+        {
+            if (missions.Count > 0 && uncompleteMissionLDB.Dropdown.value < missions.Count)
+            {
+                UncompleteMission(missions[uncompleteMissionLDB.Dropdown.value]);
+            }
+        };
 
-        //ui.AddSpacer(6);
+        ui.AddSpacer(6);
     }
 
     public override void RefreshUI()
@@ -108,16 +156,16 @@ internal class MissionManager : BaseHack
         missions = WorldMissionManager.Instance.GetAllMissions().ToList();
 
         completeMissionLDB.Dropdown.ClearOptions();
-        //uncompleteMissionLDB.Dropdown.ClearOptions();
+        uncompleteMissionLDB.Dropdown.ClearOptions();
 
         foreach (var mission in missions)
         {
             completeMissionLDB.Dropdown.options.Add(new(mission.GetWorldMissionInfo().GetMissionTitle()));
-            //uncompleteMissionLDB.Dropdown.options.Add(new(mission.GetWorldMissionInfo().GetMissionTitle()));
+            uncompleteMissionLDB.Dropdown.options.Add(new(mission.GetWorldMissionInfo().GetMissionTitle()));
         }
 
         completeMissionLDB.Dropdown.RefreshShownValue();
-        //uncompleteMissionLDB.Dropdown.RefreshShownValue();
+        uncompleteMissionLDB.Dropdown.RefreshShownValue();
     }
 
     public override void Update()

@@ -61,6 +61,131 @@ public class ClothesManager : BaseHack
         }
     }
 
+    public void TeleportToNearestWardrobe()
+    {
+        var playerController = GameInstance.Instance.GetFirstLocalPlayerController();
+
+        if (!playerController)
+        {
+            return;
+        }
+
+        var Player = new PlayerRef();
+        Player.SetPlayerController(playerController);
+
+        var wardrobes = UnityEngine.Object.FindObjectsOfType<Wardrobe>();
+
+        if (wardrobes == null || wardrobes.Length == 0)
+        {
+            Debug.Log("[ClothesManager] No wardrobes found in the current world.");
+            return;
+        }
+
+        var playerPosition = Player.Character.GetPlayerPosition();
+
+        Wardrobe nearest = null;
+        var nearestDistance = float.MaxValue;
+
+        foreach (var wardrobe in wardrobes)
+        {
+            if (!wardrobe)
+            {
+                continue;
+            }
+
+            var distance = Vector3.Distance(playerPosition, wardrobe.transform.position);
+
+            if (distance < nearestDistance)
+            {
+                nearestDistance = distance;
+                nearest = wardrobe;
+            }
+        }
+
+        if (!nearest)
+        {
+            return;
+        }
+
+        Player.ControllerInteractor.ForceRequestExit();
+
+        // Offset slightly in front/above so the player isn't spawned inside the wardrobe.
+        var targetPosition = nearest.transform.position + nearest.transform.forward * 1.5f + Vector3.up * 0.5f;
+        Player.Character.SetPlayerPosition(targetPosition);
+    }
+
+    public void TeleportToGrandmasWardrobe()
+    {
+        var playerController = GameInstance.Instance.GetFirstLocalPlayerController();
+
+        if (!playerController)
+        {
+            return;
+        }
+
+        var Player = new PlayerRef();
+        Player.SetPlayerController(playerController);
+
+        var wardrobes = UnityEngine.Object.FindObjectsOfType<Wardrobe>();
+
+        if (wardrobes == null || wardrobes.Length == 0)
+        {
+            Debug.Log("[ClothesManager] No wardrobes found in the current world.");
+            return;
+        }
+
+        // The Wardrobe component exposes no name/type identifier, so there is no clean way to
+        // single out "grandma's" wardrobe specifically. We fall back to the first wardrobe found,
+        // which is a stable, far-from-player option useful when no wardrobe is nearby.
+        Wardrobe target = null;
+
+        foreach (var wardrobe in wardrobes)
+        {
+            if (!wardrobe)
+            {
+                continue;
+            }
+
+            target = wardrobe;
+            break;
+        }
+
+        if (!target)
+        {
+            return;
+        }
+
+        Player.ControllerInteractor.ForceRequestExit();
+
+        // Offset slightly in front/above so the player isn't spawned inside the wardrobe.
+        var targetPosition = target.transform.position + target.transform.forward * 1.5f + Vector3.up * 0.5f;
+        Player.Character.SetPlayerPosition(targetPosition);
+    }
+
+    public void RefreshWardrobeView()
+    {
+        // The in-game wardrobe list is populated by UIPlayerBasedGameplayWardrobeCanvas.Refresh(),
+        // which is private. We invoke it via reflection so newly unlocked/locked clothes appear
+        // without having to exit and re-enter the wardrobe.
+        var wardrobeCanvas = UnityEngine.Object.FindObjectOfType<UIPlayerBasedGameplayWardrobeCanvas>();
+
+        if (!wardrobeCanvas)
+        {
+            Debug.Log("[ClothesManager] No active wardrobe view to refresh (open a wardrobe first).");
+            return;
+        }
+
+        var refreshMethod = typeof(UIPlayerBasedGameplayWardrobeCanvas).GetMethod("Refresh", Plugin.Flags);
+
+        if (refreshMethod == null)
+        {
+            Debug.Log("[ClothesManager] Wardrobe Refresh method not found.");
+            return;
+        }
+
+        refreshMethod.Invoke(wardrobeCanvas, null);
+    }
+
     public override void ConstructUI(GameObject root)
     {
         var ui = new HacksUIHelper(root);
@@ -111,6 +236,18 @@ public class ClothesManager : BaseHack
 
         ui.CreateLBBTrio("Clothing Unlocker", "Clothing Unlocker", UnlockAllClothes, "Unlock All Clothes", "lstwo.ClothingManager.UnlockAll", LockAllClothes, "Lock All Clothes",
             "lstwo.ClothingManager.LockAll");
+
+        ui.AddSpacer(6);
+
+        ui.CreateButton("Teleport to Nearest Wardrobe", TeleportToNearestWardrobe, "lstwo.ClothingManager.TeleportToNearestWardrobe");
+
+        ui.AddSpacer(6);
+
+        ui.CreateButton("Teleport to Grandma's Wardrobe", TeleportToGrandmasWardrobe, "lstwo.ClothingManager.TeleportToGrandmasWardrobe");
+
+        ui.AddSpacer(6);
+
+        ui.CreateButton("Refresh Wardrobe", RefreshWardrobeView, "lstwo.ClothingManager.RefreshWardrobe");
 
         ui.AddSpacer(6);
     }

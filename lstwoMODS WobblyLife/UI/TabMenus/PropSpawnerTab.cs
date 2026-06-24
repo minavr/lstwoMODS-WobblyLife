@@ -398,6 +398,12 @@ public class PropSpawnerTab : TabWithIcon
     private ButtonRef inspectBtn;
     private GameObject lastSpawnedProp;
 
+    private InputFieldRef searchInput;
+    private GameObject treeContainer;
+    private GameObject searchResultsContainer;
+    private readonly List<KeyValuePair<string, string>> flatProps = new(); // <fullAddress, displayName>
+    private readonly List<ButtonRef> searchResultButtons = new();
+
     public PropSpawnerTab(Sprite icon) : base(icon)
     {
         Name = "Prop Spawner";
@@ -406,6 +412,14 @@ public class PropSpawnerTab : TabWithIcon
     public override void ConstructUI(GameObject root)
     {
         base.ConstructUI(root);
+
+        UIFactory.SetLayoutElement(UIFactory.CreateUIObject("spacer", root), 0, 5, 9999, 0);
+
+        // Search / filter box — type a name to find a prop without expanding the tree.
+        searchInput = UIFactory.CreateInputField(root, "PropSearch", " Search props... (e.g. Helicopter)");
+        searchInput.Component.image.sprite = HacksUIHelper.RoundedRect;
+        UIFactory.SetLayoutElement(searchInput.GameObject, 0, 32, 9999, 0);
+        searchInput.Component.onValueChanged.AddListener(OnSearchChanged);
 
         UIFactory.SetLayoutElement(UIFactory.CreateUIObject("spacer", root), 0, 5, 9999, 0);
 
@@ -419,8 +433,21 @@ public class PropSpawnerTab : TabWithIcon
         UIFactory.SetLayoutElement(scrollView, 0, 0, 9999, 9999);
         UIFactory.SetLayoutElement(scrollViewContent, 0, 0, 9999, 9999);
 
-        cellHandler = new(scrollViewContent, this, PropAddressData.AddressTree);
+        // The normal collapsible tree lives in its own container so we can hide it wholesale while searching.
+        treeContainer = UIFactory.CreateUIObject("treeContainer", scrollViewContent);
+        UIFactory.SetLayoutGroup<VerticalLayoutGroup>(treeContainer, false, false, true, true, 6, 0, 0, 0, 0);
+        UIFactory.SetLayoutElement(treeContainer, 0, 0, 9999, 9999);
+
+        cellHandler = new(treeContainer, this, PropAddressData.AddressTree);
         cellHandler.CreateCells();
+
+        // Flat search-results list (populated on demand, hidden when the query is empty).
+        searchResultsContainer = UIFactory.CreateUIObject("searchResults", scrollViewContent);
+        UIFactory.SetLayoutGroup<VerticalLayoutGroup>(searchResultsContainer, false, false, true, true, 6, 0, 0, 0, 0);
+        UIFactory.SetLayoutElement(searchResultsContainer, 0, 0, 9999, 9999);
+        searchResultsContainer.SetActive(false);
+
+        BuildFlatPropIndex();
 
         UIFactory.SetLayoutElement(UIFactory.CreateUIObject("spacer", scrollGroup), 5, 0, 0, 9999);
         UIFactory.SetLayoutElement(UIFactory.CreateUIObject("spacer", root), 0, 5, 9999, 0);
@@ -462,6 +489,141 @@ public class PropSpawnerTab : TabWithIcon
             }
         };
         UIFactory.SetLayoutElement(spawnInspectedBtn.GameObject, 0, 32, 9999, 0);
+    }
+
+    // Flatten the whole AddressTree once into <fullAddress, leafName> pairs.
+    // fullAddress matches exactly what the collapsible tree produces on click
+    // (concatenation of every ancestor dictionary key + the leaf string).
+    private void BuildFlatPropIndex()
+    {
+        flatProps.Clear();
+
+        try
+        {
+            FlattenTree(PropAddressData.AddressTree, "");
+        }
+        catch (Exception e)
+        {
+            Plugin.LogSource.LogError($"[lstwoMODS PropSpawner] search index build failed: {e}");
+        }
+    }
+
+    private void FlattenTree(Dictionary<string, object> dict, string prefix)
+    {
+        if (dict == null)
+        {
+            return;
+        }
+
+        foreach (var kvp in dict)
+        {
+            var childPrefix = prefix + kvp.Key;
+
+            if (kvp.Value is Dictionary<string, object> childDict)
+            {
+                FlattenTree(childDict, childPrefix);
+            }
+            else if (kvp.Value is string[] leaves)
+            {
+                foreach (var leaf in leaves)
+                {
+                    if (string.IsNullOrEmpty(leaf))
+                    {
+                        continue;
+                    }
+
+                    flatProps.Add(new KeyValuePair<string, string>(childPrefix + leaf, leaf));
+                }
+            }
+        }
+    }
+
+    private void OnSearchChanged(string query)
+    {
+        try
+        {
+            query = (query ?? "").Trim();
+
+            // Empty query: restore the normal collapsible tree.
+            if (query.Length == 0)
+            {
+                if (searchResultsContainer != null)
+                {
+                    searchResultsContainer.SetActive(false);
+                }
+
+                if (treeContainer != null)
+                {
+                    treeContainer.SetActive(true);
+                }
+
+                return;
+            }
+
+            // Hide the tree, show the flat filtered results.
+            if (treeContainer != null)
+            {
+                treeContainer.SetActive(false);
+            }
+
+            if (searchResultsContainer != null)
+            {
+                searchResultsContainer.SetActive(true);
+            }
+
+            PopulateSearchResults(query);
+        }
+        catch (Exception e)
+        {
+            Plugin.LogSource.LogError($"[lstwoMODS PropSpawner] search failed: {e}");
+        }
+    }
+
+    private void PopulateSearchResults(string query)
+    {
+        // Reuse existing result buttons; create more only when needed.
+        var matches = new List<KeyValuePair<string, string>>();
+
+        foreach (var entry in flatProps)
+        {
+            // Match on the leaf (prop) name, case-insensitive.
+            if (entry.Value.IndexOf(query, StringComparison.OrdinalIgnoreCase) >= 0)
+            {
+                matches.Add(entry);
+
+                if (matches.Count >= 300) // cap to keep the UI light
+                {
+                    break;
+                }
+            }
+        }
+
+        // Grow the button pool to fit (each button's OnClick is bound per-match below).
+        while (searchResultButtons.Count < matches.Count)
+        {
+            var btn = UIFactory.CreateButton(searchResultsContainer, "result", "", HacksUIHelper.ButtonColor);
+            btn.Transform.GetComponent<Image>().sprite = HacksUIHelper.RoundedRect;
+            UIFactory.SetLayoutElement(btn.GameObject, 0, 32, 9999, 0);
+            searchResultButtons.Add(btn);
+        }
+
+        // Bind each visible button to a match, hide the rest.
+        for (var i = 0; i < searchResultButtons.Count; i++)
+        {
+            var btn = searchResultButtons[i];
+
+            if (i < matches.Count)
+            {
+                var match = matches[i];
+                btn.ButtonText.text = match.Value;
+                btn.OnClick = () => { SelectedProp = match.Key; };
+                btn.GameObject.SetActive(true);
+            }
+            else
+            {
+                btn.GameObject.SetActive(false);
+            }
+        }
     }
 
     private void InstantiateSingleProp(string prop)

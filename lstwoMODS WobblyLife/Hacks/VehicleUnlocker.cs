@@ -41,6 +41,69 @@ public class VehicleUnlocker : BaseHack
         }
     }
 
+    public void TeleportToNearestTelephoneBox()
+    {
+        var playerController = GameInstance.Instance.GetFirstLocalPlayerController();
+
+        if (!playerController)
+        {
+            return;
+        }
+
+        var character = playerController.GetPlayerCharacter();
+
+        if (!character)
+        {
+            return;
+        }
+
+        var telephoneBoxes = UnityEngine.Object.FindObjectsOfType<TelephoneBox>();
+
+        if (telephoneBoxes == null || telephoneBoxes.Length == 0)
+        {
+            return;
+        }
+
+        var playerPosition = character.GetPlayerPosition();
+        TelephoneBox nearest = null;
+        var nearestDistance = float.MaxValue;
+
+        foreach (var box in telephoneBoxes)
+        {
+            if (!box)
+            {
+                continue;
+            }
+
+            var distance = Vector3.Distance(playerPosition, box.transform.position);
+
+            if (distance < nearestDistance)
+            {
+                nearestDistance = distance;
+                nearest = box;
+            }
+        }
+
+        if (!nearest)
+        {
+            return;
+        }
+
+        // Force out of any vehicle / seat / box first so the warp is not cancelled.
+        var interactor = playerController.GetPlayerControllerInteractor();
+
+        if (interactor != null)
+        {
+            interactor.ForceRequestExit();
+        }
+
+        // Small offset so the player does not spawn inside the telephone box geometry.
+        var boxTransform = nearest.transform;
+        var destination = boxTransform.position + boxTransform.forward * 2f + Vector3.up * 1.5f;
+
+        character.SetPlayerPosition(destination);
+    }
+
     public void UnlockVehicle(RewardData vehicle)
     {
         var playerController = GameInstance.Instance.GetFirstLocalPlayerController();
@@ -77,6 +140,10 @@ public class VehicleUnlocker : BaseHack
         ui.AddSpacer(6);
 
         ui.CreateLBDuo("Vehicle Unlocker", "lstwo.VehicleUnlocker.Vehicle Unlocker", UnlockAllVehicles, "Unlock All Vehicles", "lstwo.VehicleUnlocker.UnlockAll");
+
+        ui.AddSpacer(6);
+
+        ui.CreateButton("Teleport to Nearest Telephone Box", TeleportToNearestTelephoneBox, "lstwo.VehicleUnlocker.TeleportToNearestTelephoneBox");
 
         ui.AddSpacer(6);
     }

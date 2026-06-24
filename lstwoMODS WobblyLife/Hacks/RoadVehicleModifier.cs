@@ -11,6 +11,7 @@ using UnityEngine.UI;
 using lstwoMODS_Core;
 using lstwoMODS_Core.UI.TabMenus;
 using lstwoMODS_Core.Hacks;
+using UniverseLib.UI.Models;
 using UnityEngine.Rendering.PostProcessing;
 using UnityExplorer.UI;
 using UnityExplorer;
@@ -27,9 +28,16 @@ public class RoadVehicleModifier : PlayerBasedHack
     private PlayerVehicleRoadMovement movement;
     private GameObject root;
 
-    private HacksUIHelper.LIBTrio damageSpeed, topSpeedMph, boostPow, boostSeconds, downForce, wheelStiffness;
+    private HacksUIHelper.LIBTrio damageSpeed, topSpeedMph, boostPow, boostSeconds, downForce, wheelStiffness, acceleration;
 
     private Toggle indestructable, lockMovement, isPersonal, hasBoost;
+
+    private Slider colorSliderR, colorSliderG, colorSliderB;
+    private ButtonRef colorApplyBtn;
+    private Color newVehicleColor = Color.white;
+
+    // Caches the unmodified maxTorque per movement so the multiplier is always applied against the original value.
+    private readonly Dictionary<PlayerVehicleRoadMovement, float> baseMaxTorque = new();
 
     public override void ConstructUI(GameObject root)
     {
@@ -58,6 +66,31 @@ public class RoadVehicleModifier : PlayerBasedHack
             movement.SetTopSpeedMPHDefault();
         };
         topSpeedMph.Input.Component.characterValidation = InputField.CharacterValidation.Decimal;
+
+        ui.AddSpacer(6);
+
+        // Acceleration multiplier — scales the private "maxTorque" (engine power) field. Supports 0 and negative values.
+        acceleration = ui.CreateLIBTrio("Acceleration multiplier", "lstwo.RoadVehicle.acceleration", "Multiplier (e.g. 2, 0, -1)");
+        acceleration.Button.OnClick = () =>
+        {
+            if (movement == null) return;
+
+            if (!float.TryParse(acceleration.Input.Text, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var mul))
+                return;
+
+            var field = typeof(PlayerVehicleRoadMovement).GetField("maxTorque", Plugin.Flags);
+            if (field == null) return;
+
+            if (!baseMaxTorque.TryGetValue(movement, out var baseTorque))
+            {
+                baseTorque = (float)field.GetValue(movement);
+                baseMaxTorque[movement] = baseTorque;
+            }
+
+            field.SetValue(movement, baseTorque * mul);
+        };
+        // Allow a leading minus for negative multipliers (Decimal validation blocks "-").
+        acceleration.Input.Component.characterValidation = InputField.CharacterValidation.None;
 
         ui.AddSpacer(6);
 
@@ -101,6 +134,45 @@ public class RoadVehicleModifier : PlayerBasedHack
         boostSeconds.Button.OnClick = () => movement.GetType().GetField("boostSeconds", Plugin.Flags).SetValue(movement, float.Parse(boostSeconds.Input.Text));
         boostSeconds.Input.Component.characterValidation = InputField.CharacterValidation.Decimal;
 
+        ui.AddSpacer(12);
+
+        ui.CreateLabel("<b>Set Your Vehicle Color</b>");
+
+        ui.AddSpacer(6);
+
+        colorSliderR = ui.CreateSlider("lstwo.RoadVehicle.colorSliderR");
+        colorSliderR.onValueChanged.AddListener(SetVehicleColorR);
+
+        colorSliderG = ui.CreateSlider("lstwo.RoadVehicle.colorSliderG");
+        colorSliderG.onValueChanged.AddListener(SetVehicleColorG);
+
+        colorSliderB = ui.CreateSlider("lstwo.RoadVehicle.colorSliderB");
+        colorSliderB.onValueChanged.AddListener(SetVehicleColorB);
+
+        ui.AddSpacer(6);
+
+        colorApplyBtn = ui.CreateButton("Apply To This Vehicle", () => ApplyColorToVehicle(vehicle, NewVehicleColor), "lstwo.RoadVehicle.colorApplyBtn", new(0, .35f, 0));
+
+        ui.AddSpacer(6);
+
+        ui.CreateButton("Set Every Vehicle Color", () =>
+        {
+            foreach (var v in UnityEngine.Object.FindObjectsOfType<PlayerVehicleRoad>())
+            {
+                ApplyColorToVehicle(v, NewVehicleColor);
+            }
+        }, "lstwo.RoadVehicle.colorAllBtn", null, 256 * 3 + 32 * 2, 32);
+
+        ui.AddSpacer(12);
+
+        ui.CreateButton("Explode Every Vehicle", () =>
+        {
+            foreach (var v in UnityEngine.Object.FindObjectsOfType<PlayerVehicleRoad>())
+            {
+                ExplodeVehicle(v);
+            }
+        }, "lstwo.RoadVehicle.explodeAllBtn", new(.5f, 0, 0), 256 * 3 + 32 * 2, 32);
+
         ui.AddSpacer(6);
 
         ui.CreateButton("Inspect Road Vehicle Game Object", () =>
@@ -141,6 +213,22 @@ public class RoadVehicleModifier : PlayerBasedHack
             boostPow.Input.Text = mr.GetField("boostPow").ToString();
             boostSeconds.Input.Text = mr.GetField("boostSeconds").ToString();
 
+            // Show the current multiplier (current maxTorque relative to the cached base, defaults to 1).
+            if (baseMaxTorque.TryGetValue(movement, out var baseTorque) && baseTorque != 0f)
+            {
+                acceleration.Input.Text = ((float)mr.GetField("maxTorque") / baseTorque).ToString();
+            }
+            else
+            {
+                acceleration.Input.Text = "1";
+            }
+
+            // Sync the color sliders with the driven vehicle's current primary color, if available.
+            if (vehicle.GetVehicleCustomize() is PlayerVehicleCustomizeColour colour)
+            {
+                NewVehicleColor = colour.GetPrimaryColour();
+            }
+
             root.SetActive(true);
         }
         else
@@ -151,5 +239,73 @@ public class RoadVehicleModifier : PlayerBasedHack
 
     public override void Update()
     {
+    }
+
+    private Color NewVehicleColor
+    {
+        get => newVehicleColor;
+        set
+        {
+            newVehicleColor = value;
+            newVehicleColor.a = 1;
+
+            if (colorSliderR != null) colorSliderR.value = newVehicleColor.r;
+            if (colorSliderG != null) colorSliderG.value = newVehicleColor.g;
+            if (colorSliderB != null) colorSliderB.value = newVehicleColor.b;
+
+            if (colorApplyBtn?.GameObject != null)
+            {
+                var colors = colorApplyBtn.GameObject.GetComponent<Button>().colors;
+                colors.normalColor = newVehicleColor;
+                colorApplyBtn.GameObject.GetComponent<Button>().colors = colors;
+                colorApplyBtn.GameObject.GetComponent<Image>().color = newVehicleColor;
+                colorApplyBtn.GameObject.GetComponentInChildren<Text>().color = CharacterManager.InvertColor(newVehicleColor);
+            }
+        }
+    }
+
+    private void SetVehicleColorR(float r) { var c = NewVehicleColor; c.r = r; NewVehicleColor = c; }
+    private void SetVehicleColorG(float g) { var c = NewVehicleColor; c.g = g; NewVehicleColor = c; }
+    private void SetVehicleColorB(float b) { var c = NewVehicleColor; c.b = b; NewVehicleColor = c; }
+
+    // Applies a color to a road vehicle. Prefers the game's own PlayerVehicleCustomizeColour
+    // (networked, persistent) and falls back to a raw Renderer/material recolor.
+    private static void ApplyColorToVehicle(PlayerVehicleRoad v, Color color)
+    {
+        if (!v) return;
+
+        color.a = 1;
+
+        if (v.GetVehicleCustomize() is PlayerVehicleCustomizeColour colour)
+        {
+            colour.SetPrimaryColour(color, true);
+            return;
+        }
+
+        // No colour-customize component — recolor the renderers directly (purely visual, local).
+        foreach (var renderer in v.GetComponentsInChildren<Renderer>())
+        {
+            if (renderer == null) continue;
+
+            foreach (var mat in renderer.materials)
+            {
+                if (mat != null && mat.HasProperty("_Color"))
+                {
+                    mat.color = color;
+                }
+            }
+        }
+    }
+
+    // Destroys/explodes a road vehicle by maxing out the damage on its destructable component.
+    private static void ExplodeVehicle(PlayerVehicleRoad v)
+    {
+        if (!v) return;
+
+        var destructable = v.GetComponentInChildren<PlayerVehicleDestructable>();
+        if (destructable != null)
+        {
+            destructable.ServerDamage(short.MaxValue);
+        }
     }
 }
