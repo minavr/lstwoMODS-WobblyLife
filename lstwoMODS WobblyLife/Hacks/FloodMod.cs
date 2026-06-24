@@ -2,6 +2,7 @@
 using lstwoMODS_Core;
 using lstwoMODS_Core.Hacks;
 using lstwoMODS_Core.UI.TabMenus;
+using lstwoMODS_WobblyLife.UI.TabMenus;
 using NWH.DWP2.WaterData;
 
 using System;
@@ -43,6 +44,19 @@ public class FloodMod : BaseHack
     // "Set Water Height" button. Range matches the UI hint (~ -1 .. 14.5).
     private static float heightOffset = 0f;
 
+    // --- Make Water Follow Player ---
+    // While followPlayer is on, the flood plane's height tracks the local player so the
+    // water surface stays at (player Y + followOffset). Driven locally each frame (solo
+    // play) by the manager's FollowTick(). The plane keeps the real sea's x/z anchor;
+    // only its Y is overridden while following.
+    private static bool followPlayer = false;
+    private static float followOffset = 10f;        // water surface Y = playerY + this
+    private static bool followCannotLower = false;   // when on, water only ever rises
+    private static float followMaxRiseSpeed = 0f;    // units/sec cap on rising (0 = uncapped)
+
+    private static HacksUIHelper.LIBTrio followOffsetLIB;
+    private static HacksUIHelper.LIBTrio followMaxRiseLIB;
+
     public override void ConstructUI(GameObject root)
     {
         var ui = new HacksUIHelper(root);
@@ -81,6 +95,71 @@ public class FloodMod : BaseHack
         ui.CreateLBBTrio("Drought Controls", "lstwo.FloodMod.DroughtControls",
             () => { FloodManager.Instance?.TriggerDrought(); }, "Trigger Drought", "lstwo.FloodMod.TriggerDrought",
             () => { FloodManager.Instance?.RestoreWater(); }, "Restore Water", "lstwo.FloodMod.RestoreWater");
+
+        ui.AddSpacer(6);
+
+        ui.CreateLabel("<b>Make Water Follow Player</b>");
+
+        ui.AddSpacer(6);
+
+        // While on, the flood plane height tracks the local player each frame so water
+        // stays around them. Toggling on ensures the manager + flood plane exist so there
+        // is something to drive.
+        ui.CreateToggle("lstwo.FloodMod.FollowPlayerToggle", "Make Water Follow Player", (value) =>
+        {
+            followPlayer = value;
+            if (value)
+            {
+                var manager = EnsureFloodManager();
+                if (manager == null)
+                {
+                    Debug.LogWarning("[lstwoMODS FloodMod] Can't follow: not in a world / manager unavailable.");
+                    return;
+                }
+                if (floodWaterPlane == null && manager.CreateFloodPlane() == null)
+                {
+                    Debug.LogWarning("[lstwoMODS FloodMod] Can't follow: no source Water object found in this scene.");
+                    return;
+                }
+                manager.BeginFollow();
+            }
+        }, followPlayer);
+
+        ui.AddSpacer(6);
+
+        // Water surface Y sits at (player Y + this). Default 10.
+        followOffsetLIB = ui.CreateLIBTrio("Follow Player Offset (m above player)", "lstwo.FloodMod.FollowOffsetLIB", "10.0");
+        followOffsetLIB.Input.Component.characterValidation = InputField.CharacterValidation.Decimal;
+        followOffsetLIB.Button.OnClick = () =>
+        {
+            if (!float.TryParse(followOffsetLIB.Input.Text, out followOffset))
+            {
+                followOffset = 10f;
+            }
+        };
+
+        ui.AddSpacer(6);
+
+        // When on, the follow only ever raises the water, never lowers it.
+        ui.CreateToggle("lstwo.FloodMod.FollowCannotLowerToggle", "Follow Water Cannot Lower", (value) =>
+        {
+            followCannotLower = value;
+        }, followCannotLower);
+
+        ui.AddSpacer(6);
+
+        // Caps how fast (units/second) the follow can raise the water so it eases up
+        // instead of snapping. 0 = uncapped.
+        followMaxRiseLIB = ui.CreateLIBTrio("Max Water Follow Rise Speed (m/s, 0 = uncapped)", "lstwo.FloodMod.FollowMaxRiseLIB", "0.0");
+        followMaxRiseLIB.Input.Component.characterValidation = InputField.CharacterValidation.Decimal;
+        followMaxRiseLIB.Button.OnClick = () =>
+        {
+            if (!float.TryParse(followMaxRiseLIB.Input.Text, out followMaxRiseSpeed))
+            {
+                followMaxRiseSpeed = 0f;
+            }
+            followMaxRiseSpeed = Mathf.Max(0f, followMaxRiseSpeed);
+        };
 
         ui.AddSpacer(6);
     }
@@ -185,6 +264,8 @@ public class FloodMod : BaseHack
         speedLIB.Input.Text = floodRiseSpeed.ToString();
         startDepthLIB.Input.Text = floodStartDepth.ToString();
         heightOffsetLIB.Input.Text = heightOffset.ToString();
+        followOffsetLIB.Input.Text = followOffset.ToString();
+        followMaxRiseLIB.Input.Text = followMaxRiseSpeed.ToString();
     }
 
     public override void Update()
@@ -198,6 +279,14 @@ public class FloodMod : BaseHack
         if (SceneManager.GetActiveScene().name == "WobblyIsland")
         {
             EnsureFloodManager();
+
+            // Drive the "follow player" tick every frame while the toggle is on. Done
+            // here (not a coroutine) so it keeps running regardless of the flood loop and
+            // matches the per-frame model the rest of the hack already uses.
+            if (followPlayer)
+            {
+                FloodManager.Instance?.FollowTick();
+            }
         }
     }
 
@@ -319,6 +408,102 @@ public class FloodMod : BaseHack
             if (waterBoundsObj != null) waterBoundsObj.SetActive(true);
 
             Debug.Log("[lstwoMODS FloodMod] Water restored.");
+        }
+
+        // Begin the "follow player" mode: stop any running flood loop (so it won't fight
+        // the per-frame follow height), show the flood plane and hide the original sea,
+        // then snap the plane to the current target so it starts attached to the player.
+        // Solo-friendly: drives the plane directly, no networkObject/RPCs needed.
+        public void BeginFollow()
+        {
+            if (floodWaterPlane == null)
+            {
+                Debug.LogWarning("[lstwoMODS FloodMod] Begin follow: no flood plane built.");
+                return;
+            }
+
+            isFlooding = false;
+            if (floodCoroutine != null)
+            {
+                StopCoroutine(floodCoroutine);
+                floodCoroutine = null;
+            }
+
+            if (waterBoundsObj != null) waterBoundsObj.SetActive(false);
+            floodWaterPlane.SetActive(true);
+
+            // Snap straight to the target on the first frame so the rise-speed cap eases
+            // only from genuine player movement, not from the initial attach.
+            if (TryGetFollowTargetY(out var targetY))
+            {
+                floodWaterPlane.transform.position = new Vector3(floodAnchor.x, targetY, floodAnchor.z);
+            }
+
+            Debug.Log("[lstwoMODS FloodMod] Water now following player.");
+        }
+
+        // Per-frame follow update (called from FloodMod.Update while the toggle is on).
+        // Computes target water Y = local player Y + followOffset and moves the flood
+        // plane toward it, honouring "cannot lower" and the max rise-speed cap.
+        public void FollowTick()
+        {
+            if (floodWaterPlane == null || !floodWaterPlane.activeSelf)
+            {
+                return;
+            }
+
+            if (!TryGetFollowTargetY(out var targetY))
+            {
+                return;
+            }
+
+            var pos = floodWaterPlane.transform.position;
+            var currentY = pos.y;
+
+            // Never lower the water when the lock is on.
+            if (followCannotLower && targetY < currentY)
+            {
+                return;
+            }
+
+            float newY;
+            if (targetY > currentY && followMaxRiseSpeed > 0f)
+            {
+                // Cap how fast the water rises so it eases up instead of snapping.
+                newY = Mathf.Min(targetY, currentY + followMaxRiseSpeed * Time.deltaTime);
+            }
+            else
+            {
+                // Falling (allowed) or uncapped rising — track the target directly.
+                newY = targetY;
+            }
+
+            floodWaterPlane.transform.position = new Vector3(floodAnchor.x, newY, floodAnchor.z);
+        }
+
+        // Target water surface Y for the follow = local player's world Y + followOffset.
+        // Uses the proven local-player path; returns false if the player isn't available
+        // yet (e.g. mid-load) so the caller can simply skip this frame.
+        private static bool TryGetFollowTargetY(out float targetY)
+        {
+            targetY = 0f;
+
+            var controller = GameInstance.Instance?.GetFirstLocalPlayerController();
+            if (!controller)
+            {
+                return false;
+            }
+
+            var playerRef = new PlayerRef();
+            playerRef.SetPlayerController(controller);
+
+            if (playerRef.Character == null)
+            {
+                return false;
+            }
+
+            targetY = playerRef.Character.GetPlayerPosition().y + followOffset;
+            return true;
         }
 
         // Local (non-networked) flood loop for solo play: raise the plane and force

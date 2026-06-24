@@ -48,6 +48,9 @@ public class WeatherEditor : BaseHack
     private bool lightningStorm;
     private float lightningStormTimer;
 
+    private HacksUIHelper.LDBTrio overrideRainTypeLDB;
+    private InputFieldRef timeOfDayInput;
+
     public override void ConstructUI(GameObject root)
     {
         var ui = new HacksUIHelper(root);
@@ -67,6 +70,40 @@ public class WeatherEditor : BaseHack
 
             WeatherSystem.Instance.SetWeather(weatherDatas[setWeatherLDB.Dropdown.value]);
         };
+
+        ui.AddSpacer(6);
+
+        ui.CreateLabel("<b>Override Rain Type</b>");
+
+        overrideRainTypeLDB = ui.CreateLDBTrio("Force Precipitation", "lstwo.WeatherEditor.OverrideRainType", "- Select Rain Type -", buttonText: "Apply");
+
+        overrideRainTypeLDB.Dropdown.ClearOptions();
+        foreach (var rainTypeName in Enum.GetNames(typeof(WeatherRainingType)))
+        {
+            overrideRainTypeLDB.Dropdown.options.Add(new(rainTypeName));
+        }
+        overrideRainTypeLDB.Dropdown.RefreshShownValue();
+
+        overrideRainTypeLDB.Button.OnClick = () =>
+        {
+            ApplyRainTypeOverride((WeatherRainingType)overrideRainTypeLDB.Dropdown.value);
+        };
+
+        ui.AddSpacer(6);
+
+        ui.CreateLabel("<b>Continuous Time of Day</b>");
+
+        timeOfDayInput = ui.CreateLIBTrio("Time of Day (0-24)", "lstwo.WeatherEditor.TimeOfDay", "e.g. 12.5", () =>
+        {
+            if (!DayNightCycle.InstanceExists) return;
+
+            float timeOfDay = TryParseFloat(timeOfDayInput.Text, 12f);
+            if (timeOfDay < 0f) timeOfDay = 0f;
+            if (timeOfDay > 24f) timeOfDay = 24f;
+
+            DayNightCycle.Instance.UpdateTimeOfDay(timeOfDay, true);
+        }).Input;
+        timeOfDayInput.Component.characterValidation = InputField.CharacterValidation.Decimal;
 
         ui.AddSpacer(6);
 
@@ -212,6 +249,41 @@ public class WeatherEditor : BaseHack
         }, "lstwo.WeatherEditor.inspect", null, 256 * 3 + 32 * 2, 32);
 
         ui.AddSpacer(6);
+    }
+
+    // Resolve the precipitation type of a weather preset. The type is not stored directly on
+    // WeatherDataScriptableObject; it lives on the preset's weatherIcons[] (each WeatherDataIcon
+    // carries a WeatherRainingType rainType). We treat the first icon's rainType as the preset's type.
+    private bool TryGetPresetRainType(WeatherData data, out WeatherRainingType rainType)
+    {
+        rainType = WeatherRainingType.None;
+
+        if (data == null || data.data == null) return false;
+
+        var icons = data.data.weatherIcons;
+        if (icons == null || icons.Length == 0) return false;
+
+        rainType = icons[0].rainType;
+        return true;
+    }
+
+    // There is no public/reachable setter for the active precipitation type on WeatherSystem or
+    // WeatherDataScriptableObject. The cleanest feasible approach is to switch to an existing weather
+    // preset whose declared rainType matches the requested one (None / Rain / Snow).
+    private void ApplyRainTypeOverride(WeatherRainingType desired)
+    {
+        if (!WeatherSystem.InstanceExists) return;
+
+        RefreshWeatherDatas();
+
+        foreach (var data in weatherDatas)
+        {
+            if (TryGetPresetRainType(data, out var presetType) && presetType == desired)
+            {
+                WeatherSystem.Instance.SetWeather(data);
+                return;
+            }
+        }
     }
 
     private WeatherData SetWeather(int index)

@@ -20,6 +20,8 @@ namespace lstwoMODS_WobblyLife.Hacks;
 ///   C            = duplicate (DuplicateNetworkPrefab)
 ///   Delete       = delete (VanishComponent.VanishAndDestroy)
 ///   [ / ]        = scale down / up (multiply localScale)
+///   K            = recolor (tints all Renderers' material.color, cycles a palette)
+///   , / .        = change Rigidbody mass down / up (clamped to a sane minimum)
 ///
 /// GRAB APPROACH: direct Rigidbody velocity drive (NOT RagdollHandJoint.ForceGrab). Reasoning is
 /// documented on <see cref="TryBeginGrab"/>. Direct drive gives the true floating-beam feel and an
@@ -36,7 +38,8 @@ public class PhysgunToolgun : BaseHack
 
     public override string Description =>
         "Garry's-Mod style sandbox. Hold MMB to grab & float props (scroll = push/pull, R = rotate, " +
-        "F = freeze). Toolgun on the prop under the crosshair: C = duplicate, Delete = delete, [ ] = scale.";
+        "F = freeze). Toolgun on the prop under the crosshair: C = duplicate, Delete = delete, [ ] = scale, " +
+        "K = recolor, , / . = mass down / up.";
 
     public override HacksTab HacksTab => Plugin.AzzaHacksTab;
 
@@ -45,6 +48,9 @@ public class PhysgunToolgun : BaseHack
     private float followStrength = 12f;   // how hard the prop is pulled toward the target point
     private float defaultGrabDistance = 6f;
     private float scaleStep = 1.25f;      // localScale multiplier per [ / ] press
+    private float massStep = 1f;          // kg added / removed per , / . press
+
+    private const float MinMass = 0.1f;   // never let a Rigidbody mass drop to (near) zero
 
     private const float MaxFollowSpeed = 40f;     // clamp on the steering velocity (m/s)
     private const float MinGrabDistance = 1.5f;
@@ -74,6 +80,21 @@ public class PhysgunToolgun : BaseHack
     // Maps a frozen Rigidbody to its original isKinematic value so "Unfreeze All" / disable can restore.
     private readonly Dictionary<Rigidbody, bool> frozenBodies = new();
 
+    // ---- Recolor palette (K cycles through these on the aimed prop) ----------------------------
+    private static readonly Color[] RecolorPalette =
+    {
+        new Color(0.90f, 0.20f, 0.20f), // red
+        new Color(0.95f, 0.55f, 0.10f), // orange
+        new Color(0.95f, 0.90f, 0.15f), // yellow
+        new Color(0.25f, 0.80f, 0.30f), // green
+        new Color(0.20f, 0.55f, 0.95f), // blue
+        new Color(0.60f, 0.30f, 0.85f), // purple
+        new Color(0.95f, 0.95f, 0.95f), // white
+        new Color(0.10f, 0.10f, 0.10f), // black
+    };
+    private int recolorIndex;            // advances each K press so repeated taps walk the palette
+    private static readonly int ColorPropertyId = Shader.PropertyToID("_Color");
+
     // ---- Toolgun key edge-detection (Delete repeats while held otherwise) ----------------------
     private float lastLogTime;           // rate-limit failure logs
     private const float LogCooldown = 1.5f;
@@ -82,6 +103,7 @@ public class PhysgunToolgun : BaseHack
     private HacksUIHelper.LIBTrio followTrio;
     private HacksUIHelper.LIBTrio distanceTrio;
     private HacksUIHelper.LIBTrio scaleTrio;
+    private HacksUIHelper.LIBTrio massTrio;
 
     public override void ConstructUI(GameObject root)
     {
@@ -156,6 +178,21 @@ public class PhysgunToolgun : BaseHack
 
         ui.AddSpacer(6);
 
+        // Mass Step
+        massTrio = ui.CreateLIBTrio("Mass Step ( , / . kg per press )", "lstwo.PhysgunToolgun.MassStep", "1");
+        massTrio.Input.Component.characterValidation = InputField.CharacterValidation.Decimal;
+        massTrio.Input.Text = massStep.ToString("0.##");
+        massTrio.Button.OnClick = () =>
+        {
+            if (float.TryParse(massTrio.Input.Text, out var v))
+            {
+                massStep = Mathf.Clamp(v, 0.1f, 1000f);
+            }
+            massTrio.Input.Text = massStep.ToString("0.##");
+        };
+
+        ui.AddSpacer(6);
+
         ui.CreateButton(
             "Unfreeze All",
             UnfreezeAll,
@@ -172,7 +209,9 @@ public class PhysgunToolgun : BaseHack
             "<b>F</b>  - freeze / unfreeze the held / aimed prop\n" +
             "<b>C</b>  - duplicate the aimed prop\n" +
             "<b>Delete</b>  - delete the aimed prop\n" +
-            "<b>[</b> / <b>]</b>  - scale the aimed prop down / up",
+            "<b>[</b> / <b>]</b>  - scale the aimed prop down / up\n" +
+            "<b>K</b>  - recolor the aimed prop (cycles a palette)\n" +
+            "<b>,</b> / <b>.</b>  - decrease / increase the aimed prop's mass",
             "lstwo.PhysgunToolgun.Help",
             TextAnchor.UpperLeft);
 
@@ -185,6 +224,7 @@ public class PhysgunToolgun : BaseHack
         if (followTrio != null) followTrio.Input.Text = followStrength.ToString("0.##");
         if (distanceTrio != null) distanceTrio.Input.Text = defaultGrabDistance.ToString("0.##");
         if (scaleTrio != null) scaleTrio.Input.Text = scaleStep.ToString("0.##");
+        if (massTrio != null) massTrio.Input.Text = massStep.ToString("0.##");
     }
 
     /// <summary>
@@ -446,6 +486,73 @@ public class PhysgunToolgun : BaseHack
         {
             ScaleAimed(camera, Mathf.Max(scaleStep, 1.01f));
         }
+
+        // K = recolor the aimed prop (cycles the palette).
+        if (Input.GetKeyDown(KeyCode.K))
+        {
+            RecolorAimed(camera);
+        }
+
+        // , decrease mass, . increase mass on the aimed prop.
+        if (Input.GetKeyDown(KeyCode.Comma))
+        {
+            ChangeAimedMass(camera, -massStep);
+        }
+        if (Input.GetKeyDown(KeyCode.Period))
+        {
+            ChangeAimedMass(camera, massStep);
+        }
+    }
+
+    /// <summary>Tints every Renderer on the aimed prop to the next palette colour.</summary>
+    private void RecolorAimed(Camera camera)
+    {
+        if (!TryGetAimedDynamicBody(camera, out var rb))
+        {
+            LogThrottled("Recolor: no dynamic prop under the crosshair.");
+            return;
+        }
+
+        var color = RecolorPalette[recolorIndex % RecolorPalette.Length];
+        recolorIndex++;
+
+        // Apply to all Renderers on the prop. Use material.color (instances the material so we don't
+        // tint every other prop sharing it), guarding materials that have no _Color property.
+        var renderers = rb.GetComponentsInChildren<Renderer>();
+        var changed = 0;
+        foreach (var r in renderers)
+        {
+            if (r == null)
+            {
+                continue;
+            }
+            var mats = r.materials; // instanced copies
+            foreach (var m in mats)
+            {
+                if (m != null && m.HasProperty(ColorPropertyId))
+                {
+                    m.color = color;
+                    changed++;
+                }
+            }
+        }
+
+        if (changed == 0)
+        {
+            LogThrottled("Recolor: aimed prop has no colour-capable materials.");
+        }
+    }
+
+    /// <summary>Adjusts the aimed prop's Rigidbody mass by delta (clamped to a sane minimum).</summary>
+    private void ChangeAimedMass(Camera camera, float delta)
+    {
+        if (!TryGetAimedDynamicBody(camera, out var rb))
+        {
+            LogThrottled("Mass: no dynamic prop under the crosshair.");
+            return;
+        }
+
+        rb.mass = Mathf.Max(MinMass, rb.mass + delta);
     }
 
     private void DuplicateProp(HawkNetworkBehaviour behaviour)

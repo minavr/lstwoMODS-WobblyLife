@@ -304,6 +304,7 @@ public class WaterCustomizer : BaseHack
         new("Ink", "#0A0A0A", "#3D3D3D", "#1F1F1F", "#000000"),
         new("Tropical", "#00E5E5", "#CFFFFF", "#7FFFFF", "#007A8C"),
         new("Milk", "#FFFFFF", "#FFFFFF", "#F2F2F2", "#E6E6E6"),
+        new("Wine / Purple", "#5A0A4D", "#9B3F8C", "#7A1F6B", "#2B0024"),
     };
 
     private HacksUIHelper.LIBTrio waterColorLIB;
