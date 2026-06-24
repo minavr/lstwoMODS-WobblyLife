@@ -15,21 +15,23 @@ namespace lstwoMODS_WobblyLife.Hacks;
 ///
 /// HOW THE PIN WORKS: GameplayCamera repositions its transform every frame through the active
 /// CameraFocus's UpdateCamera(). Writing the camera transform from this hack's Update() would be
-/// overwritten the same frame, so the pin is applied via a Harmony POSTFIX on
-/// CameraFocusFree.UpdateCamera(GameplayCamera) — it runs AFTER the focus moved the camera and
-/// forces it back to the stored position/rotation, winning for that frame.
+/// overwritten the same frame, so the pin is applied via Harmony POSTFIXES on every focus'
+/// UpdateCamera(GameplayCamera) — they run AFTER the focus moved the camera and force it back to
+/// the stored position/rotation, winning for that frame.
 ///
-/// REQUIRES FREE CAM: the postfix only fires while the active focus is CameraFocusFree, so the
-/// player must be in free cam for the pin to take effect (the status label explains this).
+/// WORKS EVERYWHERE: postfixes are attached to all three focuses — CameraFocusFree (free cam),
+/// CameraFocusPlayerCharacter (on foot) and CameraFocusVehicle (driving) — so the pin holds during
+/// normal gameplay too, not only in Free Cam. The on-foot/vehicle postfixes use Priority.Last so
+/// they run after First Person's postfixes on the same methods and the pin wins the frame.
 /// </summary>
 public class FixedCamera : BaseHack
 {
     public override string Name => "(azza) Fixed Camera";
 
     public override string Description =>
-        "Pin the free camera to a fixed world position/rotation (detached from follow logic). " +
+        "Pin the camera to a fixed world position/rotation (detached from follow logic). " +
         "Record the current camera, type exact Position/Rotation, and nudge it Forward/Back/Left/Right/Up/Down. " +
-        "You must be in Free Cam for the pin to take effect.";
+        "Works on foot, in vehicles and in Free Cam — the pin holds during normal gameplay too.";
 
     public override HacksTab HacksTab => Plugin.AzzaHacksTab;
 
@@ -299,8 +301,9 @@ public class FixedCamera : BaseHack
     }
 
     /// <summary>
-    /// Reflects the live pin/free-cam state into the status label so the user understands why the
-    /// camera is (or isn't) frozen.
+    /// Reflects the live pin state into the status label so the user understands whether the camera
+    /// is frozen. The pin now applies to every focus (on foot, in vehicles and in Free Cam), so it
+    /// reports Pin ON regardless of free-cam state.
     /// </summary>
     private void UpdateStatus()
     {
@@ -330,8 +333,8 @@ public class FixedCamera : BaseHack
         }
 
         SetStatus(inFreeCam
-            ? "Pin ON — camera frozen at stored transform."
-            : "Pin ON but you are NOT in Free Cam. Click 'Enter Free Cam' for it to take effect.");
+            ? "Pin ON — camera frozen at stored transform (Free Cam)."
+            : "Pin ON — camera frozen at stored transform (gameplay: on foot / in vehicle).");
     }
 
     public override void RefreshUI()
@@ -349,16 +352,47 @@ public class FixedCamera : BaseHack
     }
 
     /// <summary>
-    /// POSTFIX on CameraFocusFree.UpdateCamera. Runs AFTER the free-cam focus moved the camera
-    /// (even if FreeCamModifier's prefix returned false — postfixes run regardless), so forcing
-    /// the stored transform here wins for that frame. Wrapped in try/catch so nothing throws into
-    /// the per-frame camera loop.
+    /// POSTFIXES on each focus' UpdateCamera. They run AFTER the focus moved the camera (even if a
+    /// prefix returned false — postfixes run regardless), so forcing the stored transform here wins
+    /// for that frame. All three game focuses are patched so the pin holds in Free Cam, on foot and
+    /// while driving. Every body is wrapped in try/catch so nothing throws into the per-frame camera
+    /// loop, and ApplyPin shares the null-checked transform overwrite.
     /// </summary>
     public class Patches
     {
+        // CameraFocusFree (free cam) — original behaviour, kept as-is.
         [HarmonyPatch(typeof(CameraFocusFree), "UpdateCamera")]
         [HarmonyPostfix]
         public static void UpdateCameraPostfix(GameplayCamera camera)
+        {
+            ApplyPin(camera);
+        }
+
+        // CameraFocusPlayerCharacter (normal gameplay, on foot). Priority.Last so this runs AFTER
+        // FirstPerson.cs's postfix on the same method and the pin wins the frame.
+        [HarmonyPatch(typeof(CameraFocusPlayerCharacter), "UpdateCamera")]
+        [HarmonyPostfix]
+        [HarmonyPriority(HarmonyLib.Priority.Last)]
+        public static void GameplayUpdateCameraPostfix(GameplayCamera camera)
+        {
+            ApplyPin(camera);
+        }
+
+        // CameraFocusVehicle (normal gameplay, driving). Priority.Last so this runs AFTER
+        // FirstPerson.cs's postfix on the same method and the pin wins the frame.
+        [HarmonyPatch(typeof(CameraFocusVehicle), "UpdateCamera")]
+        [HarmonyPostfix]
+        [HarmonyPriority(HarmonyLib.Priority.Last)]
+        public static void VehicleUpdateCameraPostfix(GameplayCamera camera)
+        {
+            ApplyPin(camera);
+        }
+
+        /// <summary>
+        /// Overwrites the camera transform with the stored pin when active. Null-guarded and
+        /// try/catch-wrapped so it is safe to call from any focus' per-frame UpdateCamera postfix.
+        /// </summary>
+        private static void ApplyPin(GameplayCamera camera)
         {
             try
             {
@@ -383,7 +417,7 @@ public class FixedCamera : BaseHack
             }
             catch (Exception e)
             {
-                Debug.LogWarning($"[FixedCamera] UpdateCameraPostfix failed: {e}");
+                Debug.LogWarning($"[FixedCamera] ApplyPin failed: {e}");
             }
         }
     }

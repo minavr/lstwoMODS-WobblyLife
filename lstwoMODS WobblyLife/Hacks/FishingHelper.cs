@@ -91,6 +91,19 @@ public class FishingHelper : BaseHack
 
         ui.AddSpacer(6);
 
+        easyFishingStrengthLIB = ui.CreateLIBTrio("Easy Fishing Strength (0..1)", "lstwo.FishingHelper.EasyFishingStrength", "0.85");
+        easyFishingStrengthLIB.Input.Component.characterValidation = UnityEngine.UI.InputField.CharacterValidation.Decimal;
+        easyFishingStrengthLIB.Button.OnClick = () =>
+        {
+            if (float.TryParse(easyFishingStrengthLIB.Input.Text, out var parsed))
+            {
+                easyFishingStrength = Mathf.Clamp01(parsed);
+                easyFishingStrengthLIB.Input.Text = easyFishingStrength.ToString();
+            }
+        };
+
+        ui.AddSpacer(6);
+
         ui.CreateToggle("lstwo.FishingHelper.ForceFishArea", "Force Fish Area", (b) => bForceFishArea = b);
 
         ui.AddSpacer(6);
@@ -230,6 +243,8 @@ public class FishingHelper : BaseHack
         forcedFishAreaLDB.Dropdown.RefreshShownValue();
         forcedFishRarityLDB.Dropdown.RefreshShownValue();
         unlockFishLDB.Dropdown.RefreshShownValue();
+
+        if (easyFishingStrengthLIB != null) easyFishingStrengthLIB.Input.Text = easyFishingStrength.ToString();
     }
 
     public override string Name => "Fishing Helper";
@@ -238,6 +253,10 @@ public class FishingHelper : BaseHack
 
     private static bool bInstantFishBite;
     private static bool bEasyFishing;
+    // Easy Fishing tuning strength, 0..1. 0 = no help, ~0.85 (default) = very easy,
+    // 1 = fish nearly frozen + steady catch progress. See DriverUpdateCatchingPostfix
+    // for how this maps onto the fish-speed scale and the per-frame catch-progress nudge.
+    private static float easyFishingStrength = 0.85f;
     private static bool bForceFishArea;
     private static FishAreaScriptableObject forcedFishArea;
     private static bool bForceFishRarity;
@@ -246,6 +265,7 @@ public class FishingHelper : BaseHack
     private HacksUIHelper.LDBTrio forcedFishAreaLDB;
     private HacksUIHelper.LDBTrio forcedFishRarityLDB;
     private HacksUIHelper.LDBTrio unlockFishLDB;
+    private HacksUIHelper.LIBTrio easyFishingStrengthLIB;
 
     private List<FishAreaScriptableObject> fishAreas;
     private List<FishCatchableRarity> fishRarities;
@@ -362,10 +382,18 @@ public class FishingHelper : BaseHack
         // FishingRod that are seeded from the fish's FishDifficultyScriptableObject:
         //   - fishCurrentSpeed / fishTargetSpeed : how hard the fish swims/drags the rod around
         //                                          (the lever that yanks the rod out of alignment).
-        //   - fishPullingValue                   : progress toward making the fish "sleep" / be reeled in
-        //                                          (it must reach fishSleepPullTimeSeconds).
+        //   - fishPullingValue                   : the 0..1 catch-progress bar. It STARTS at 0.5,
+        //                                          the fish is CAUGHT when it reaches >= 1f and the
+        //                                          attempt FAILS when it drops below 0f.
+        //   - fishSleepPullTimeSeconds           : an UNRELATED seconds-scale threshold (compared
+        //                                          against fishPullingDelta) used to make the fish
+        //                                          "sleep" — it is NOT the catch target.
         // A postfix runs after the original frame's logic so we just nudge those values: weaken the
-        // fish's drag and push the catch-progress up. NO transpiler — plain postfix + reflection.
+        // fish's drag and gently push the 0..1 catch-progress upward. NO transpiler — plain postfix
+        // + reflection. The amount of help is driven by the user-tunable easyFishingStrength (0..1):
+        //   strength 0    -> no help at all (speedScale 1, no pull nudge),
+        //   strength ~0.85 (default) -> speedScale ~0.19 (close to the old hardcoded ~0.15),
+        //   strength 1    -> fish nearly frozen and a steady climb toward a guaranteed catch.
         [HarmonyPatch(typeof(FishingRod), "DriverUpdateCatching")]
         [HarmonyPostfix]
         public static void DriverUpdateCatchingPostfix(FishingRod __instance)
@@ -375,33 +403,46 @@ public class FishingHelper : BaseHack
                 return;
             }
 
-            var r = new QuickReflection<FishingRod>(__instance, Plugin.Flags);
-
-            // Weaken the fish's drag so it is much harder for it to pull the rod out of alignment.
-            if (r.GetField("fishCurrentSpeed") is float fishCurrentSpeed)
+            try
             {
-                r.SetField("fishCurrentSpeed", fishCurrentSpeed * 0.15f);
-            }
+                var s = Mathf.Clamp01(easyFishingStrength);
 
-            if (r.GetField("fishTargetSpeed") is float fishTargetSpeed)
-            {
-                r.SetField("fishTargetSpeed", fishTargetSpeed * 0.15f);
-            }
+                // Higher strength -> the fish's drag is scaled closer to zero (s=0 -> 1x, no change;
+                // s=1 -> 0.05x, almost frozen). This replaces the two old hardcoded 0.15 factors.
+                var speedScale = Mathf.Lerp(1f, 0.05f, s);
 
-            // Push the catch progress toward the sleep threshold so the fish tires out quickly,
-            // making it much easier to reel in.
-            if (r.GetField("fishPullingValue") is float fishPullingValue &&
-                r.GetField("fishSleepPullTimeSeconds") is float fishSleepPullTimeSeconds &&
-                fishSleepPullTimeSeconds > 0f)
-            {
-                var boosted = fishPullingValue + fishSleepPullTimeSeconds * 0.25f;
+                var r = new QuickReflection<FishingRod>(__instance, Plugin.Flags);
 
-                if (boosted > fishSleepPullTimeSeconds)
+                // Weaken the fish's drag so it is much harder for it to pull the rod out of alignment.
+                if (r.GetField("fishCurrentSpeed") is float fishCurrentSpeed)
                 {
-                    boosted = fishSleepPullTimeSeconds;
+                    r.SetField("fishCurrentSpeed", fishCurrentSpeed * speedScale);
                 }
 
-                r.SetField("fishPullingValue", boosted);
+                if (r.GetField("fishTargetSpeed") is float fishTargetSpeed)
+                {
+                    r.SetField("fishTargetSpeed", fishTargetSpeed * speedScale);
+                }
+
+                // Nudge the 0..1 catch-progress bar up by a small bounded amount each frame so the
+                // catch climbs steadily without instantly auto-winning. At s=0 there is no nudge; at
+                // s=1 it adds up to ~0.02/frame. We only ever raise the value (never drop it) and
+                // cap it just under 1f so the original >=1f "caught" branch still fires naturally.
+                var pullBoost = Mathf.Lerp(0f, 0.02f, s);
+
+                if (pullBoost > 0f && r.GetField("fishPullingValue") is float fishPullingValue)
+                {
+                    var boosted = Mathf.Min(fishPullingValue + pullBoost, 0.98f);
+
+                    if (boosted > fishPullingValue)
+                    {
+                        r.SetField("fishPullingValue", boosted);
+                    }
+                }
+            }
+            catch (Exception e)
+            {
+                Debug.LogError("FishingHelper.DriverUpdateCatchingPostfix failed: " + e);
             }
         }
     }
