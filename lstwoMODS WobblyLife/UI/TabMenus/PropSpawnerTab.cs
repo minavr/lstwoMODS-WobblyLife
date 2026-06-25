@@ -9,6 +9,7 @@ using System.Threading.Tasks;
 using Technie.PhysicsCreator;
 using UnityEngine;
 using UnityEngine.AddressableAssets;
+using UnityEngine.ResourceManagement.AsyncOperations;
 using UnityEngine.UI;
 using UniverseLib.UI;
 using UniverseLib.UI.Models;
@@ -350,7 +351,14 @@ public class PropSpawnerTab : TabWithIcon
         set
         {
             selectedObject = value;
-            spawnBtn.ButtonText.text = $"Spawn Prop ({value})";
+
+            // The setter can fire before/independently of ConstructUI, so guard the UI refs.
+            if (spawnBtn != null)
+            {
+                spawnBtn.ButtonText.text = $"Spawn Prop ({value})";
+            }
+
+            RefreshPreview(value);
         }
     }
 
@@ -404,6 +412,23 @@ public class PropSpawnerTab : TabWithIcon
     private readonly List<KeyValuePair<string, string>> flatProps = new(); // <fullAddress, displayName>
     private readonly List<ButtonRef> searchResultButtons = new();
 
+    // ---- On-demand prop preview (purely local, never network-spawned) ----
+    private const int PreviewLayer = 31;          // dedicated layer the preview camera renders exclusively
+    private const int PreviewTexSize = 256;       // RenderTexture resolution
+    private static readonly Vector3 PreviewWorldPos = new(0f, -5000f, 0f); // far from the live world
+
+    private RawImage previewImage;                // shows the rendered thumbnail
+    private Text previewStatus;                   // "Loading..." / "Preview unavailable"
+
+    private Camera previewCamera;                 // reusable, render-on-demand
+    private RenderTexture previewRT;              // reusable target texture
+    private Light previewLight;                   // reusable directional light
+
+    private AsyncOperationHandle<GameObject> previewHandle; // current load handle
+    private bool previewHandleValid;              // whether previewHandle needs releasing
+    private Coroutine previewRoutine;             // current load coroutine
+    private int previewRequestToken;              // bumped per selection; stale results are ignored
+
     public PropSpawnerTab(Sprite icon) : base(icon)
     {
         Name = "Prop Spawner";
@@ -450,6 +475,19 @@ public class PropSpawnerTab : TabWithIcon
         BuildFlatPropIndex();
 
         UIFactory.SetLayoutElement(UIFactory.CreateUIObject("spacer", scrollGroup), 5, 0, 0, 9999);
+        UIFactory.SetLayoutElement(UIFactory.CreateUIObject("spacer", root), 0, 5, 9999, 0);
+
+        // ---- Prop preview panel (thumbnail + status), sits just above the Spawn button ----
+        var previewGroup = UIFactory.CreateUIObject("propPreview", root);
+        UIFactory.SetLayoutGroup<HorizontalLayoutGroup>(previewGroup, false, false, true, true);
+        UIFactory.SetLayoutElement(previewGroup, 0, 164, 9999, 0);
+
+        previewImage = UIFactory.CreateUIObject("previewImg", previewGroup).AddComponent<RawImage>();
+        UIFactory.SetLayoutElement(previewImage.gameObject, 160, 160, 0, 0);
+
+        previewStatus = UIFactory.CreateLabel(previewGroup, "previewStatus", "Select a prop to preview", TextAnchor.MiddleLeft);
+        UIFactory.SetLayoutElement(previewStatus.gameObject, 0, 160, 9999, 0);
+
         UIFactory.SetLayoutElement(UIFactory.CreateUIObject("spacer", root), 0, 5, 9999, 0);
 
         spawnBtn = UIFactory.CreateButton(root, "SpawnBtn", "Spawn Prop", HacksUIHelper.ButtonColor4);
@@ -643,10 +681,22 @@ public class PropSpawnerTab : TabWithIcon
         TryInstantiatePrefab(prop, pos);
     }
 
-    private void TryInstantiatePrefab(string address, Vector3 position)
+    // Turns a raw tree/search address into the exact Addressables key the game uses.
+    // Mirrors what NetworkPrefab.SpawnNetworkPrefab(string) ultimately feeds to
+    // Addressables.LoadAssetAsync<GameObject>: drop "./", strip a trailing ".prefab",
+    // then take the substring after the last '/'. Shared by spawn + preview so they
+    // can never drift.
+    private static string NormalizeAddress(string address)
     {
+        if (string.IsNullOrEmpty(address))
+        {
+            return address;
+        }
+
+        address = address.Replace("./", "");
+
         // Strip .prefab extension if present
-        if(address.EndsWith(".prefab"))
+        if (address.EndsWith(".prefab"))
         {
             address = address.Substring(0, address.Length - ".prefab".Length);
         }
@@ -657,6 +707,13 @@ public class PropSpawnerTab : TabWithIcon
         {
             address = address.Substring(lastSlash + 1);
         }
+
+        return address;
+    }
+
+    private void TryInstantiatePrefab(string address, Vector3 position)
+    {
+        address = NormalizeAddress(address);
 
         NetworkPrefab.SpawnNetworkPrefab(address, (behavior) =>
         {
@@ -680,6 +737,320 @@ public class PropSpawnerTab : TabWithIcon
         var pos = character.GetPlayerPosition() + character.GetPlayerForward();
 
         lastSpawnedProp = NetworkPrefab.SpawnNetworkPrefab(prop.gameObject, pos, bSendTransform: true).gameObject;
+    }
+
+    // ---- Preview rendering -------------------------------------------------
+
+    // Entry point fired from the SelectedProp setter on every selection change.
+    private void RefreshPreview(string rawAddress)
+    {
+        // UI may not be built yet (setter can fire before/independently of ConstructUI).
+        if (previewImage == null)
+        {
+            return;
+        }
+
+        try
+        {
+            // Bump the token so any in-flight load knows it's stale.
+            var token = ++previewRequestToken;
+
+            // Stop a previous coroutine and release a previous handle before starting fresh.
+            if (previewRoutine != null)
+            {
+                Plugin._StopCoroutine(previewRoutine);
+                previewRoutine = null;
+            }
+
+            ReleasePreviewHandle();
+
+            previewImage.texture = null;
+
+            var key = NormalizeAddress(rawAddress);
+
+            if (string.IsNullOrEmpty(key))
+            {
+                SetPreviewStatus("Preview unavailable");
+                return;
+            }
+
+            SetPreviewStatus("Loading...");
+
+            previewRoutine = Plugin._StartCoroutine(LoadPreviewRoutine(key, token));
+        }
+        catch (Exception e)
+        {
+            Plugin.LogSource.LogError($"[lstwoMODS PropSpawner] preview refresh failed: {e}");
+            SetPreviewStatus("Preview unavailable");
+        }
+    }
+
+    private IEnumerator LoadPreviewRoutine(string key, int token)
+    {
+        AsyncOperationHandle<GameObject> handle = default;
+        var started = false;
+
+        // Kick off the Addressables load (NOT inside try/catch with a yield in it).
+        try
+        {
+            handle = Addressables.LoadAssetAsync<GameObject>(key);
+            previewHandle = handle;
+            previewHandleValid = true;
+            started = true;
+        }
+        catch (Exception e)
+        {
+            Plugin.LogSource.LogError($"[lstwoMODS PropSpawner] preview load start failed for '{key}': {e}");
+
+            if (token == previewRequestToken)
+            {
+                SetPreviewStatus("Preview unavailable");
+            }
+        }
+
+        // C# forbids 'yield' inside a catch clause, so bail out here instead.
+        if (!started)
+        {
+            yield break;
+        }
+
+        // Wait for completion (yields cannot live inside a try/catch with a catch clause).
+        while (!handle.IsDone)
+        {
+            // A newer selection arrived — abandon this one.
+            if (token != previewRequestToken)
+            {
+                yield break;
+            }
+
+            yield return null;
+        }
+
+        // Stale result: a newer request superseded us while loading.
+        if (token != previewRequestToken)
+        {
+            yield break;
+        }
+
+        previewRoutine = null;
+
+        if (handle.Status != AsyncOperationStatus.Succeeded || handle.Result == null)
+        {
+            SetPreviewStatus("Preview unavailable");
+            ReleasePreviewHandle();
+            yield break;
+        }
+
+        // Instantiate + neutralize + render, all crash-safe.
+        try
+        {
+            RenderPreview(handle.Result);
+        }
+        catch (Exception e)
+        {
+            Plugin.LogSource.LogError($"[lstwoMODS PropSpawner] preview render failed for '{key}': {e}");
+            SetPreviewStatus("Preview unavailable");
+        }
+        finally
+        {
+            // The asset is fully consumed once rendered; release the handle either way.
+            ReleasePreviewHandle();
+        }
+    }
+
+    private void RenderPreview(GameObject prefab)
+    {
+        GameObject instance = null;
+
+        try
+        {
+            instance = UnityEngine.Object.Instantiate(prefab);
+
+            // Park it far away from the live world.
+            instance.transform.position = PreviewWorldPos;
+
+            // Neutralize anything that could run/interfere: scripts, physics, colliders.
+            SetLayerRecursively(instance.transform, PreviewLayer);
+
+            foreach (var mb in instance.GetComponentsInChildren<MonoBehaviour>(true))
+            {
+                if (mb != null)
+                {
+                    try { mb.enabled = false; } catch { }
+                }
+            }
+
+            foreach (var rb in instance.GetComponentsInChildren<Rigidbody>(true))
+            {
+                if (rb != null)
+                {
+                    try { rb.isKinematic = true; rb.detectCollisions = false; } catch { }
+                }
+            }
+
+            foreach (var col in instance.GetComponentsInChildren<Collider>(true))
+            {
+                if (col != null)
+                {
+                    try { col.enabled = false; } catch { }
+                }
+            }
+
+            // Compute combined world-space bounds from all renderers.
+            var renderers = instance.GetComponentsInChildren<Renderer>(true);
+
+            bool hasBounds = false;
+            Bounds bounds = new(PreviewWorldPos, Vector3.zero);
+
+            foreach (var r in renderers)
+            {
+                if (r == null || !r.enabled)
+                {
+                    continue;
+                }
+
+                if (!hasBounds)
+                {
+                    bounds = r.bounds;
+                    hasBounds = true;
+                }
+                else
+                {
+                    bounds.Encapsulate(r.bounds);
+                }
+            }
+
+            if (!hasBounds)
+            {
+                SetPreviewStatus("Preview unavailable");
+                return;
+            }
+
+            EnsureRenderObjects();
+
+            // Frame the bounds with the perspective preview camera.
+            var size = bounds.size;
+            var maxExtent = Mathf.Max(size.x, Mathf.Max(size.y, size.z));
+
+            if (maxExtent <= 0.0001f)
+            {
+                maxExtent = 1f;
+            }
+
+            var fov = previewCamera.fieldOfView * Mathf.Deg2Rad;
+            // Distance so the largest extent fits, with a little margin.
+            var distance = (maxExtent * 1.25f) / (2f * Mathf.Tan(fov * 0.5f));
+            distance += maxExtent; // back off a touch more so corners stay inside
+
+            // Look from a 3/4 angle for a pleasant thumbnail.
+            var dir = new Vector3(0.5f, 0.4f, -1f).normalized;
+            previewCamera.transform.position = bounds.center - dir * distance;
+            previewCamera.transform.LookAt(bounds.center);
+            previewCamera.nearClipPlane = Mathf.Max(0.01f, distance - maxExtent * 4f);
+            previewCamera.farClipPlane = distance + maxExtent * 8f;
+
+            if (previewLight != null)
+            {
+                previewLight.transform.position = bounds.center;
+                previewLight.transform.rotation = Quaternion.LookRotation(new Vector3(0.3f, -0.6f, 0.5f));
+            }
+
+            previewCamera.targetTexture = previewRT;
+            previewCamera.Render();
+
+            previewImage.texture = previewRT;
+            SetPreviewStatus("");
+        }
+        finally
+        {
+            if (instance != null)
+            {
+                UnityEngine.Object.Destroy(instance);
+            }
+        }
+    }
+
+    // Lazily creates the ONE reusable camera + render texture + light.
+    private void EnsureRenderObjects()
+    {
+        if (previewRT == null)
+        {
+            previewRT = new RenderTexture(PreviewTexSize, PreviewTexSize, 16, RenderTextureFormat.ARGB32);
+            previewRT.Create();
+        }
+
+        if (previewCamera == null)
+        {
+            var camGO = new GameObject("lstwoMODS_PropPreviewCamera");
+            UnityEngine.Object.DontDestroyOnLoad(camGO);
+            camGO.transform.position = PreviewWorldPos;
+
+            previewCamera = camGO.AddComponent<Camera>();
+            previewCamera.enabled = false; // render on demand only
+            previewCamera.clearFlags = CameraClearFlags.SolidColor;
+            previewCamera.backgroundColor = new Color(0.1f, 0.1f, 0.12f, 1f);
+            previewCamera.cullingMask = 1 << PreviewLayer; // ONLY the preview layer
+            previewCamera.orthographic = false;
+            previewCamera.fieldOfView = 35f;
+            previewCamera.nearClipPlane = 0.05f;
+            previewCamera.farClipPlane = 10000f;
+        }
+
+        if (previewLight == null)
+        {
+            var lightGO = new GameObject("lstwoMODS_PropPreviewLight");
+            UnityEngine.Object.DontDestroyOnLoad(lightGO);
+            lightGO.transform.position = PreviewWorldPos;
+
+            previewLight = lightGO.AddComponent<Light>();
+            previewLight.type = LightType.Directional;
+            previewLight.cullingMask = 1 << PreviewLayer;
+            previewLight.intensity = 1.1f;
+            previewLight.transform.rotation = Quaternion.Euler(45f, -30f, 0f);
+        }
+    }
+
+    private static void SetLayerRecursively(Transform t, int layer)
+    {
+        if (t == null)
+        {
+            return;
+        }
+
+        t.gameObject.layer = layer;
+
+        for (var i = 0; i < t.childCount; i++)
+        {
+            SetLayerRecursively(t.GetChild(i), layer);
+        }
+    }
+
+    private void ReleasePreviewHandle()
+    {
+        if (previewHandleValid)
+        {
+            previewHandleValid = false;
+
+            try
+            {
+                if (previewHandle.IsValid())
+                {
+                    Addressables.Release(previewHandle);
+                }
+            }
+            catch (Exception e)
+            {
+                Plugin.LogSource.LogError($"[lstwoMODS PropSpawner] preview handle release failed: {e}");
+            }
+        }
+    }
+
+    private void SetPreviewStatus(string text)
+    {
+        if (previewStatus != null)
+        {
+            previewStatus.text = text;
+        }
     }
 
     public override void RefreshUI() { }
