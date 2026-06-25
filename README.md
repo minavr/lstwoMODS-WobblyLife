@@ -1,13 +1,13 @@
-# MazzaMods — Wobbly Life
+# MikysMods — Wobbly Life
 
-**MazzaMods** is Miky's free, open homage to **AzzaMods** for Wobbly Life: its premium mods re-created from scratch (inspiration, **not** redistribution — none of Azza's code or assets are used), plus a lot of original mods on top. The re-created/ported mods live on a dedicated **AzzaLike** tab in the in-game menu.
+**MikysMods** is Miky's free, open Wobbly Life modpack. It re-creates the premium **AzzaMods** mods from scratch as a homage (inspiration, **not** redistribution — none of Azza's code or assets are used), folds in Miky's own original mods, and adds plenty on top. Mods are organised into themed tabs (Players / World / Travel / Progression / Vehicles / Chaos / Visual / Sandbox) and tagged by origin: untagged = inherited from lstwoMODS, **(azza)** = AzzaMods-parity, **(miky)** = Miky's own.
 
-Built on the game-independent **[lstwoMODS Core](https://github.com/lstwoMODS/lstwoMODS-Core)** framework, and forked from **[lstwoMODS-WobblyLife](https://github.com/lstwoMODS/lstwoMODS-WobblyLife)**.
+Built on the game-independent **[lstwoMODS Core](https://github.com/lstwoMODS/lstwoMODS-Core)** framework, and originally forked from **[lstwoMODS-WobblyLife](https://github.com/lstwoMODS/lstwoMODS-WobblyLife)**.
 
 ## Credits
 - **[lstwoMODS](https://github.com/lstwoMODS)** — the game-independent Core framework and the original WobblyLife modpack this is forked from.
-- **[AzzaMods](https://www.azzamods.com/)** — inspiration for the AzzaLike mod set. Behaviour was reimplemented independently; no AzzaMods code or assets are bundled or redistributed.
-- **Miky** — testing, mod ideas, and the project's namesake (Miky + Azza → "Mazza").
+- **[AzzaMods](https://www.azzamods.com/)** — inspiration for the (azza) mod set. Behaviour was reimplemented independently; no AzzaMods code or assets are bundled or redistributed.
+- **Miky** — testing, mod ideas, the (miky) mods, and the project's namesake.
 
 ## License
 Inherits the **SUPER SKIBIDI LICENSE 2.2** from lstwoMODS Core: free for personal use; modification / forks / derivatives permitted **with proper credit**.
