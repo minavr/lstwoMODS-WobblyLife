@@ -54,7 +54,7 @@ public class PlayerOpacity : PlayerBasedHack
         "Adjust the transparency of the selected player's character, " +
         "from fully opaque to fully invisible. Local-cosmetic only.";
 
-    public override HacksTab HacksTab => Plugin.AzzaHacksTab;
+    public override HacksTab HacksTab => Plugin.PlayersTab;
 
     // Candidate main-colour shader properties, in priority order. Wobbly Life custom
     // shaders and Unity built-ins use various names; we fade whichever exists.

@@ -249,7 +249,7 @@ public class FishingHelper : BaseHack
 
     public override string Name => "Fishing Helper";
     public override string Description => "";
-    public override HacksTab HacksTab => Plugin.SaveHacksTab;
+    public override HacksTab HacksTab => Plugin.ProgressionTab;
 
     private static bool bInstantFishBite;
     private static bool bEasyFishing;

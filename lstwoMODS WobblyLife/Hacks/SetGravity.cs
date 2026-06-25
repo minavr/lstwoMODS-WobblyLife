@@ -17,7 +17,7 @@ public class SetGravity : BaseHack
 
     public override string Description => "";
 
-    public override HacksTab HacksTab => Plugin.ServerHacksTab;
+    public override HacksTab HacksTab => Plugin.WorldTab;
 
     private InputFieldRef inputX;
     private InputFieldRef inputY;

@@ -31,7 +31,7 @@ public class SetLobbyName : BaseHack
 
     public override string Name => "Set Lobby Name";
     public override string Description => "";
-    public override HacksTab HacksTab => Plugin.ServerHacksTab;
+    public override HacksTab HacksTab => Plugin.WorldTab;
 
     private HacksUIHelper.LIBTrio lobbyNameLIB;
 

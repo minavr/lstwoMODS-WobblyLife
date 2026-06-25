@@ -47,7 +47,7 @@ public class SavedTeleports : BaseHack
         "across sessions. Note: teleporting only works within the same scene the waypoint was saved in " +
         "(it cannot load a different world); cross-scene waypoints are skipped with a warning.";
 
-    public override HacksTab HacksTab => Plugin.AzzaHacksTab;
+    public override HacksTab HacksTab => Plugin.TravelTab;
 
     private const string ConfigSection = "SavedTeleports";
     private const char RecordSeparator = ';';

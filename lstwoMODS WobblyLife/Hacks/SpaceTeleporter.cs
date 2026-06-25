@@ -16,7 +16,7 @@ public class SpaceTeleporter : BaseHack
         "Teleport the local player to named space locations (Space Port, Space Mall, Mining Facility, etc.). " +
         "Locations are discovered dynamically from the loaded scene. You must already be in Space for destinations to appear.";
 
-    public override HacksTab HacksTab => Plugin.AzzaHacksTab;
+    public override HacksTab HacksTab => Plugin.TravelTab;
 
     private Dropdown locationDropdown;
     private Text statusLabel;

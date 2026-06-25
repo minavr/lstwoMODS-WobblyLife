@@ -42,7 +42,7 @@ public class RemoveWorldBounds : BaseHack
         "heuristic (the barrier has no name/tag in the game code); use Re-scan if a wall segment " +
         "streamed in after you toggled on. Solo / local only.";
 
-    public override HacksTab HacksTab => Plugin.AzzaHacksTab;
+    public override HacksTab HacksTab => Plugin.WorldTab;
 
     // The island scene; only act here (matches FloodMod gating). Out in space / menus there is no wall.
     private const string IslandScene = "WobblyIsland";

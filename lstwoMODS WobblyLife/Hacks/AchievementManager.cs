@@ -22,7 +22,7 @@ public class AchievementManager : BaseHack
 
     public override string Description => "Unlock and Lock Achievements!";
 
-    public override HacksTab HacksTab => Plugin.SaveHacksTab;
+    public override HacksTab HacksTab => Plugin.ProgressionTab;
 
     private Dropdown achievementDropdown;
 

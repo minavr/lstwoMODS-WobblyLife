@@ -54,7 +54,7 @@ public class WearMultipleOutfits : BaseHack
         "Stack clothing so you can wear multiple items at once (layer outfits). " +
         "Local-cosmetic only: extra layers are session-only and not saved/synced to other players.";
 
-    public override HacksTab HacksTab => Plugin.AzzaHacksTab;
+    public override HacksTab HacksTab => Plugin.ProgressionTab;
 
     // Cached clothing reference list (from ClothingManager). Rebuilt only when the count changes,
     // because RefreshUI can fire every frame and rebuilding a Dropdown every frame makes it unusable.

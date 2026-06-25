@@ -89,5 +89,5 @@ public class TeleportPlayer : PlayerBasedHack
 
     public override string Name => "Teleport Player";
     public override string Description => "";
-    public override HacksTab HacksTab => Plugin.PlayerHacksTab;
+    public override HacksTab HacksTab => Plugin.PlayersTab;
 }

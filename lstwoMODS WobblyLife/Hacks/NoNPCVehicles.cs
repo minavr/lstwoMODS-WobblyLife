@@ -19,7 +19,7 @@ public class NoNPCVehicles : BaseHack
         "currently in the world, or spawn a single NPC vehicle on the nearest road node ahead of you. " +
         "Traffic is server-authoritative, so use this while hosting / in solo play.";
 
-    public override HacksTab HacksTab => Plugin.AzzaHacksTab;
+    public override HacksTab HacksTab => Plugin.WorldTab;
 
     // When true, we keep telling the TrafficManager not to spawn traffic (re-asserted every frame in
     // Update() because the singleton / its bTrafficEnabled flag is reset on world / scene reload).

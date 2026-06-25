@@ -299,5 +299,5 @@ public class PetUnlocker : BaseHack
 
     public override string Name => "Pet Manager";
     public override string Description => "";
-    public override HacksTab HacksTab => Plugin.SaveHacksTab;
+    public override HacksTab HacksTab => Plugin.ProgressionTab;
 }

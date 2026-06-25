@@ -17,7 +17,7 @@ public class SmitePlayer : PlayerBasedHack
 
     public override string Description => "";
 
-    public override HacksTab HacksTab => Plugin.PlayerHacksTab;
+    public override HacksTab HacksTab => Plugin.PlayersTab;
 
     public override void ConstructUI(GameObject root)
     {

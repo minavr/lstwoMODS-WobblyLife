@@ -12,7 +12,7 @@ public class HideUI : BaseHack
 
     public override string Description => "";
 
-    public override HacksTab HacksTab => Plugin.ClientHacksTab;
+    public override HacksTab HacksTab => Plugin.VisualTab;
 
     private PlayerBasedUI playerUI;
     private PlayerControllerUI controllerUI;

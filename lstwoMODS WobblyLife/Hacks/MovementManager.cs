@@ -35,7 +35,7 @@ public class MovementManager : PlayerBasedHack
 
     public override string Name => "Movement Manager";
     public override string Description => "The Managing Movement";
-    public override HacksTab HacksTab => Plugin.PlayerHacksTab;
+    public override HacksTab HacksTab => Plugin.PlayersTab;
 
     private HacksUIHelper.LIBTrio moveSpeedLib, jumpHeightLib, normalFlySpeedLib, sprintingFlySpeedLib, forwardSpeedLib, sidewaysSpeedLib;
     private Toggle noclipToggle;

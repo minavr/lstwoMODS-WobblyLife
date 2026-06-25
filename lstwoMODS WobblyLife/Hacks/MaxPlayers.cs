@@ -19,7 +19,7 @@ public class MaxPlayers : BaseHack
         "in a lobby to bump the live Steam member cap. Note: high caps work, but the game world and " +
         "bandwidth were designed for small lobbies, so very large values are unsupported.";
 
-    public override HacksTab HacksTab => Plugin.AzzaHacksTab;
+    public override HacksTab HacksTab => Plugin.WorldTab;
 
     // Configured cap. 0 (or negative) means "leave the game's default alone" so the prefix is pass-through
     // and this mod is a true no-op until the user applies a value.

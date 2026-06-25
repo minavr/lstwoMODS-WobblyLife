@@ -68,7 +68,7 @@ public class FaceCam : BaseHack
         "distance override, an Ignore Collisions toggle, and Stop Invisible Character (keeps your model " +
         "visible in face-cam). Disable First Person while using this - they fight over the same camera.";
 
-    public override HacksTab HacksTab => Plugin.AzzaHacksTab;
+    public override HacksTab HacksTab => Plugin.VisualTab;
 
     public override void ConstructUI(GameObject root)
     {

@@ -17,7 +17,7 @@ public class CharacterManager : PlayerBasedHack
 
     public override string Description => "Change Properties about your Player Character!";
 
-    public override HacksTab HacksTab => Plugin.PlayerHacksTab;
+    public override HacksTab HacksTab => Plugin.PlayersTab;
 
     public bool PlayerCamEnabled
     {

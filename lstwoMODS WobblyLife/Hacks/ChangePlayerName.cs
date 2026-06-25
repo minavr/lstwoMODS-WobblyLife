@@ -11,7 +11,7 @@ public class ChangePlayerName : PlayerBasedHack
 
     public override string Description => "Allows you to Change the Players Name!";
 
-    public override HacksTab HacksTab => Plugin.PlayerHacksTab;
+    public override HacksTab HacksTab => Plugin.PlayersTab;
 
     private InputFieldRef nameInput;
 

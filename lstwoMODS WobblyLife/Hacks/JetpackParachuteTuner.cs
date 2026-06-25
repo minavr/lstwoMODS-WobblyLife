@@ -38,7 +38,7 @@ public class JetpackParachuteTuner : BaseHack
         "multiplier. Complements the Jetpack Multiplier (fuel) mod. Multiplayer note: parachute behaviour " +
         "is server-authoritative, so always-deploy may be reverted by the host on non-host clients.";
 
-    public override HacksTab HacksTab => Plugin.AzzaHacksTab;
+    public override HacksTab HacksTab => Plugin.VehiclesTab;
 
     // ---- Parachute config (read by the static prefix) ----
     private static bool slowFallEnabled = true;

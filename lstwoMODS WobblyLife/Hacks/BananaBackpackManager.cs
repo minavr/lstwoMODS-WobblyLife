@@ -21,7 +21,7 @@ public class BananaBackpackManager : BaseHack
 
     public override string Description => "";
 
-    public override HacksTab HacksTab => Plugin.ExtraHacksTab;
+    public override HacksTab HacksTab => Plugin.ChaosTab;
 
     private static int maxBananaPeels = 5;
     private static bool unlimitedPeels = false;

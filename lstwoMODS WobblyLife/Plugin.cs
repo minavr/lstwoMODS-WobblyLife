@@ -30,14 +30,15 @@ public class Plugin : BaseUnityPlugin
     // INSTANCES
     public static Plugin Instance { get; private set; }
 
-    // TABS
-    public static PlayerBasedHacksTab PlayerHacksTab { get; private set; }
-    public static PlayerBasedHacksTab VehicleHacksTab { get; private set; }
-    public static HacksTab ServerHacksTab { get; private set; }
-    public static HacksTab ClientHacksTab { get; private set; }
-    public static HacksTab SaveHacksTab { get; private set; }
-    public static HacksTab ExtraHacksTab { get; private set; }
-    public static HacksTab AzzaHacksTab { get; private set; }
+    // TABS (MikysMods themed layout)
+    public static PlayerBasedHacksTab PlayersTab { get; private set; }   // player-targeted mods (dropdown)
+    public static HacksTab WorldTab { get; private set; }
+    public static HacksTab TravelTab { get; private set; }
+    public static HacksTab ProgressionTab { get; private set; }
+    public static HacksTab VehiclesTab { get; private set; }
+    public static HacksTab ChaosTab { get; private set; }
+    public static HacksTab VisualTab { get; private set; }
+    public static HacksTab SandboxTab { get; private set; }
     public static PropSpawnerTab PropSpawnerTab { get; private set; }
     public static CustomItemsTab CustomItemsTab { get; private set; }
 
@@ -124,14 +125,15 @@ public class Plugin : BaseUnityPlugin
 
         AssetBundle = AssetUtils.LoadFromEmbeddedResources("MikysMods.Resources.lstwomods.wobblylife.bundle");
 
-        PlayerHacksTab = new(AssetBundle.LoadAsset<Sprite>("PlayerModsIcon"), "Player Mods");
-        VehicleHacksTab = new(AssetBundle.LoadAsset<Sprite>("VehicleModsIcon"), "Vehicle Mods");
-        ServerHacksTab = new(AssetBundle.LoadAsset<Sprite>("ServerModsIcon"), "Server Mods");
-        ClientHacksTab = new(AssetBundle.LoadAsset<Sprite>("ClientModsIcon"), "Client Mods");
-        SaveHacksTab = new(AssetBundle.LoadAsset<Sprite>("SaveModsIcon"), "Save File Mods");
-        ExtraHacksTab = new(AssetBundle.LoadAsset<Sprite>("ExtraModsIcon"), "Extra Mods");
-        // Separate tab gathering all the AzzaMods-parity "(azza)" mods.
-        AzzaHacksTab = new(AssetBundle.LoadAsset<Sprite>("ExtraModsIcon"), "AzzaLike");
+        // Tab creation order = display order in the menu (BaseTab self-registers).
+        PlayersTab = new(AssetBundle.LoadAsset<Sprite>("PlayerModsIcon"), "Players");
+        WorldTab = new(AssetBundle.LoadAsset<Sprite>("ServerModsIcon"), "World");
+        TravelTab = new(AssetBundle.LoadAsset<Sprite>("ClientModsIcon"), "Travel");
+        ProgressionTab = new(AssetBundle.LoadAsset<Sprite>("SaveModsIcon"), "Progression");
+        VehiclesTab = new(AssetBundle.LoadAsset<Sprite>("VehicleModsIcon"), "Vehicles");
+        ChaosTab = new(AssetBundle.LoadAsset<Sprite>("ExtraModsIcon"), "Chaos");
+        VisualTab = new(AssetBundle.LoadAsset<Sprite>("ClientModsIcon"), "Visual");
+        SandboxTab = new(AssetBundle.LoadAsset<Sprite>("ExtraModsIcon"), "Sandbox");
         PropSpawnerTab = new(AssetBundle.LoadAsset<Sprite>("PropSpawnerIcon"));
         CustomItemsTab = new(AssetBundle.LoadAsset<Sprite>("CustomItemsIcon"));
 

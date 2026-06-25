@@ -22,7 +22,7 @@ public class RoadVehicleModifier : PlayerBasedHack
 {
     public override string Name => "Road Vehicle Modifier";
     public override string Description => "";
-    public override HacksTab HacksTab => Plugin.VehicleHacksTab;
+    public override HacksTab HacksTab => Plugin.PlayersTab;
 
     private PlayerVehicleRoad vehicle;
     private PlayerVehicleRoadMovement movement;

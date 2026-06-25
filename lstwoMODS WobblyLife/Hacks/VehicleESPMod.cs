@@ -102,7 +102,7 @@ public class VehicleESPMod : BaseHack
 
     public override string Name => "Vehicle ESP";
     public override string Description => "";
-    public override HacksTab HacksTab => Plugin.ClientHacksTab;
+    public override HacksTab HacksTab => Plugin.VisualTab;
 
     public class Patches
     {

@@ -20,7 +20,7 @@ public class SkyCustomizer : BaseHack
         
     public override string Name => "Sky Customizer";
     public override string Description => "";
-    public override HacksTab HacksTab => Plugin.ClientHacksTab;
+    public override HacksTab HacksTab => Plugin.WorldTab;
 
     private Material skybox;
 

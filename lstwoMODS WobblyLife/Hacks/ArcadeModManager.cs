@@ -31,5 +31,5 @@ public class ArcadeModManager : BaseHack
 
     public override string Name => "Arcade Mod Manager";
     public override string Description => "";
-    public override HacksTab HacksTab => Plugin.ServerHacksTab;
+    public override HacksTab HacksTab => Plugin.WorldTab;
 }

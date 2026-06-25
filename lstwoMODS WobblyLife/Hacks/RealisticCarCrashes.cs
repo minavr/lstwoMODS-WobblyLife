@@ -20,7 +20,7 @@ public class RealisticCarCrashes : BaseHack
 {
     public override string Name => "Realistic Car Crashes";
     public override string Description => "";
-    public override HacksTab HacksTab => Plugin.ExtraHacksTab;
+    public override HacksTab HacksTab => Plugin.ChaosTab;
 
     private static bool enabled = false;
     private static float explosionForce = 1500f, explosionRadius = 500f, explosionUpwardsModifier = 5f;

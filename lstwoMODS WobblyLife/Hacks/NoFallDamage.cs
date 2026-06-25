@@ -36,7 +36,7 @@ public class NoFallDamage : BaseHack
         "Normal ragdoll, combat and sideways-slam knockouts are left intact. " +
         "Server-authoritative: works in solo / when you host; as a pure client the host decides your knockout.";
 
-    public override HacksTab HacksTab => Plugin.AzzaHacksTab;
+    public override HacksTab HacksTab => Plugin.WorldTab;
 
     // Toggle state. Read by the Harmony patch below. Distinctly named to avoid any clash with an
     // inherited member; referenced fully-qualified from the patch class.

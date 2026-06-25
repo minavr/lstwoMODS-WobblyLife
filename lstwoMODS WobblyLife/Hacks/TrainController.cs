@@ -29,7 +29,7 @@ public class TrainController : BaseHack
         "force-set/stop are authoritative on the host/owner; a remote client may be corrected by the next " +
         "server update. Best results in solo / as host.";
 
-    public override HacksTab HacksTab => Plugin.AzzaHacksTab;
+    public override HacksTab HacksTab => Plugin.VehiclesTab;
 
     // ---- Harmony patch shared state (consumed by TrainPatches below) -----------------------------
     // The single movement instance we are currently controlling (only one local train can be driven at a time).

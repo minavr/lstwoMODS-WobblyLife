@@ -53,7 +53,7 @@ public class QuizMasterAnswers : BaseHack
         "studio TV, the current question and its correct option (A/B/C/D) are displayed here so you " +
         "always answer right. Read-only — it never submits for you.";
 
-    public override HacksTab HacksTab => Plugin.AzzaHacksTab;
+    public override HacksTab HacksTab => Plugin.ProgressionTab;
 
     // Toggle so the per-frame read can be turned off when not needed.
     private UnityEngine.UI.Toggle enabledToggle;

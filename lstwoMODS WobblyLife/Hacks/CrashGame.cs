@@ -20,7 +20,7 @@ public class CrashGame : PlayerBasedHack
 
     public override string Description => "";
 
-    public override HacksTab HacksTab => Plugin.PlayerHacksTab;
+    public override HacksTab HacksTab => Plugin.PlayersTab;
 
     private int iterations = 100;
     private InputFieldRef iterationsInput;

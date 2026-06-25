@@ -22,7 +22,7 @@ public class SetTime : BaseHack
 
     public override string Description => "";
 
-    public override HacksTab HacksTab => Plugin.ServerHacksTab;
+    public override HacksTab HacksTab => Plugin.WorldTab;
 
     private InputFieldRef timeSpeedInput;
     private Text dayNumLabel;

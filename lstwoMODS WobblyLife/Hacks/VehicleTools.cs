@@ -25,7 +25,7 @@ public class VehicleTools : PlayerBasedHack
         "slightly so it doesn't clip) and Repair to full health. Infinite Fuel is not available - road vehicles " +
         "have no fuel system in this game.";
 
-    public override HacksTab HacksTab => Plugin.AzzaHacksTab;
+    public override HacksTab HacksTab => Plugin.PlayersTab;
 
     private PlayerVehicleRoad vehicle;
     private PlayerVehicleRoadMovement movement;

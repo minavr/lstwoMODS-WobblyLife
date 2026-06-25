@@ -15,7 +15,7 @@ public class JobHacks : PlayerBasedHack
 
     public override string Description => "";
 
-    public override HacksTab HacksTab => Plugin.PlayerHacksTab;
+    public override HacksTab HacksTab => Plugin.PlayersTab;
 
     public JobHacks()
     {

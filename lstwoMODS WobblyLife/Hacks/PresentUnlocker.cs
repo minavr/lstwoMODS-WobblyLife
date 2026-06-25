@@ -15,7 +15,7 @@ internal class PresentUnlocker : BaseHack
 
     public override string Description => "Manages your Presents.";
 
-    public override HacksTab HacksTab => Plugin.SaveHacksTab;
+    public override HacksTab HacksTab => Plugin.ProgressionTab;
 
     public void UnlockAll()
     {

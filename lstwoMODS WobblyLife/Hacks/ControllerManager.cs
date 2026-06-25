@@ -20,7 +20,7 @@ public class ControllerManager : PlayerBasedHack
 
     public override string Description => "";
 
-    public override HacksTab HacksTab => Plugin.PlayerHacksTab;
+    public override HacksTab HacksTab => Plugin.PlayersTab;
 
     private Toggle clothingAbilitiesToggle;
     private Toggle allowRespawningToggle;

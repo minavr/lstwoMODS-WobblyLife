@@ -43,7 +43,7 @@ public class PlayerESPMod : BaseHack
 
     public override string Name => "Player ESP";
     public override string Description => "";
-    public override HacksTab HacksTab => Plugin.ClientHacksTab;
+    public override HacksTab HacksTab => Plugin.VisualTab;
     
     public class Patches
     {

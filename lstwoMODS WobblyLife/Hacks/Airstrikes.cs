@@ -14,7 +14,7 @@ public class Airstrikes : PlayerBasedHack
 {
     public override string Name => "(azza) Airstrikes";
     public override string Description => "";
-    public override HacksTab HacksTab => Plugin.AzzaHacksTab;
+    public override HacksTab HacksTab => Plugin.PlayersTab;
 
     // The game's "RemoteExplosive" prop spawns with a Bomb component (see Bomb / BombRemoteDetonator
     // in Game.dll). Calling Bomb.Explode() server-side (true in solo) triggers an ExplosionParticle

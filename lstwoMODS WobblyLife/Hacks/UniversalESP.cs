@@ -41,7 +41,7 @@ public class UniversalESP : BaseHack
         "only exist while one is on a fishing line, so the Fish category marks the fish currently " +
         "being caught rather than fish in the water.";
 
-    public override HacksTab HacksTab => Plugin.AzzaHacksTab;
+    public override HacksTab HacksTab => Plugin.VisualTab;
 
     // ~0.5s scan throttle (FindObjectsOfType is expensive), matching ComponentESPMod.
     private const float ScanInterval = 0.5f;

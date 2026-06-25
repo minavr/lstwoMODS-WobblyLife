@@ -45,7 +45,7 @@ public class OutfitPresets : BaseHack
         "preset and re-apply it later. Presets persist across sessions. Apply works even for " +
         "locked clothing (local/cosmetic, syncs the same way the wardrobe does).";
 
-    public override HacksTab HacksTab => Plugin.AzzaHacksTab;
+    public override HacksTab HacksTab => Plugin.ProgressionTab;
 
     private const int SlotCount = 3;
     private const string ConfigSection = "OutfitPresets";

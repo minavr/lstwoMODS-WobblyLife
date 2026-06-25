@@ -42,7 +42,7 @@ public class SuperGrabStrength : BaseHack
         "Affects only your own player; grabbing is server-authoritative, so in multiplayer the effect " +
         "is strongest on objects whose physics your client owns.";
 
-    public override HacksTab HacksTab => Plugin.AzzaHacksTab;
+    public override HacksTab HacksTab => Plugin.SandboxTab;
 
     // Shared state read by the Harmony patches.
     public static bool enabled = false;

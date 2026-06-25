@@ -68,7 +68,7 @@ public class BanPlayer : PlayerBasedHack
 
     public override string Name => "Ban Player";
     public override string Description => "";
-    public override HacksTab HacksTab => Plugin.PlayerHacksTab;
+    public override HacksTab HacksTab => Plugin.PlayersTab;
     
     public static List<KeyValuePair<ulong, string>> SessionBannedPlayerIDs = [];
     public static ConfigEntry<KeyValuePair<ulong, string>[]> PermanentlyBannedPlayers;

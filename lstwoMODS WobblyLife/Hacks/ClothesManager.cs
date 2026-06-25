@@ -19,7 +19,7 @@ public class ClothesManager : BaseHack
 
     public override string Description => "Unlock or Lock all Clothes!";
 
-    public override HacksTab HacksTab => Plugin.SaveHacksTab;
+    public override HacksTab HacksTab => Plugin.ProgressionTab;
 
     private List<ClothingAssetReference> allClothing;
     private HacksUIHelper.LDBTrio unlockClotheLDB;

@@ -22,7 +22,7 @@ public class ServerSettings : BaseHack
 
     public override string Description => "";
 
-    public override HacksTab HacksTab => Plugin.ServerHacksTab;
+    public override HacksTab HacksTab => Plugin.WorldTab;
 
     public override void ConstructUI(GameObject root)
     {

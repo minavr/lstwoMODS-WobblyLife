@@ -16,7 +16,7 @@ public class ActionEnterExitInteractModifier : PlayerBasedHack
 {
     public override string Name => "Enter Exit Interact Modifier";
     public override string Description => "";
-    public override HacksTab HacksTab => Plugin.VehicleHacksTab;
+    public override HacksTab HacksTab => Plugin.PlayersTab;
 
     public bool ShouldKnockoutIfGoingFast
     {

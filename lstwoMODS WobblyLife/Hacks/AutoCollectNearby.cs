@@ -33,7 +33,7 @@ public class AutoCollectNearby : BaseHack
         "grabbing presents and digging treasures inside the radius as you move. Collectibles only exist while " +
         "the relevant content / jobs are placed in the loaded scene. Pairs with the Universal ESP mod.";
 
-    public override HacksTab HacksTab => Plugin.AzzaHacksTab;
+    public override HacksTab HacksTab => Plugin.ProgressionTab;
 
     private const int WideButton = 256 * 3 + 32 * 2;
 

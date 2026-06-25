@@ -20,7 +20,7 @@ public class RagdollManager : PlayerBasedHack
 
     public override string Description => "Change Properties of your Ragdoll";
 
-    public override HacksTab HacksTab => Plugin.PlayerHacksTab;
+    public override HacksTab HacksTab => Plugin.PlayersTab;
 
     public override void ConstructUI(GameObject root)
     {

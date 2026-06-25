@@ -19,7 +19,7 @@ public class BuildUFOHelper : BaseHack
         "Update content loaded and its state is server-authoritative, so buttons silently no-op until then " +
         "and effects apply correctly only when you are the host.";
 
-    public override HacksTab HacksTab => Plugin.AzzaHacksTab;
+    public override HacksTab HacksTab => Plugin.ProgressionTab;
 
     private Text statusLabel;
 

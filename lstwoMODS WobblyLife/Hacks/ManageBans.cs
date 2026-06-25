@@ -33,7 +33,7 @@ public class ManageBans : BaseHack
 
     public override string Name => "Unban Players";
     public override string Description => "";
-    public override HacksTab HacksTab => Plugin.ServerHacksTab;
+    public override HacksTab HacksTab => Plugin.WorldTab;
 
     private HacksUIHelper.LDBTrio unbanLDB;
 }

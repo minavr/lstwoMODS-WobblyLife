@@ -17,7 +17,7 @@ internal class MissionManager : BaseHack
 {
     public override string Name => "Mission Manager";
     public override string Description => "Completes all Active Missions";
-    public override HacksTab HacksTab => Plugin.SaveHacksTab;
+    public override HacksTab HacksTab => Plugin.ProgressionTab;
 
     private HacksUIHelper.LDBTrio completeMissionLDB;
     private HacksUIHelper.LDBTrio uncompleteMissionLDB;

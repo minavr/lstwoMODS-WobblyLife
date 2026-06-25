@@ -20,7 +20,7 @@ public class WeatherEditor : BaseHack
 
     public override string Description => "";
 
-    public override HacksTab HacksTab => Plugin.AzzaHacksTab;
+    public override HacksTab HacksTab => Plugin.WorldTab;
 
     private HacksUIHelper.LDBTrio setWeatherLDB;
     private WeatherData[] weatherDatas;

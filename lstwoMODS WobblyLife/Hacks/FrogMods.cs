@@ -19,7 +19,7 @@ public class FrogMods : PlayerBasedHack
 {
     public override string Name => "Frog Mods";
     public override string Description => "";
-    public override HacksTab HacksTab => Plugin.PlayerHacksTab;
+    public override HacksTab HacksTab => Plugin.PlayersTab;
 
     public PlayerFrog Frog
     {

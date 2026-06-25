@@ -17,7 +17,7 @@ public class FreezeTimeOfDay : BaseHack
         "270 = Midnight) to jump to that moment and freeze there. Might NOT fully work in Multiplayer " +
         "(the server's day/night sync can keep advancing/overriding time on non-host clients).";
 
-    public override HacksTab HacksTab => Plugin.AzzaHacksTab;
+    public override HacksTab HacksTab => Plugin.WorldTab;
 
     // Freeze state. Kept in fields so it survives the menu/panel being reopened
     // (RefreshUI re-syncs the toggle's visual state from these).

@@ -100,7 +100,7 @@ public class JellyManBasementMissionManager : BaseHack
 
     public override string Name => "Jelly Man Basement Mission Manager";
     public override string Description => "";
-    public override HacksTab HacksTab => Plugin.SaveHacksTab;
+    public override HacksTab HacksTab => Plugin.ProgressionTab;
 
     public static WorldMissionWobblyIslandJellyManBasement JellyManBasementMission => WorldMissionManager.Instance?.GetFirstMissionByType<WorldMissionWobblyIslandJellyManBasement>();
 }

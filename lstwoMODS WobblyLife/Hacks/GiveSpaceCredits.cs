@@ -30,7 +30,7 @@ public class GiveSpaceCredits : BaseHack
         "Adds Space Credits while you are in Space (Wobbly Life uses one money balance; in Space it is " +
         "spent as credits). Does nothing outside Space, so it isn't just a duplicate of Give Money.";
 
-    public override HacksTab HacksTab => Plugin.AzzaHacksTab;
+    public override HacksTab HacksTab => Plugin.ProgressionTab;
 
     // LoadScene.Space == 10 in build 1.0.0.3.
     private const int SpaceSceneValue = 10;

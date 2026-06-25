@@ -19,7 +19,7 @@ internal class CompleteJob : PlayerBasedHack
 
     public override string Description => "Complete any Job instantly!";
 
-    public override HacksTab HacksTab => Plugin.PlayerHacksTab;
+    public override HacksTab HacksTab => Plugin.PlayersTab;
 
     public override void ConstructUI(GameObject root)
     {

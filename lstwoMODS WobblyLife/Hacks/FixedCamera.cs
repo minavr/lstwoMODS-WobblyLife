@@ -33,7 +33,7 @@ public class FixedCamera : BaseHack
         "Record the current camera, type exact Position/Rotation, and nudge it Forward/Back/Left/Right/Up/Down. " +
         "Works on foot, in vehicles and in Free Cam — the pin holds during normal gameplay too.";
 
-    public override HacksTab HacksTab => Plugin.AzzaHacksTab;
+    public override HacksTab HacksTab => Plugin.VisualTab;
 
     // ----- Shared state read by the Harmony postfix (must be static) -----
     public static bool fixedActive;

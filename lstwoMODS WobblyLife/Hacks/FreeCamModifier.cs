@@ -79,7 +79,7 @@ public class FreeCamModifier : BaseHack
 
     public override string Name => "Free Cam Modifier";
     public override string Description => "";
-    public override HacksTab HacksTab => Plugin.ClientHacksTab;
+    public override HacksTab HacksTab => Plugin.VisualTab;
 
     public static float moveSpeed = 5f;
     public static float upMoveSpeed = 5f;

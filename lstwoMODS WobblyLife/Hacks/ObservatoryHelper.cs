@@ -17,7 +17,7 @@ public class ObservatoryHelper : BaseHack
         "Mission Manager. The mission only exists on the Wobbly Island scene with the Space Update content " +
         "loaded; buttons silently no-op until then.";
 
-    public override HacksTab HacksTab => Plugin.AzzaHacksTab;
+    public override HacksTab HacksTab => Plugin.ProgressionTab;
 
     private Text statusLabel;
 

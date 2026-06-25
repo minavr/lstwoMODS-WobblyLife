@@ -18,7 +18,7 @@ public class RagdollAllPlayers : BaseHack
 
     public override string Description => "";
 
-    public override HacksTab HacksTab => Plugin.ServerHacksTab;
+    public override HacksTab HacksTab => Plugin.ChaosTab;
 
     public override void ConstructUI(GameObject root)
     {

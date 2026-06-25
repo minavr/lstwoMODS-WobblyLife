@@ -34,7 +34,7 @@ public class AstronautTraining : BaseHack
         "paying), and teleport to the Astronaut Licence shop. (In 1.0.0.3 the licence is a paid shop, " +
         "not a card + written exam, so only these two actions apply.)";
 
-    public override HacksTab HacksTab => Plugin.AzzaHacksTab;
+    public override HacksTab HacksTab => Plugin.ProgressionTab;
 
     // Resolved lazily at runtime — the type isn't in the compile-time reference assembly.
     private const string ShopTypeName = "SpaceCenterAstronautTrainingLicenseShop";

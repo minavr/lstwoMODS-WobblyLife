@@ -20,7 +20,7 @@ public class VehicleUnlocker : BaseHack
 
     public override string Description => "";
 
-    public override HacksTab HacksTab => Plugin.SaveHacksTab;
+    public override HacksTab HacksTab => Plugin.ProgressionTab;
 
     private List<RewardVehicleData> vehicleRewards = new();
     private HacksUIHelper.LDBTrio unlockVehicleLDB;

@@ -29,7 +29,7 @@ public class MoonBootsDigHelper : BaseHack
         "carried to the delivery point to complete the mission. The dig only exists on Wobbly Island with the " +
         "Space Update content loaded.";
 
-    public override HacksTab HacksTab => Plugin.AzzaHacksTab;
+    public override HacksTab HacksTab => Plugin.ProgressionTab;
 
     private Text statusLabel;
 

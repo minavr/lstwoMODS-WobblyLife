@@ -289,7 +289,7 @@ public class WaterCustomizer : BaseHack
 
     public override string Name => "(azza) Water Customizer";
     public override string Description => "";
-    public override HacksTab HacksTab => Plugin.AzzaHacksTab;
+    public override HacksTab HacksTab => Plugin.WorldTab;
 
     private static List<WaterMaterialOverride> waterMaterials = new();
 

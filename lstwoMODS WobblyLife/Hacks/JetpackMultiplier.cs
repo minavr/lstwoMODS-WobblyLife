@@ -15,7 +15,7 @@ public class JetpackMultiplier : BaseHack
 
     public override string Description => "";
 
-    public override HacksTab HacksTab => Plugin.ExtraHacksTab;
+    public override HacksTab HacksTab => Plugin.VehiclesTab;
 
     private static bool fuelEnabled = true;
     private static bool allPlayers = true;

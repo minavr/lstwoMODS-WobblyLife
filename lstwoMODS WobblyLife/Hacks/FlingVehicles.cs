@@ -17,7 +17,7 @@ public class FlingVehicles : BaseHack
         "in the world. Set a Minimum and Maximum Force, then press Fling Vehicles. " +
         "Note: vehicle physics is owned by the host, so this is most reliable when playing solo or as host.";
 
-    public override HacksTab HacksTab => Plugin.AzzaHacksTab;
+    public override HacksTab HacksTab => Plugin.VehiclesTab;
 
     private HacksUIHelper.LIBTrio minForceInput;
     private HacksUIHelper.LIBTrio maxForceInput;

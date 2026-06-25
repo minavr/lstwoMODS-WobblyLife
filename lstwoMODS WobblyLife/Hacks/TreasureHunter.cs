@@ -19,7 +19,7 @@ public class TreasureHunter : BaseHack
         "or spawn a usable Metal Detector. Treasures only exist while a treasure-hunt job is active / placed in the " +
         "loaded scene.";
 
-    public override HacksTab HacksTab => Plugin.AzzaHacksTab;
+    public override HacksTab HacksTab => Plugin.ProgressionTab;
 
     private Text statusLabel;
 

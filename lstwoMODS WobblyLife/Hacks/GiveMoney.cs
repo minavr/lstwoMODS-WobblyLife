@@ -20,7 +20,7 @@ public class GiveMoney : PlayerBasedHack
 
     public override string Description => "Give yourself any Amount of Money!";
 
-    public override HacksTab HacksTab => Plugin.PlayerHacksTab;
+    public override HacksTab HacksTab => Plugin.PlayersTab;
 
     public override void ConstructUI(GameObject root)
     {

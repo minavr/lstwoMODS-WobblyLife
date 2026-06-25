@@ -21,7 +21,7 @@ public class MuseumManager : BaseHack
 
     public override string Description => "";
 
-    public override HacksTab HacksTab => Plugin.SaveHacksTab;
+    public override HacksTab HacksTab => Plugin.ProgressionTab;
 
     public override void ConstructUI(GameObject root)
     {

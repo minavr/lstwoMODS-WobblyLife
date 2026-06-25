@@ -11,7 +11,7 @@ public class PlayerCharacterCutoffToggler : BaseHack
 {
     public override string Name => "Player Character Cutoff Toggler";
     public override string Description => "";
-    public override HacksTab HacksTab => Plugin.ClientHacksTab;
+    public override HacksTab HacksTab => Plugin.VisualTab;
 
     private static bool characterCutoff = true;
 

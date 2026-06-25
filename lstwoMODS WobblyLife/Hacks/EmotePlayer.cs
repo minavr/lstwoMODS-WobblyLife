@@ -41,7 +41,7 @@ public class EmotePlayer : PlayerBasedHack
 
     public override string Description => "Play emotes on the selected player and make them say custom text.";
 
-    public override HacksTab HacksTab => Plugin.AzzaHacksTab;
+    public override HacksTab HacksTab => Plugin.PlayersTab;
 
     private const int MaxSayingLength = 256;
 

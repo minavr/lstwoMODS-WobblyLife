@@ -41,7 +41,7 @@ public class PhysgunToolgun : BaseHack
         "F = freeze). Toolgun on the prop under the crosshair: C = duplicate, Delete = delete, [ ] = scale, " +
         "K = recolor, , / . = mass down / up.";
 
-    public override HacksTab HacksTab => Plugin.AzzaHacksTab;
+    public override HacksTab HacksTab => Plugin.SandboxTab;
 
     // ---- Tunables (set from the menu) ----------------------------------------------------------
     private bool enabled;                 // master toggle gating ALL input handling
