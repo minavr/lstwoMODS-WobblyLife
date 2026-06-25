@@ -1,6 +1,16 @@
-# lstwoMODS-WobblyLife
+# MazzaMods — Wobbly Life
 
-A Wobbly Life modpack for [lstwoMODS Core](https://github.com/lstwoMODS/lstwoMODS-Core), aiming to recreate Azzamods while adding a lot of original mods on top.
+**MazzaMods** is Miky's free, open homage to **AzzaMods** for Wobbly Life: its premium mods re-created from scratch (inspiration, **not** redistribution — none of Azza's code or assets are used), plus a lot of original mods on top. The re-created/ported mods live on a dedicated **AzzaLike** tab in the in-game menu.
+
+Built on the game-independent **[lstwoMODS Core](https://github.com/lstwoMODS/lstwoMODS-Core)** framework, and forked from **[lstwoMODS-WobblyLife](https://github.com/lstwoMODS/lstwoMODS-WobblyLife)**.
+
+## Credits
+- **[lstwoMODS](https://github.com/lstwoMODS)** — the game-independent Core framework and the original WobblyLife modpack this is forked from.
+- **[AzzaMods](https://www.azzamods.com/)** — inspiration for the AzzaLike mod set. Behaviour was reimplemented independently; no AzzaMods code or assets are bundled or redistributed.
+- **Miky** — testing, mod ideas, and the project's namesake (Miky + Azza → "Mazza").
+
+## License
+Inherits the **SUPER SKIBIDI LICENSE 2.2** from lstwoMODS Core: free for personal use; modification / forks / derivatives permitted **with proper credit**.
 
 # Quick Install Link
 
