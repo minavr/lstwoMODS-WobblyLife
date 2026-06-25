@@ -1,6 +1,6 @@
 using System.Reflection;
 
-namespace lstwoMODS_WobblyLife;
+namespace MikysMods;
 
 public class QuickReflection<T>
 {

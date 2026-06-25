@@ -1,4 +1,4 @@
-﻿using lstwoMODS_WobblyLife.UI.TabMenus;
+﻿using MikysMods.UI.TabMenus;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -14,7 +14,7 @@ using UnityEngine.Rendering.PostProcessing;
 using UnityExplorer.UI;
 using UnityExplorer;
 
-namespace lstwoMODS_WobblyLife.Hacks;
+namespace MikysMods.Hacks;
 
 public class SetTime : BaseHack
 {
@@ -38,18 +38,18 @@ public class SetTime : BaseHack
 
         ui.AddSpacer(6);
 
-        var timeSpeedLib = ui.CreateLIBTrio("Set Time Speed", "lstwo.SetTime.speed", "1", () => SetTimeOfDaySpeed(float.Parse(timeSpeedInput.Text)));
+        var timeSpeedLib = ui.CreateLIBTrio("Set Time Speed", "miky.SetTime.speed", "1", () => SetTimeOfDaySpeed(float.Parse(timeSpeedInput.Text)));
         timeSpeedInput = timeSpeedLib.Input;
 
         ui.AddSpacer(6);
 
-        var setMorningBtn = ui.CreateButton("Set Time to Morning", SetTimeMorning, "lstwo.SetTime.Morning");
+        var setMorningBtn = ui.CreateButton("Set Time to Morning", SetTimeMorning, "miky.SetTime.Morning");
         ui.AddSpacer(6);
-        var setMiddayBtn = ui.CreateButton("Set Time to Midday", SetTimeMidday, "lstwo.SetTime.Midday");
+        var setMiddayBtn = ui.CreateButton("Set Time to Midday", SetTimeMidday, "miky.SetTime.Midday");
         ui.AddSpacer(6);
-        var setEveningBtn = ui.CreateButton("Set Time to Evening", SetTimeEvening, "lstwo.SetTime.Evening");
+        var setEveningBtn = ui.CreateButton("Set Time to Evening", SetTimeEvening, "miky.SetTime.Evening");
         ui.AddSpacer(6);
-        var setMidnightBtn = ui.CreateButton("Set Time to Midnight", SetTimeMidnight, "lstwo.SetTime.Midnight");
+        var setMidnightBtn = ui.CreateButton("Set Time to Midnight", SetTimeMidnight, "miky.SetTime.Midnight");
 
         ui.AddSpacer(6);
 
@@ -60,7 +60,7 @@ public class SetTime : BaseHack
                 InspectorManager.Inspect(DayNightCycle.Instance);
                 UIManager.ShowMenu = true;
             }
-        }, "lstwo.SetTime.inspect", null, 256 * 3 + 32 * 2, 32);
+        }, "miky.SetTime.inspect", null, 256 * 3 + 32 * 2, 32);
 
         ui.AddSpacer(6);
     }

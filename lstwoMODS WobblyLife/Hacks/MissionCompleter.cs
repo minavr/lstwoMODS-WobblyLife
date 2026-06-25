@@ -6,12 +6,12 @@ using System.Text;
 using System.Threading.Tasks;
 using System.Reflection;
 using UnityEngine;
-using lstwoMODS_WobblyLife.UI.TabMenus;
+using MikysMods.UI.TabMenus;
 using lstwoMODS_Core;
 using lstwoMODS_Core.UI.TabMenus;
 using lstwoMODS_Core.Hacks;
 
-namespace lstwoMODS_WobblyLife.Hacks;
+namespace MikysMods.Hacks;
 
 internal class MissionManager : BaseHack
 {
@@ -114,13 +114,13 @@ internal class MissionManager : BaseHack
 
         ui.AddSpacer(6);
 
-        ui.CreateLBBTrio("Complete Missions", "lstwo.MissionManager.CompleteMissions", CompleteActiveMissions, "Complete Active", "lstwo.MissionManager.CompleteActive",
-            CompleteAllMissions, "Complete All", "lstwo.MissionManager.CompleteAll");
+        ui.CreateLBBTrio("Complete Missions", "miky.MissionManager.CompleteMissions", CompleteActiveMissions, "Complete Active", "miky.MissionManager.CompleteActive",
+            CompleteAllMissions, "Complete All", "miky.MissionManager.CompleteAll");
 
         ui.AddSpacer(6);
 
-        ui.CreateLBBTrio("Reset Missions", "lstwo.MissionManager.ResetMissions", UncompleteCompletedMissions, "Reset Completed", "lstwo.MissionManager.ResetCompleted",
-            UncompleteAllMissions, "Reset All", "lstwo.MissionManager.ResetAll");
+        ui.CreateLBBTrio("Reset Missions", "miky.MissionManager.ResetMissions", UncompleteCompletedMissions, "Reset Completed", "miky.MissionManager.ResetCompleted",
+            UncompleteAllMissions, "Reset All", "miky.MissionManager.ResetAll");
 
         ui.AddSpacer(6);
 
@@ -128,7 +128,7 @@ internal class MissionManager : BaseHack
 
         ui.AddSpacer(6);
 
-        completeMissionLDB = ui.CreateLDBTrio("Complete Mission", "lstwo.MissionManager.CompleteMission", "Select Mission", buttonText: "Complete");
+        completeMissionLDB = ui.CreateLDBTrio("Complete Mission", "miky.MissionManager.CompleteMission", "Select Mission", buttonText: "Complete");
         completeMissionLDB.Button.OnClick = () =>
         {
             if(missions.Count > 0 && completeMissionLDB.Dropdown.value < missions.Count)
@@ -139,7 +139,7 @@ internal class MissionManager : BaseHack
 
         ui.AddSpacer(6);
 
-        uncompleteMissionLDB = ui.CreateLDBTrio("Reset Mission", "lstwo.MissionManager.UncompleteMission", "Select Mission", buttonText: "Reset");
+        uncompleteMissionLDB = ui.CreateLDBTrio("Reset Mission", "miky.MissionManager.UncompleteMission", "Select Mission", buttonText: "Reset");
         uncompleteMissionLDB.Button.OnClick = () =>
         {
             if (missions.Count > 0 && uncompleteMissionLDB.Dropdown.value < missions.Count)

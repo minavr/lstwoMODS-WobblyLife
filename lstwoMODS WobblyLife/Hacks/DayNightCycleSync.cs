@@ -7,7 +7,7 @@ using lstwoMODS_Core.Hacks;
 using lstwoMODS_Core.UI.TabMenus;
 using UnityEngine;
 
-namespace lstwoMODS_WobblyLife.Hacks;
+namespace MikysMods.Hacks;
 
 public class DayNightCycleSync : BaseHack
 {

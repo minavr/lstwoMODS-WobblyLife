@@ -4,11 +4,11 @@ using BepInEx.Configuration;
 using lstwoMODS_Core;
 using lstwoMODS_Core.Hacks;
 using lstwoMODS_Core.UI.TabMenus;
-using lstwoMODS_WobblyLife.UI.TabMenus;
+using MikysMods.UI.TabMenus;
 using UnityEngine;
 using UnityEngine.UI;
 
-namespace lstwoMODS_WobblyLife.Hacks;
+namespace MikysMods.Hacks;
 
 // (azza) Outfit Presets
 // ---------------------------------------------------------------------------------------------
@@ -94,14 +94,14 @@ public class OutfitPresets : BaseHack
             // Save + Apply on one row.
             ui.CreateLBBTrio(
                 "Preset " + (i + 1),
-                "lstwo.OutfitPresets.Slot" + i,
-                () => SaveSlot(slot), "Save", "lstwo.OutfitPresets.Save" + i,
-                () => ApplySlot(slot), "Apply", "lstwo.OutfitPresets.Apply" + i);
+                "miky.OutfitPresets.Slot" + i,
+                () => SaveSlot(slot), "Save", "miky.OutfitPresets.Save" + i,
+                () => ApplySlot(slot), "Apply", "miky.OutfitPresets.Apply" + i);
 
             ui.AddSpacer(6);
 
             // Clear on its own row (just empties the stored preset; does not strip the worn outfit).
-            ui.CreateButton("Clear Preset " + (i + 1), () => ClearSlot(slot), "lstwo.OutfitPresets.Clear" + i, new Color(0.35f, 0.2f, 0f));
+            ui.CreateButton("Clear Preset " + (i + 1), () => ClearSlot(slot), "miky.OutfitPresets.Clear" + i, new Color(0.35f, 0.2f, 0f));
 
             ui.AddSpacer(6);
         }

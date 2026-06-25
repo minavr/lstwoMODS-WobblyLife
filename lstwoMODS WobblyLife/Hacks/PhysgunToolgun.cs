@@ -7,7 +7,7 @@ using System.Collections.Generic;
 using HawkNetworking;
 using UnityEngine.UI;
 
-namespace lstwoMODS_WobblyLife.Hacks;
+namespace MikysMods.Hacks;
 
 /// <summary>
 /// Garry's-Mod style Physgun / Toolgun sandbox.
@@ -112,7 +112,7 @@ public class PhysgunToolgun : BaseHack
         ui.AddSpacer(6);
 
         ui.CreateToggle(
-            "lstwo.PhysgunToolgun.Enable",
+            "miky.PhysgunToolgun.Enable",
             "Enable Physgun / Toolgun (when off, no input is read so normal play is untouched)",
             (b) =>
             {
@@ -134,7 +134,7 @@ public class PhysgunToolgun : BaseHack
         ui.AddSpacer(6);
 
         // Follow Strength
-        followTrio = ui.CreateLIBTrio("Follow Strength (how snappy the beam is)", "lstwo.PhysgunToolgun.FollowStrength", "12");
+        followTrio = ui.CreateLIBTrio("Follow Strength (how snappy the beam is)", "miky.PhysgunToolgun.FollowStrength", "12");
         followTrio.Input.Component.characterValidation = InputField.CharacterValidation.Decimal;
         followTrio.Input.Text = followStrength.ToString("0.##");
         followTrio.Button.OnClick = () =>
@@ -149,7 +149,7 @@ public class PhysgunToolgun : BaseHack
         ui.AddSpacer(6);
 
         // Default Grab Distance
-        distanceTrio = ui.CreateLIBTrio("Default Grab Distance (metres in front of camera)", "lstwo.PhysgunToolgun.GrabDistance", "6");
+        distanceTrio = ui.CreateLIBTrio("Default Grab Distance (metres in front of camera)", "miky.PhysgunToolgun.GrabDistance", "6");
         distanceTrio.Input.Component.characterValidation = InputField.CharacterValidation.Decimal;
         distanceTrio.Input.Text = defaultGrabDistance.ToString("0.##");
         distanceTrio.Button.OnClick = () =>
@@ -164,7 +164,7 @@ public class PhysgunToolgun : BaseHack
         ui.AddSpacer(6);
 
         // Scale Step
-        scaleTrio = ui.CreateLIBTrio("Scale Step ( [ / ] multiplier, > 1 )", "lstwo.PhysgunToolgun.ScaleStep", "1.25");
+        scaleTrio = ui.CreateLIBTrio("Scale Step ( [ / ] multiplier, > 1 )", "miky.PhysgunToolgun.ScaleStep", "1.25");
         scaleTrio.Input.Component.characterValidation = InputField.CharacterValidation.Decimal;
         scaleTrio.Input.Text = scaleStep.ToString("0.##");
         scaleTrio.Button.OnClick = () =>
@@ -179,7 +179,7 @@ public class PhysgunToolgun : BaseHack
         ui.AddSpacer(6);
 
         // Mass Step
-        massTrio = ui.CreateLIBTrio("Mass Step ( , / . kg per press )", "lstwo.PhysgunToolgun.MassStep", "1");
+        massTrio = ui.CreateLIBTrio("Mass Step ( , / . kg per press )", "miky.PhysgunToolgun.MassStep", "1");
         massTrio.Input.Component.characterValidation = InputField.CharacterValidation.Decimal;
         massTrio.Input.Text = massStep.ToString("0.##");
         massTrio.Button.OnClick = () =>
@@ -196,7 +196,7 @@ public class PhysgunToolgun : BaseHack
         ui.CreateButton(
             "Unfreeze All",
             UnfreezeAll,
-            "lstwo.PhysgunToolgun.UnfreezeAll",
+            "miky.PhysgunToolgun.UnfreezeAll",
             new Color(0f, 0.35f, 0.35f));
 
         ui.AddSpacer(6);
@@ -212,7 +212,7 @@ public class PhysgunToolgun : BaseHack
             "<b>[</b> / <b>]</b>  - scale the aimed prop down / up\n" +
             "<b>K</b>  - recolor the aimed prop (cycles a palette)\n" +
             "<b>,</b> / <b>.</b>  - decrease / increase the aimed prop's mass",
-            "lstwo.PhysgunToolgun.Help",
+            "miky.PhysgunToolgun.Help",
             TextAnchor.UpperLeft);
 
         ui.AddSpacer(6);
@@ -752,7 +752,7 @@ public class PhysgunToolgun : BaseHack
             return beam;
         }
 
-        var go = new GameObject("lstwo.PhysgunBeam");
+        var go = new GameObject("miky.PhysgunBeam");
         beam = go.AddComponent<LineRenderer>();
         beam.useWorldSpace = true;
         beam.positionCount = 2;
@@ -889,7 +889,7 @@ public class PhysgunToolgun : BaseHack
         }
 
         aimMarker = GameObject.CreatePrimitive(PrimitiveType.Sphere);
-        aimMarker.name = "lstwo.PhysgunAimMarker";
+        aimMarker.name = "miky.PhysgunAimMarker";
 
         var col = aimMarker.GetComponent<Collider>();
         if (col)
@@ -923,7 +923,7 @@ public class PhysgunToolgun : BaseHack
         {
             return crosshair;
         }
-        var go = new GameObject("lstwo.PhysgunCrosshair");
+        var go = new GameObject("miky.PhysgunCrosshair");
         crosshair = go.AddComponent<PhysgunCrosshair>();
         return crosshair;
     }

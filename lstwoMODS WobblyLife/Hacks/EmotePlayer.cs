@@ -1,4 +1,4 @@
-using lstwoMODS_WobblyLife.UI.TabMenus;
+using MikysMods.UI.TabMenus;
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -11,7 +11,7 @@ using lstwoMODS_Core.UI.TabMenus;
 using lstwoMODS_Core.Hacks;
 using UniverseLib.UI.Models;
 
-namespace lstwoMODS_WobblyLife.Hacks;
+namespace MikysMods.Hacks;
 
 /// <summary>
 /// (azza) Emote Player — plays emotes instantly on the selected player and lets you make the
@@ -68,7 +68,7 @@ public class EmotePlayer : PlayerBasedHack
 
         ui.AddSpacer(6);
 
-        emoteDropdown = ui.CreateDropdown("lstwo.EmotePlayer.emoteDropdown", index =>
+        emoteDropdown = ui.CreateDropdown("miky.EmotePlayer.emoteDropdown", index =>
         {
             if (index >= 0 && index < emoteKeys.Length)
             {
@@ -78,11 +78,11 @@ public class EmotePlayer : PlayerBasedHack
 
         ui.AddSpacer(6);
 
-        ui.CreateButton("Play Emote", PlaySelectedEmote, "lstwo.EmotePlayer.playEmote", null, 256 * 3 + 32 * 2, 32);
+        ui.CreateButton("Play Emote", PlaySelectedEmote, "miky.EmotePlayer.playEmote", null, 256 * 3 + 32 * 2, 32);
 
         ui.AddSpacer(6);
 
-        loopToggle = ui.CreateToggle("lstwo.EmotePlayer.loopEmote", "Loop Emote (re-trigger every few seconds)", value =>
+        loopToggle = ui.CreateToggle("miky.EmotePlayer.loopEmote", "Loop Emote (re-trigger every few seconds)", value =>
         {
             loopEmote = value;
             loopTimer = 0f;
@@ -94,7 +94,7 @@ public class EmotePlayer : PlayerBasedHack
 
         ui.AddSpacer(6);
 
-        var sayTrio = ui.CreateLIBTrio("Say", "lstwo.EmotePlayer.saying", "Text to say", null, "Say");
+        var sayTrio = ui.CreateLIBTrio("Say", "miky.EmotePlayer.saying", "Text to say", null, "Say");
         sayingInput = sayTrio.Input;
         sayTrio.Button.OnClick = SaySelectedText;
 

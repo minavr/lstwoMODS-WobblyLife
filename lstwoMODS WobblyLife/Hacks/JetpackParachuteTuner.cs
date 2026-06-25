@@ -5,9 +5,9 @@ using UnityEngine.UI;
 using lstwoMODS_Core;
 using lstwoMODS_Core.Hacks;
 using lstwoMODS_Core.UI.TabMenus;
-using lstwoMODS_WobblyLife.UI.TabMenus;
+using MikysMods.UI.TabMenus;
 
-namespace lstwoMODS_WobblyLife.Hacks;
+namespace MikysMods.Hacks;
 
 /// <summary>
 /// Tunes the worn Jetpack and Parachute clothing items.
@@ -71,7 +71,7 @@ public class JetpackParachuteTuner : BaseHack
 
         ui.AddSpacer(6);
 
-        ui.CreateToggle("lstwo.JetpackParachuteTuner.EnableForAll", "Enable for All Players",
+        ui.CreateToggle("miky.JetpackParachuteTuner.EnableForAll", "Enable for All Players",
             (b) => allPlayers = b, false);
 
         ui.AddSpacer(6);
@@ -80,13 +80,13 @@ public class JetpackParachuteTuner : BaseHack
 
         ui.AddSpacer(6);
 
-        ui.CreateToggle("lstwo.JetpackParachuteTuner.SlowFall", "Slow Fall Enabled",
+        ui.CreateToggle("miky.JetpackParachuteTuner.SlowFall", "Slow Fall Enabled",
             (b) => slowFallEnabled = b, true);
 
         ui.AddSpacer(6);
 
         maxFallLIB = ui.CreateLIBTrio("Max Fall Speed (m/s, lower = floatier)",
-            "lstwo.JetpackParachuteTuner.maxFall", "e.g. 1.5");
+            "miky.JetpackParachuteTuner.maxFall", "e.g. 1.5");
         maxFallLIB.Input.Component.characterValidation = InputField.CharacterValidation.Decimal;
         maxFallLIB.Button.OnClick = () =>
         {
@@ -105,7 +105,7 @@ public class JetpackParachuteTuner : BaseHack
         ui.AddSpacer(6);
 
         horizontalLIB = ui.CreateLIBTrio("Horizontal Speed Multiplier",
-            "lstwo.JetpackParachuteTuner.horizontal", "e.g. 1.0");
+            "miky.JetpackParachuteTuner.horizontal", "e.g. 1.0");
         horizontalLIB.Input.Component.characterValidation = InputField.CharacterValidation.Decimal;
         horizontalLIB.Button.OnClick = () =>
         {
@@ -122,7 +122,7 @@ public class JetpackParachuteTuner : BaseHack
 
         ui.AddSpacer(6);
 
-        ui.CreateToggle("lstwo.JetpackParachuteTuner.AlwaysDeploy", "Always Deploy Parachute (while falling)",
+        ui.CreateToggle("miky.JetpackParachuteTuner.AlwaysDeploy", "Always Deploy Parachute (while falling)",
             (b) => alwaysDeploy = b, false);
 
         ui.AddSpacer(6);
@@ -131,13 +131,13 @@ public class JetpackParachuteTuner : BaseHack
 
         ui.AddSpacer(6);
 
-        ui.CreateToggle("lstwo.JetpackParachuteTuner.JetpackBoost", "Extra Jetpack Thrust Enabled",
+        ui.CreateToggle("miky.JetpackParachuteTuner.JetpackBoost", "Extra Jetpack Thrust Enabled",
             (b) => jetpackBoostEnabled = b, false);
 
         ui.AddSpacer(6);
 
         jetpackThrustLIB = ui.CreateLIBTrio("Jetpack Thrust Multiplier",
-            "lstwo.JetpackParachuteTuner.jetpackThrust", "e.g. 1.5");
+            "miky.JetpackParachuteTuner.jetpackThrust", "e.g. 1.5");
         jetpackThrustLIB.Input.Component.characterValidation = InputField.CharacterValidation.Decimal;
         jetpackThrustLIB.Button.OnClick = () =>
         {

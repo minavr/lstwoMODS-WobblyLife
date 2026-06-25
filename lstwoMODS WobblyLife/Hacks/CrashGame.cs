@@ -1,5 +1,5 @@
 ﻿using MonoMod.Utils;
-using lstwoMODS_WobblyLife.UI.TabMenus;
+using MikysMods.UI.TabMenus;
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
@@ -12,7 +12,7 @@ using lstwoMODS_Core;
 using lstwoMODS_Core.UI.TabMenus;
 using lstwoMODS_Core.Hacks;
 
-namespace lstwoMODS_WobblyLife.Hacks;
+namespace MikysMods.Hacks;
 
 public class CrashGame : PlayerBasedHack
 {
@@ -36,22 +36,22 @@ public class CrashGame : PlayerBasedHack
 
         ui.AddSpacer(6);
 
-        var lib = ui.CreateLIBTrio("Spawn Prop Shop Props", "lstwo.CrashGame.SpawnRandomProps", "Amount of Props", Crash, "Spawn");
+        var lib = ui.CreateLIBTrio("Spawn Prop Shop Props", "miky.CrashGame.SpawnRandomProps", "Amount of Props", Crash, "Spawn");
         iterationsInput = lib.Input;
 
         ui.AddSpacer(6);
 
-        var waitLib = ui.CreateLIBTrio("Delay between props in seconds", "lstwo.CrashGame.SetDelay", "Seconds of delay");
+        var waitLib = ui.CreateLIBTrio("Delay between props in seconds", "miky.CrashGame.SetDelay", "Seconds of delay");
         waitLib.Button.OnClick = () => delayBetweenProps = float.Parse(waitLib.Input.Text);
 
         ui.AddSpacer(6);
 
-        var waitLib2 = ui.CreateLIBTrio("Amount of props between delay", "lstwo.CrashGame.SetAmount", "Prop amount");
+        var waitLib2 = ui.CreateLIBTrio("Amount of props between delay", "miky.CrashGame.SetAmount", "Prop amount");
         waitLib2.Button.OnClick = () => amountOfPropsForDelay = uint.Parse(waitLib2.Input.Text);
 
         ui.AddSpacer(6);
 
-        var stopLB = ui.CreateLBDuo("Stop", "lstwo.CrashGame.Stop", () => Plugin.Instance.StopCoroutine(coroutine), "Stop", "lstwo.CrashGame.StopButton");
+        var stopLB = ui.CreateLBDuo("Stop", "miky.CrashGame.Stop", () => Plugin.Instance.StopCoroutine(coroutine), "Stop", "miky.CrashGame.StopButton");
 
         ui.AddSpacer(6);
     }

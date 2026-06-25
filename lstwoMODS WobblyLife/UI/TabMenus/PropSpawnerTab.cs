@@ -22,7 +22,7 @@ using UnityExplorer;
 using UnityExplorer.UI;
 using HawkNetworking;
 
-namespace lstwoMODS_WobblyLife.UI.TabMenus;
+namespace MikysMods.UI.TabMenus;
 
 public static class PropAddressData
 {

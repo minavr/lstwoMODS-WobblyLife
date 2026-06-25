@@ -5,7 +5,7 @@ using System.Reflection;
 using UnityEngine;
 using UnityEngine.UI;
 
-namespace lstwoMODS_WobblyLife.Hacks.JobManager;
+namespace MikysMods.Hacks.JobManager;
 
 public class ConstructionBuildingJobManager : BaseJobManager
 {

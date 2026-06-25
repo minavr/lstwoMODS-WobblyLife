@@ -3,7 +3,7 @@ using lstwoMODS_Core.Hacks;
 using lstwoMODS_Core.UI.TabMenus;
 using UnityEngine;
 
-namespace lstwoMODS_WobblyLife.Hacks;
+namespace MikysMods.Hacks;
 
 public class SetLobbyName : BaseHack
 {
@@ -13,7 +13,7 @@ public class SetLobbyName : BaseHack
 
         ui.AddSpacer(6);
 
-        lobbyNameLIB = ui.CreateLIBTrio("Lobby Name", "net.lstwo.lobbyname");
+        lobbyNameLIB = ui.CreateLIBTrio("Lobby Name", "net.miky.lobbyname");
         lobbyNameLIB.Button.OnClick += () => LobbyName = lobbyNameLIB.Input.Text;
         
         ui.AddSpacer(6);

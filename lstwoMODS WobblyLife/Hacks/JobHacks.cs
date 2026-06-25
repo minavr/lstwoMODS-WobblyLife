@@ -1,13 +1,13 @@
 ﻿using System;
 using System.Collections.Generic;
-using lstwoMODS_WobblyLife.Hacks.JobManager;
-using lstwoMODS_WobblyLife.UI.TabMenus;
+using MikysMods.Hacks.JobManager;
+using MikysMods.UI.TabMenus;
 using UnityEngine;
 using lstwoMODS_Core;
 using lstwoMODS_Core.UI.TabMenus;
 using lstwoMODS_Core.Hacks;
 
-namespace lstwoMODS_WobblyLife.Hacks;
+namespace MikysMods.Hacks;
 
 public class JobHacks : PlayerBasedHack
 {

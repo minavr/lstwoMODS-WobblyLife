@@ -4,11 +4,11 @@ using HarmonyLib;
 using lstwoMODS_Core;
 using lstwoMODS_Core.Hacks;
 using lstwoMODS_Core.UI.TabMenus;
-using lstwoMODS_WobblyLife.UI.TabMenus;
+using MikysMods.UI.TabMenus;
 using UnityEngine;
 using UnityEngine.UI;
 
-namespace lstwoMODS_WobblyLife.Hacks;
+namespace MikysMods.Hacks;
 
 /// <summary>
 /// AzzaMods-parity "Train Controller". The local player's currently-driven train is resolved every
@@ -78,7 +78,7 @@ public class TrainController : BaseHack
 
         // (1) Block AI Acceleration — stops driverless trains from auto-accelerating (Harmony prefix on SimulateAI).
         blockAiToggle = ui.CreateToggle(
-            "lstwo.TrainController.BlockAiAccel",
+            "miky.TrainController.BlockAiAccel",
             "Block AI Acceleration",
             b => blockAiAccel = b,
             blockAiAccel);
@@ -86,7 +86,7 @@ public class TrainController : BaseHack
         ui.AddSpacer(6);
 
         // (2) Override Max Speed — one-shot reflection write to private movementSpeed.
-        overrideMaxSpeed = ui.CreateLIBTrio("Override Max Speed", "lstwo.TrainController.MaxSpeed", "Max speed (default 20)");
+        overrideMaxSpeed = ui.CreateLIBTrio("Override Max Speed", "miky.TrainController.MaxSpeed", "Max speed (default 20)");
         overrideMaxSpeed.Input.Component.characterValidation = InputField.CharacterValidation.Decimal;
         overrideMaxSpeed.Button.OnClick = () =>
         {
@@ -103,7 +103,7 @@ public class TrainController : BaseHack
         ui.AddSpacer(6);
 
         // (3) Override Acceleration Speed — one-shot reflection write to private acclerationSpeed (game misspelling).
-        overrideAccel = ui.CreateLIBTrio("Override Acceleration Speed", "lstwo.TrainController.Accel", "Acceleration (default 0.1)");
+        overrideAccel = ui.CreateLIBTrio("Override Acceleration Speed", "miky.TrainController.Accel", "Acceleration (default 0.1)");
         overrideAccel.Input.Component.characterValidation = InputField.CharacterValidation.Decimal;
         overrideAccel.Button.OnClick = () =>
         {
@@ -120,7 +120,7 @@ public class TrainController : BaseHack
         ui.AddSpacer(6);
 
         // (4) Force Set Train Speed — pins the train at the given speed (clamped to +/- live max speed).
-        forceSpeed = ui.CreateLIBTrio("Force Set Train Speed", "lstwo.TrainController.ForceSpeed", "Speed (clamped to max)");
+        forceSpeed = ui.CreateLIBTrio("Force Set Train Speed", "miky.TrainController.ForceSpeed", "Speed (clamped to max)");
         // Allow a leading minus so the train can be forced in reverse.
         forceSpeed.Input.Component.characterValidation = InputField.CharacterValidation.None;
         forceSpeed.Button.OnClick = () =>
@@ -140,12 +140,12 @@ public class TrainController : BaseHack
         {
             forceSpeedActive = false;
             SetStatus("Forced speed released — drive freely.");
-        }, "lstwo.TrainController.ReleaseForce", null, 256 * 3 + 32 * 2, 32);
+        }, "miky.TrainController.ReleaseForce", null, 256 * 3 + 32 * 2, 32);
 
         ui.AddSpacer(6);
 
         // (5) Stop Train — force to 0 AND immediately zero currentSpeed + the rigidbody so it halts now.
-        ui.CreateButton("Stop Train", StopTrain, "lstwo.TrainController.Stop", new(.5f, 0, 0), 256 * 3 + 32 * 2, 32);
+        ui.CreateButton("Stop Train", StopTrain, "miky.TrainController.Stop", new(.5f, 0, 0), 256 * 3 + 32 * 2, 32);
 
         ui.AddSpacer(6);
 

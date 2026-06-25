@@ -7,7 +7,7 @@ using lstwoMODS_Core.UI.TabMenus;
 using UnityEngine;
 using UnityEngine.UI;
 
-namespace lstwoMODS_WobblyLife.Hacks;
+namespace MikysMods.Hacks;
 
 /// <summary>
 /// AzzaMods parity: "Quiz Master Answers".
@@ -84,7 +84,7 @@ public class QuizMasterAnswers : BaseHack
         ui.AddSpacer(6);
 
         enabledToggle = ui.CreateToggle(
-            "lstwo.QuizMasterAnswers.Enabled",
+            "miky.QuizMasterAnswers.Enabled",
             "Reveal correct answer",
             null,
             true);

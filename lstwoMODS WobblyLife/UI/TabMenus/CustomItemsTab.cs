@@ -1,5 +1,5 @@
 ﻿using CustomItems;
-using lstwoMODS_WobblyLife.CustomItems;
+using MikysMods.CustomItems;
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -11,7 +11,7 @@ using UniverseLib.UI.Models;
 using lstwoMODS_Core;
 using lstwoMODS_Core.UI.TabMenus;
 
-namespace lstwoMODS_WobblyLife.UI.TabMenus;
+namespace MikysMods.UI.TabMenus;
 
 public class CustomItemsTab : TabWithIcon
 {

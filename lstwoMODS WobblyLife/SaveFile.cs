@@ -1,7 +1,7 @@
 using System.Reflection;
 using Newtonsoft.Json.Linq;
 
-namespace lstwoMODS_WobblyLife;
+namespace MikysMods;
 
 public static class SaveFile
 {

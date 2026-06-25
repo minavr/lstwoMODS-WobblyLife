@@ -8,9 +8,9 @@ using UnityEngine.UI;
 using lstwoMODS_Core;
 using lstwoMODS_Core.UI.TabMenus;
 using lstwoMODS_Core.Hacks;
-using lstwoMODS_WobblyLife.UI.TabMenus;
+using MikysMods.UI.TabMenus;
 
-namespace lstwoMODS_WobblyLife.Hacks;
+namespace MikysMods.Hacks;
 
 // (azza) Wear Multiple Outfits
 // ---------------------------------------------------------------------------------------------
@@ -70,7 +70,7 @@ public class WearMultipleOutfits : BaseHack
         // the game; this uses only prefixes, fully try/catch wrapped.
         try
         {
-            new Harmony("lstwo.NotAzza.WearMultipleOutfits").PatchAll(typeof(Patches));
+            new Harmony("miky.NotAzza.WearMultipleOutfits").PatchAll(typeof(Patches));
         }
         catch (Exception e)
         {
@@ -82,7 +82,7 @@ public class WearMultipleOutfits : BaseHack
         ui.AddSpacer(6);
 
         ui.CreateToggle(
-            "lstwo.WearMultipleOutfits.EnableLayering",
+            "miky.WearMultipleOutfits.EnableLayering",
             "Enable Layering (wear multiple outfits, local-only)",
             (b) => LayeringEnabled = b);
 
@@ -96,21 +96,21 @@ public class WearMultipleOutfits : BaseHack
 
         // Explicit-layering helper (Option B flavour). Built once; options filled in RefreshUI.
         clothingDropdown = ui.CreateDropdown(
-            "lstwo.WearMultipleOutfits.ClothingDropdown",
+            "miky.WearMultipleOutfits.ClothingDropdown",
             null,
             defaultItemText: "Loading clothing...");
 
         ui.AddSpacer(6);
 
-        ui.CreateButton("Add Layer", AddSelectedLayer, "lstwo.WearMultipleOutfits.AddLayer", new Color(0f, 0.35f, 0f));
+        ui.CreateButton("Add Layer", AddSelectedLayer, "miky.WearMultipleOutfits.AddLayer", new Color(0f, 0.35f, 0f));
 
         ui.AddSpacer(6);
 
-        ui.CreateButton("Clear Extra Layers", ClearExtraLayers, "lstwo.WearMultipleOutfits.ClearLayers", new Color(0.35f, 0.2f, 0f));
+        ui.CreateButton("Clear Extra Layers", ClearExtraLayers, "miky.WearMultipleOutfits.ClearLayers", new Color(0.35f, 0.2f, 0f));
 
         ui.AddSpacer(6);
 
-        ui.CreateButton("Remove All Clothes", RemoveAllClothes, "lstwo.WearMultipleOutfits.RemoveAll", new Color(0.35f, 0f, 0f));
+        ui.CreateButton("Remove All Clothes", RemoveAllClothes, "miky.WearMultipleOutfits.RemoveAll", new Color(0.35f, 0f, 0f));
 
         ui.AddSpacer(6);
     }

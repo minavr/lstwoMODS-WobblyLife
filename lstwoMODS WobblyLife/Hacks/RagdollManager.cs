@@ -1,4 +1,4 @@
-﻿using lstwoMODS_WobblyLife.UI.TabMenus;
+﻿using MikysMods.UI.TabMenus;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -12,7 +12,7 @@ using UnityEngine.Rendering.PostProcessing;
 using UnityExplorer.UI;
 using UnityExplorer;
 
-namespace lstwoMODS_WobblyLife.Hacks;
+namespace MikysMods.Hacks;
 
 public class RagdollManager : PlayerBasedHack
 {
@@ -28,13 +28,13 @@ public class RagdollManager : PlayerBasedHack
 
         ui.AddSpacer(6);
 
-        ui.CreateLBBTrio("Lock Ragdoll State", "lstwo.RagdollManager.LockState", onClick1: LockRagdoll, onClick2: UnlockRagdoll, buttonText1: "Lock", buttonText2: "Unlock", 
-            buttonName1: "lstwo.RagdollManager.Lock", buttonName2: "lstwo.RagdollManager.Unlock");
+        ui.CreateLBBTrio("Lock Ragdoll State", "miky.RagdollManager.LockState", onClick1: LockRagdoll, onClick2: UnlockRagdoll, buttonText1: "Lock", buttonText2: "Unlock", 
+            buttonName1: "miky.RagdollManager.Lock", buttonName2: "miky.RagdollManager.Unlock");
 
         ui.AddSpacer(6);
 
-        ui.CreateLBBTrio("Ragdoll Player", "lstwo.RagdollManager.RagdollPlayert", onClick1: Ragdoll, onClick2: KnockoutPlayer, buttonText1: "Ragdoll", buttonText2: "Knockout", 
-            buttonName1: "lstwo.RagdollManager.Ragdoll", buttonName2: "lstwo.RagdollManager.Knockout");
+        ui.CreateLBBTrio("Ragdoll Player", "miky.RagdollManager.RagdollPlayert", onClick1: Ragdoll, onClick2: KnockoutPlayer, buttonText1: "Ragdoll", buttonText2: "Knockout", 
+            buttonName1: "miky.RagdollManager.Ragdoll", buttonName2: "miky.RagdollManager.Knockout");
 
         ui.AddSpacer(6);
 
@@ -45,7 +45,7 @@ public class RagdollManager : PlayerBasedHack
                 InspectorManager.Inspect(Player.RagdollController);
                 UIManager.ShowMenu = true;
             }
-        }, "lstwo.RagdollManager.inspect", null, 256 * 3 + 32 * 2, 32);
+        }, "miky.RagdollManager.inspect", null, 256 * 3 + 32 * 2, 32);
 
         ui.AddSpacer(6);
     }

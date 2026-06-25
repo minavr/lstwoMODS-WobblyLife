@@ -2,7 +2,7 @@
 using System.IO;
 using System.Reflection;
 
-namespace lstwoMODS_WobblyLife;
+namespace MikysMods;
 
 internal class WobblyServerUtilCompat
 {

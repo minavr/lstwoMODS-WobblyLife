@@ -6,7 +6,7 @@ using lstwoMODS_Core.UI.TabMenus;
 using UnityEngine;
 using UnityEngine.UI;
 
-namespace lstwoMODS_WobblyLife.Hacks;
+namespace MikysMods.Hacks;
 
 public class SpaceTeleporter : BaseHack
 {
@@ -33,13 +33,13 @@ public class SpaceTeleporter : BaseHack
         ui.CreateLabel("Destination");
 
         locationDropdown = ui.CreateDropdown(
-            "lstwo.SpaceTeleporter.LocationDropdown",
+            "miky.SpaceTeleporter.LocationDropdown",
             OnDropdownChanged,
             "- No locations found -");
 
         ui.AddSpacer(6);
 
-        ui.CreateButton("Teleport", Teleport, "lstwo.SpaceTeleporter.Teleport", null, 256 * 3 + 32 * 2, 32);
+        ui.CreateButton("Teleport", Teleport, "miky.SpaceTeleporter.Teleport", null, 256 * 3 + 32 * 2, 32);
 
         ui.AddSpacer(6);
 
@@ -49,7 +49,7 @@ public class SpaceTeleporter : BaseHack
             SetStatus(destinations.Count > 0
                 ? $"Found {destinations.Count} location(s)."
                 : "No space locations found. Make sure you are in Space.");
-        }, "lstwo.SpaceTeleporter.Refresh", null, 256 * 3 + 32 * 2, 32);
+        }, "miky.SpaceTeleporter.Refresh", null, 256 * 3 + 32 * 2, 32);
 
         ui.AddSpacer(6);
 

@@ -4,7 +4,7 @@ using lstwoMODS_Core.Hacks;
 using lstwoMODS_Core.UI.TabMenus;
 using UnityEngine;
 
-namespace lstwoMODS_WobblyLife.Hacks;
+namespace MikysMods.Hacks;
 
 public class TeleportToWaypoint : BaseHack
 {
@@ -24,7 +24,7 @@ public class TeleportToWaypoint : BaseHack
         ui.AddSpacer(6);
 
         var forceExitToggle = ui.CreateToggle(
-            "lstwo.TeleportToWaypoint.ForceExit",
+            "miky.TeleportToWaypoint.ForceExit",
             "Force Exit (Vehicles, Telephone Boxes, etc.) before teleporting",
             null,
             true);
@@ -34,7 +34,7 @@ public class TeleportToWaypoint : BaseHack
         ui.CreateButton(
             "Teleport to Waypoint",
             () => Teleport(forceExitToggle.isOn),
-            "lstwo.TeleportToWaypoint.Teleport",
+            "miky.TeleportToWaypoint.Teleport",
             new Color(0f, 0.35f, 0f));
 
         ui.AddSpacer(6);

@@ -7,9 +7,9 @@ using UnityEngine.UI;
 using lstwoMODS_Core;
 using lstwoMODS_Core.Hacks;
 using lstwoMODS_Core.UI.TabMenus;
-using lstwoMODS_WobblyLife.UI.TabMenus;
+using MikysMods.UI.TabMenus;
 
-namespace lstwoMODS_WobblyLife.Hacks;
+namespace MikysMods.Hacks;
 
 // Prevents the LOCAL player from being knocked out specifically by FALL impacts
 // (landing from height), while leaving normal ragdoll / combat / slam knockouts intact.
@@ -66,7 +66,7 @@ public class NoFallDamage : BaseHack
         ui.AddSpacer(6);
 
         enableToggle = ui.CreateToggle(
-            "lstwo.NoFallDamage.Enable",
+            "miky.NoFallDamage.Enable",
             "Enable No Fall Damage (Only for you)",
             (b) =>
             {

@@ -7,7 +7,7 @@ using lstwoMODS_Core;
 using lstwoMODS_Core.UI.TabMenus;
 using lstwoMODS_Core.Hacks;
 
-namespace lstwoMODS_WobblyLife.Hacks;
+namespace MikysMods.Hacks;
 
 public class JetpackMultiplier : BaseHack
 {
@@ -27,17 +27,17 @@ public class JetpackMultiplier : BaseHack
 
     public override void ConstructUI(GameObject root)
     {
-        new Harmony("lstwo.lstwoMODS_WobblyLife.JetpackMultiplier").PatchAll(typeof(Patches));
+        new Harmony("miky.MikysMods.JetpackMultiplier").PatchAll(typeof(Patches));
 
         var ui = new HacksUIHelper(root);
 
         ui.AddSpacer(6);
 
-        ui.CreateToggle("lstwo.JetpackMultiplier.EnableForAll", "Enable for All Players", (b) => allPlayers = b, true);
+        ui.CreateToggle("miky.JetpackMultiplier.EnableForAll", "Enable for All Players", (b) => allPlayers = b, true);
 
         ui.AddSpacer(6);
 
-        fuelTimeLIB = ui.CreateLIBTrio("Jetpack Fuel Time", "lstwo.JetpackMultiplier.fuelTime", "Fuel Time in Seconds");
+        fuelTimeLIB = ui.CreateLIBTrio("Jetpack Fuel Time", "miky.JetpackMultiplier.fuelTime", "Fuel Time in Seconds");
         fuelTimeLIB.Input.Component.characterValidation = InputField.CharacterValidation.Decimal;
         fuelTimeLIB.Button.OnClick = () =>
         {
@@ -46,11 +46,11 @@ public class JetpackMultiplier : BaseHack
 
         ui.AddSpacer(6);
 
-        ui.CreateToggle("lstwo.JetpackMultiplier.enableJetpackFuel", "Enable Jetpack Fuel (Toggle Off for Infinite Time)", (b) => fuelEnabled = b, true);
+        ui.CreateToggle("miky.JetpackMultiplier.enableJetpackFuel", "Enable Jetpack Fuel (Toggle Off for Infinite Time)", (b) => fuelEnabled = b, true);
 
         ui.AddSpacer(6);
 
-        speedLIB = ui.CreateLIBTrio("Jetpack Speed", "lstwo.JetpackMultiplier.speed");
+        speedLIB = ui.CreateLIBTrio("Jetpack Speed", "miky.JetpackMultiplier.speed");
         speedLIB.Input.Component.characterValidation = InputField.CharacterValidation.Decimal;
         speedLIB.Button.OnClick = () =>
         {

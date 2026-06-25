@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace lstwoMODS_WobblyLife.Hacks.ESP;
+namespace MikysMods.Hacks.ESP;
 
 public class ESPDrawer : MonoBehaviour
 {

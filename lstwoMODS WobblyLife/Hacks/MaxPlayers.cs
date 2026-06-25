@@ -7,7 +7,7 @@ using lstwoMODS_Core.UI.TabMenus;
 using UnityEngine;
 using UnityEngine.UI;
 
-namespace lstwoMODS_WobblyLife.Hacks;
+namespace MikysMods.Hacks;
 
 public class MaxPlayers : BaseHack
 {
@@ -60,7 +60,7 @@ public class MaxPlayers : BaseHack
 
         // Integer input + Apply button. Apply stores the clamped value (used by the host-time prefix)
         // and, if you are already hosting, also bumps the live Steam lobby member cap.
-        maxPlayersLib = ui.CreateLIBTrio("Max Players", "lstwo.MaxPlayers.Value", "Max Players");
+        maxPlayersLib = ui.CreateLIBTrio("Max Players", "miky.MaxPlayers.Value", "Max Players");
         maxPlayersLib.Input.Component.characterValidation = InputField.CharacterValidation.Integer;
         maxPlayersLib.Button.OnClick = Apply;
 

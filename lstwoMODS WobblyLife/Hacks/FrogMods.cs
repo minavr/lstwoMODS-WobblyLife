@@ -1,4 +1,4 @@
-﻿using lstwoMODS_WobblyLife.UI.TabMenus;
+﻿using MikysMods.UI.TabMenus;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -13,7 +13,7 @@ using lstwoMODS_Core.Hacks;
 using UnityExplorer.UI;
 using UnityExplorer;
 
-namespace lstwoMODS_WobblyLife.Hacks;
+namespace MikysMods.Hacks;
 
 public class FrogMods : PlayerBasedHack
 {
@@ -113,7 +113,7 @@ public class FrogMods : PlayerBasedHack
 
         ui.AddSpacer(6);
 
-        var maxSpeedLIB = ui.CreateLIBTrio("Max Frog Speed", "lstwo.FrogMods.MaxFrogSpeed", "10.0");
+        var maxSpeedLIB = ui.CreateLIBTrio("Max Frog Speed", "miky.FrogMods.MaxFrogSpeed", "10.0");
         maxSpeedLIB.Input.Component.characterValidation = InputField.CharacterValidation.Decimal;
         maxSpeedLIB.Button.OnClick = () => MaxSpeed = float.Parse(maxSpeedLIB.Input.Text);
 
@@ -121,7 +121,7 @@ public class FrogMods : PlayerBasedHack
 
         ui.AddSpacer(6);
 
-        var moveSpeedLIB = ui.CreateLIBTrio("Frog Movement Speed", "lstwo.FrogMods.FrogMoveSpeed", "20.0");
+        var moveSpeedLIB = ui.CreateLIBTrio("Frog Movement Speed", "miky.FrogMods.FrogMoveSpeed", "20.0");
         moveSpeedLIB.Input.Component.characterValidation = InputField.CharacterValidation.Decimal;
         moveSpeedLIB.Button.OnClick = () => MovementSpeed = float.Parse(moveSpeedLIB.Input.Text);
 
@@ -129,7 +129,7 @@ public class FrogMods : PlayerBasedHack
 
         ui.AddSpacer(6);
 
-        var jumpForceLIB = ui.CreateLIBTrio("Frog Jump Force", "lstwo.FrogMods.FrogJumpForce", "20.0");
+        var jumpForceLIB = ui.CreateLIBTrio("Frog Jump Force", "miky.FrogMods.FrogJumpForce", "20.0");
         jumpForceLIB.Input.Component.characterValidation = InputField.CharacterValidation.Decimal;
         jumpForceLIB.Button.OnClick = () => JumpForce = float.Parse(jumpForceLIB.Input.Text);
 
@@ -144,7 +144,7 @@ public class FrogMods : PlayerBasedHack
                 InspectorManager.Inspect(Frog);
                 UIManager.ShowMenu = true;
             }
-        }, "lstwo.FrogMods.Inspect", null, 256 * 3 + 32 * 2, 32);
+        }, "miky.FrogMods.Inspect", null, 256 * 3 + 32 * 2, 32);
 
         ui.AddSpacer(6);
     }

@@ -5,7 +5,7 @@ using UnityEngine;
 using UniverseLib;
 using UniverseLib.UI.Models;
 
-namespace lstwoMODS_WobblyLife.Hacks.JobManager;
+namespace MikysMods.Hacks.JobManager;
 
 public class DiscoJobManager : BaseJobManager
 {

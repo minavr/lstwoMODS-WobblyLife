@@ -11,7 +11,7 @@ using lstwoMODS_Core;
 using lstwoMODS_Core.UI.TabMenus;
 using lstwoMODS_Core.Hacks;
 
-namespace lstwoMODS_WobblyLife.Hacks;
+namespace MikysMods.Hacks;
 
 public class BuyUnlimitedHouses : BaseHack
 {
@@ -29,7 +29,7 @@ public class BuyUnlimitedHouses : BaseHack
         // leave the toggle unbuilt and the patches in a half-applied state).
         try
         {
-            new Harmony("lstwo.NotAzza.BuyUnlimitedHouses").PatchAll(typeof(Patches));
+            new Harmony("miky.NotAzza.BuyUnlimitedHouses").PatchAll(typeof(Patches));
         }
         catch (Exception e)
         {
@@ -39,7 +39,7 @@ public class BuyUnlimitedHouses : BaseHack
 
         ui.AddSpacer(6);
 
-        ui.CreateToggle("lstwo.BuyUnlimitedHouses.EnableBuyUnlimitedHouses", "Enable Unlimited Houses (Only for you)", (b) => enabled = b);
+        ui.CreateToggle("miky.BuyUnlimitedHouses.EnableBuyUnlimitedHouses", "Enable Unlimited Houses (Only for you)", (b) => enabled = b);
 
         ui.AddSpacer(6);
     }

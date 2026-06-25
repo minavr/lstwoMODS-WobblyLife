@@ -1,4 +1,4 @@
-﻿using lstwoMODS_WobblyLife.UI.TabMenus;
+﻿using MikysMods.UI.TabMenus;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -10,7 +10,7 @@ using lstwoMODS_Core;
 using lstwoMODS_Core.UI.TabMenus;
 using lstwoMODS_Core.Hacks;
 
-namespace lstwoMODS_WobblyLife.Hacks;
+namespace MikysMods.Hacks;
 
 public class RagdollAllPlayers : BaseHack
 {
@@ -26,17 +26,17 @@ public class RagdollAllPlayers : BaseHack
 
         ui.AddSpacer(6);
 
-        ui.CreateLBBTrio("Ragdoll All Players", "lstwo.RagdollAllPlayers.RagdollAll", onClick1: Ragdoll, onClick2: KnockoutPlayer, buttonText1: "Ragdoll", buttonText2: "Knockout", 
-            buttonName1: "lstwo.RagdollAllPlayers.RagdollAllButton", buttonName2: "lstwo.RagdollAllPlayers.KnockOutAllButton");
+        ui.CreateLBBTrio("Ragdoll All Players", "miky.RagdollAllPlayers.RagdollAll", onClick1: Ragdoll, onClick2: KnockoutPlayer, buttonText1: "Ragdoll", buttonText2: "Knockout", 
+            buttonName1: "miky.RagdollAllPlayers.RagdollAllButton", buttonName2: "miky.RagdollAllPlayers.KnockOutAllButton");
 
         ui.AddSpacer(6);
 
-        ui.CreateLBBTrio("Kill All Players", "lstwo.RagdollAllPlayers.KillPlayer", () => KillPlayer(1), "Quick Kill", "lstwo.RagdollAllPlayers.QuickKillButton", () => KillPlayer(0), 
-            "Respawn", "lstwo.RagdollAllPlayers.RespawnButton");
+        ui.CreateLBBTrio("Kill All Players", "miky.RagdollAllPlayers.KillPlayer", () => KillPlayer(1), "Quick Kill", "miky.RagdollAllPlayers.QuickKillButton", () => KillPlayer(0), 
+            "Respawn", "miky.RagdollAllPlayers.RespawnButton");
 
         ui.AddSpacer(6);
 
-        var akpLib = ui.CreateLIBTrio("Advanced Kill All Players", "lstwo.RagdollAllPlayers.AdvancedKillPlayer", "Knockout Time in Seconds", null, "Kill");
+        var akpLib = ui.CreateLIBTrio("Advanced Kill All Players", "miky.RagdollAllPlayers.AdvancedKillPlayer", "Knockout Time in Seconds", null, "Kill");
         akpLib.Button.OnClick = () => KillPlayer(float.Parse(akpLib.Input.Text));
         akpLib.Input.Component.characterValidation = InputField.CharacterValidation.Decimal;
 

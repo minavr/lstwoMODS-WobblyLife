@@ -1,4 +1,4 @@
-﻿using lstwoMODS_WobblyLife.UI.TabMenus;
+﻿using MikysMods.UI.TabMenus;
 using System;
 using System.Linq;
 using UnityEngine;
@@ -12,7 +12,7 @@ using UnityEngine.Rendering.PostProcessing;
 using UnityExplorer.UI;
 using UnityExplorer;
 
-namespace lstwoMODS_WobblyLife.Hacks;
+namespace MikysMods.Hacks;
 
 public class WeatherEditor : BaseHack
 {
@@ -57,7 +57,7 @@ public class WeatherEditor : BaseHack
 
         ui.AddSpacer(6);
 
-        setWeatherLDB = ui.CreateLDBTrio("Set Current Weather", "lstwo.WeatherEditor.SetWeather", "- Select Weather -", onValueChanged: (index) =>
+        setWeatherLDB = ui.CreateLDBTrio("Set Current Weather", "miky.WeatherEditor.SetWeather", "- Select Weather -", onValueChanged: (index) =>
         {
             var data = weatherDatas[index];
 
@@ -75,7 +75,7 @@ public class WeatherEditor : BaseHack
 
         ui.CreateLabel("<b>Override Rain Type</b>");
 
-        overrideRainTypeLDB = ui.CreateLDBTrio("Force Precipitation", "lstwo.WeatherEditor.OverrideRainType", "- Select Rain Type -", buttonText: "Apply");
+        overrideRainTypeLDB = ui.CreateLDBTrio("Force Precipitation", "miky.WeatherEditor.OverrideRainType", "- Select Rain Type -", buttonText: "Apply");
 
         overrideRainTypeLDB.Dropdown.ClearOptions();
         foreach (var rainTypeName in Enum.GetNames(typeof(WeatherRainingType)))
@@ -93,7 +93,7 @@ public class WeatherEditor : BaseHack
 
         ui.CreateLabel("<b>Continuous Time of Day</b>");
 
-        timeOfDayInput = ui.CreateLIBTrio("Time of Day (0-24)", "lstwo.WeatherEditor.TimeOfDay", "e.g. 12.5", () =>
+        timeOfDayInput = ui.CreateLIBTrio("Time of Day (0-24)", "miky.WeatherEditor.TimeOfDay", "e.g. 12.5", () =>
         {
             if (!DayNightCycle.InstanceExists) return;
 
@@ -111,20 +111,20 @@ public class WeatherEditor : BaseHack
 
         ui.CreateLabel("<b>Base Weather Information</b>");
 
-        weatherTitleInput = ui.CreateLIDuo("Weather Title", "lstwo.WeatherEditor.Title", "lstwo.WeatherEditor.TitleInput", "Weather Title").Input;
+        weatherTitleInput = ui.CreateLIDuo("Weather Title", "miky.WeatherEditor.Title", "miky.WeatherEditor.TitleInput", "Weather Title").Input;
 
         ui.AddSpacer(6);
 
-        pickWeightInput = ui.CreateLIDuo("Pick Chance", "lstwo.WeatherEditor.PickChance", "lstwo.WeatherEditor.PickChanceInput", "0 (0%) - 1 (100%)").Input;
+        pickWeightInput = ui.CreateLIDuo("Pick Chance", "miky.WeatherEditor.PickChance", "miky.WeatherEditor.PickChanceInput", "0 (0%) - 1 (100%)").Input;
         pickWeightInput.Component.characterValidation = InputField.CharacterValidation.Decimal;
 
         ui.AddSpacer(6);
 
-        transitionTimeInput = ui.CreateLIDuo("Transition Time", "lstwo.WeatherEditor.transitionTimeInput", "lstwo.WeatherEditor.TransitionTimeInput", "e.g. 1").Input;
+        transitionTimeInput = ui.CreateLIDuo("Transition Time", "miky.WeatherEditor.transitionTimeInput", "miky.WeatherEditor.TransitionTimeInput", "e.g. 1").Input;
 
         ui.AddSpacer(6);
 
-        fogDistanceInput = ui.CreateLIDuo("Fog Distance", "lstwo.WeatherEditor.FogDistance", "lstwo.WeatherEditor.FogDistanceInput", "Fog Distance").Input;
+        fogDistanceInput = ui.CreateLIDuo("Fog Distance", "miky.WeatherEditor.FogDistance", "miky.WeatherEditor.FogDistanceInput", "Fog Distance").Input;
         fogDistanceInput.Component.characterValidation = InputField.CharacterValidation.Decimal;
 
         ui.AddSpacer(6);
@@ -137,7 +137,7 @@ public class WeatherEditor : BaseHack
 
         UIFactory.SetLayoutElement(UIFactory.CreateUIObject("spacer", rainStateGroup), 32, 32);
 
-        var rainStateDropdownObj = UIFactory.CreateDropdown(rainStateGroup, "lstwo.WeatherEditor.RainStateDropdown", out rainStateDropdown, "", 16, null, Enum.GetNames(typeof(WeatherIntensity)));
+        var rainStateDropdownObj = UIFactory.CreateDropdown(rainStateGroup, "miky.WeatherEditor.RainStateDropdown", out rainStateDropdown, "", 16, null, Enum.GetNames(typeof(WeatherIntensity)));
         rainStateDropdown.image.sprite = HacksUIHelper.RoundedRect;
         UIFactory.SetLayoutElement(rainStateDropdownObj, 256, 32, 0, 0);
 
@@ -155,7 +155,7 @@ public class WeatherEditor : BaseHack
 
         var group = ui.CreateHorizontalGroup("applyGroup", true, true, true, true);
 
-        var setCustomWeatherButton = UIFactory.CreateButton(group, "lstwo.WeatherEditor.SetWeather", "Set Weather", HacksUIHelper.ButtonColor);
+        var setCustomWeatherButton = UIFactory.CreateButton(group, "miky.WeatherEditor.SetWeather", "Set Weather", HacksUIHelper.ButtonColor);
         UIFactory.SetLayoutElement(setCustomWeatherButton.GameObject, 256, 32, 0, 0);
         setCustomWeatherButton.Component.image = setCustomWeatherButton.GameObject.GetComponent<Image>();
         setCustomWeatherButton.Component.image.sprite = HacksUIHelper.RoundedRect;
@@ -181,7 +181,7 @@ public class WeatherEditor : BaseHack
 
         UIFactory.SetLayoutElement(UIFactory.CreateUIObject("spacer", group), 32);
 
-        var addCustomWeatherButton = UIFactory.CreateButton(group, "lstwo.WeatherEditor.AddToList", "Add Weather to List", HacksUIHelper.ButtonColor);
+        var addCustomWeatherButton = UIFactory.CreateButton(group, "miky.WeatherEditor.AddToList", "Add Weather to List", HacksUIHelper.ButtonColor);
         UIFactory.SetLayoutElement(addCustomWeatherButton.GameObject, 256, 32, 0, 0);
         addCustomWeatherButton.Component.image = addCustomWeatherButton.GameObject.GetComponent<Image>();
         addCustomWeatherButton.Component.image.sprite = HacksUIHelper.RoundedRect;
@@ -194,7 +194,7 @@ public class WeatherEditor : BaseHack
 
         UIFactory.SetLayoutElement(UIFactory.CreateUIObject("spacer", group), 32);
 
-        var overrideSelectedWeatherButton = UIFactory.CreateButton(group, "lstwo.WeatherEditor.Override", "Override Selected Weather", HacksUIHelper.ButtonColor);
+        var overrideSelectedWeatherButton = UIFactory.CreateButton(group, "miky.WeatherEditor.Override", "Override Selected Weather", HacksUIHelper.ButtonColor);
         UIFactory.SetLayoutElement(overrideSelectedWeatherButton.GameObject, 256, 32, 0, 0);
         overrideSelectedWeatherButton.Component.image = overrideSelectedWeatherButton.GameObject.GetComponent<Image>();
         overrideSelectedWeatherButton.Component.image.sprite = HacksUIHelper.RoundedRect;
@@ -209,7 +209,7 @@ public class WeatherEditor : BaseHack
 
         ui.CreateLabel("<b>Weather Lock</b>");
 
-        lockWeatherToggle = ui.CreateToggle("lstwo.WeatherEditor.LockWeather", "Lock Weather", (b) =>
+        lockWeatherToggle = ui.CreateToggle("miky.WeatherEditor.LockWeather", "Lock Weather", (b) =>
         {
             lockWeather = b;
             ApplyWeatherLock();
@@ -222,16 +222,16 @@ public class WeatherEditor : BaseHack
         ui.CreateButton("Create Lightning", () =>
         {
             StrikeAtLocalPlayer(Vector3.zero);
-        }, "lstwo.WeatherEditor.CreateLightning");
+        }, "miky.WeatherEditor.CreateLightning");
 
         ui.AddSpacer(6);
 
-        strikeDelayInput = ui.CreateLIDuo("Strike Delay (s)", "lstwo.WeatherEditor.StrikeDelay", "lstwo.WeatherEditor.StrikeDelayInput", "e.g. 1").Input;
+        strikeDelayInput = ui.CreateLIDuo("Strike Delay (s)", "miky.WeatherEditor.StrikeDelay", "miky.WeatherEditor.StrikeDelayInput", "e.g. 1").Input;
         strikeDelayInput.Component.characterValidation = InputField.CharacterValidation.Decimal;
 
         ui.AddSpacer(6);
 
-        ui.CreateToggle("lstwo.WeatherEditor.LightningStorm", "Lightning Storm", (b) =>
+        ui.CreateToggle("miky.WeatherEditor.LightningStorm", "Lightning Storm", (b) =>
         {
             lightningStorm = b;
             lightningStormTimer = 0f;
@@ -246,7 +246,7 @@ public class WeatherEditor : BaseHack
                 InspectorManager.Inspect(WeatherSystem.Instance);
                 UIManager.ShowMenu = true;
             }
-        }, "lstwo.WeatherEditor.inspect", null, 256 * 3 + 32 * 2, 32);
+        }, "miky.WeatherEditor.inspect", null, 256 * 3 + 32 * 2, 32);
 
         ui.AddSpacer(6);
     }

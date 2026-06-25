@@ -1,4 +1,4 @@
-﻿using lstwoMODS_WobblyLife.UI.TabMenus;
+﻿using MikysMods.UI.TabMenus;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -11,7 +11,7 @@ using lstwoMODS_Core;
 using lstwoMODS_Core.UI.TabMenus;
 using lstwoMODS_Core.Hacks;
 
-namespace lstwoMODS_WobblyLife.Hacks;
+namespace MikysMods.Hacks;
 
 internal class CompleteJob : PlayerBasedHack
 {
@@ -27,11 +27,11 @@ internal class CompleteJob : PlayerBasedHack
 
         ui.AddSpacer(6);
 
-        ui.CreateLBDuo("Complete Job", "lstwo.CompleteJob.CompleteJob", execute, "Complete");
+        ui.CreateLBDuo("Complete Job", "miky.CompleteJob.CompleteJob", execute, "Complete");
 
         ui.AddSpacer(6);
 
-        ui.CreateLBDuo("Fail Job", "lstwo.CompleteJob.FailJob", Fail, "Fail");
+        ui.CreateLBDuo("Fail Job", "miky.CompleteJob.FailJob", Fail, "Fail");
     }
 
     public void execute()
@@ -42,7 +42,7 @@ internal class CompleteJob : PlayerBasedHack
 
     public void Fail()
     {
-        Player.ControllerEmployment.GetActiveJob().ServerJobFailed("Host requested job failure using lstwoMODS_WobblyLife");
+        Player.ControllerEmployment.GetActiveJob().ServerJobFailed("Host requested job failure using MikysMods");
     }
 
     public override void RefreshUI()

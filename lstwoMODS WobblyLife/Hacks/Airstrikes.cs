@@ -1,14 +1,14 @@
 using lstwoMODS_Core;
 using lstwoMODS_Core.UI.TabMenus;
 using lstwoMODS_Core.Hacks;
-using lstwoMODS_WobblyLife.UI.TabMenus;
+using MikysMods.UI.TabMenus;
 using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 using UniverseLib.UI.Models;
 
-namespace lstwoMODS_WobblyLife.Hacks;
+namespace MikysMods.Hacks;
 
 public class Airstrikes : PlayerBasedHack
 {
@@ -89,15 +89,15 @@ public class Airstrikes : PlayerBasedHack
 
         ui.AddSpacer(6);
 
-        ui.CreateButton("Launch Airstrike", LaunchAirstrike, "lstwo.Airstrikes.Launch", HacksUIHelper.ButtonColor4);
+        ui.CreateButton("Launch Airstrike", LaunchAirstrike, "miky.Airstrikes.Launch", HacksUIHelper.ButtonColor4);
 
         ui.AddSpacer(6);
 
-        ui.CreateButton("Launch Cluster Strike", LaunchClusterStrike, "lstwo.Airstrikes.Cluster", HacksUIHelper.ButtonColor4);
+        ui.CreateButton("Launch Cluster Strike", LaunchClusterStrike, "miky.Airstrikes.Cluster", HacksUIHelper.ButtonColor4);
 
         ui.AddSpacer(6);
 
-        ui.CreateToggle("lstwo.Airstrikes.Continuous", "Continuous Airstrikes", state =>
+        ui.CreateToggle("miky.Airstrikes.Continuous", "Continuous Airstrikes", state =>
         {
             continuousEnabled = state;
             continuousTimer = 0f;
@@ -105,14 +105,14 @@ public class Airstrikes : PlayerBasedHack
 
         ui.AddSpacer(6);
 
-        var radiusTrio = ui.CreateLIBTrio("Strike Radius", "lstwo.Airstrikes.Radius", "10");
+        var radiusTrio = ui.CreateLIBTrio("Strike Radius", "miky.Airstrikes.Radius", "10");
         radiusTrio.Input.Component.characterValidation = InputField.CharacterValidation.Decimal;
         strikeRadiusInput = radiusTrio.Input;
         radiusTrio.Button.OnClick = () => { };
 
         ui.AddSpacer(6);
 
-        var delayTrio = ui.CreateLIBTrio("Strike Delay (seconds)", "lstwo.Airstrikes.Delay", "2");
+        var delayTrio = ui.CreateLIBTrio("Strike Delay (seconds)", "miky.Airstrikes.Delay", "2");
         delayTrio.Input.Component.characterValidation = InputField.CharacterValidation.Decimal;
         strikeDelayInput = delayTrio.Input;
         delayTrio.Button.OnClick = () => { };

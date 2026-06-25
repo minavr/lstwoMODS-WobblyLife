@@ -1,4 +1,4 @@
-﻿using lstwoMODS_WobblyLife.UI.TabMenus;
+﻿using MikysMods.UI.TabMenus;
 using NWH;
 using System;
 using System.Collections.Generic;
@@ -12,7 +12,7 @@ using lstwoMODS_Core.Hacks;
 using ModWobblyLife;
 using UnityEngine.Localization;
 
-namespace lstwoMODS_WobblyLife.Hacks;
+namespace MikysMods.Hacks;
 
 public class VehicleUnlocker : BaseHack
 {
@@ -139,11 +139,11 @@ public class VehicleUnlocker : BaseHack
             
         ui.AddSpacer(6);
 
-        ui.CreateLBDuo("Vehicle Unlocker", "lstwo.VehicleUnlocker.Vehicle Unlocker", UnlockAllVehicles, "Unlock All Vehicles", "lstwo.VehicleUnlocker.UnlockAll");
+        ui.CreateLBDuo("Vehicle Unlocker", "miky.VehicleUnlocker.Vehicle Unlocker", UnlockAllVehicles, "Unlock All Vehicles", "miky.VehicleUnlocker.UnlockAll");
 
         ui.AddSpacer(6);
 
-        ui.CreateButton("Teleport to Nearest Telephone Box", TeleportToNearestTelephoneBox, "lstwo.VehicleUnlocker.TeleportToNearestTelephoneBox");
+        ui.CreateButton("Teleport to Nearest Telephone Box", TeleportToNearestTelephoneBox, "miky.VehicleUnlocker.TeleportToNearestTelephoneBox");
 
         ui.AddSpacer(6);
     }

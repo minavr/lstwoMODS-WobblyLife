@@ -4,7 +4,7 @@ using lstwoMODS_Core;
 using lstwoMODS_Core.UI.TabMenus;
 using lstwoMODS_Core.Hacks;
 
-namespace lstwoMODS_WobblyLife.Hacks;
+namespace MikysMods.Hacks;
 
 public class HideUI : BaseHack
 {
@@ -33,7 +33,7 @@ public class HideUI : BaseHack
 
         ui.AddSpacer(6);
 
-        ui.CreateToggle("lstwo.HideUI.HideAllUI", "Hide All UI", (b) =>
+        ui.CreateToggle("miky.HideUI.HideAllUI", "Hide All UI", (b) =>
         {
             hideAllUI = b;
             RefreshHiddenElements();
@@ -41,12 +41,12 @@ public class HideUI : BaseHack
 
         ui.AddSpacer(6);
 
-        ui.CreateToggle("lstwo.HideUI.DisableMinimap", "Disable Minimap", (b) =>
+        ui.CreateToggle("miky.HideUI.DisableMinimap", "Disable Minimap", (b) =>
         {
             player.SetMinimapDisabled(this, b);
         });
 
-        ui.CreateToggle("lstwo.HideUI.HideMinimap", "Hide Minimap", (b) =>
+        ui.CreateToggle("miky.HideUI.HideMinimap", "Hide Minimap", (b) =>
         {
             hideMinimap = b;
             RefreshHiddenElements();
@@ -54,13 +54,13 @@ public class HideUI : BaseHack
 
         ui.AddSpacer(6);
 
-        ui.CreateToggle("lstwo.HideUI.HideJobUI", "Hide Job UI", (b) =>
+        ui.CreateToggle("miky.HideUI.HideJobUI", "Hide Job UI", (b) =>
         {
             hideJobUI = b;
             RefreshHiddenElements();
         });
 
-        ui.CreateToggle("lstwo.HideUI.HideJobComponents", "Hide Job Components Only", (b) =>
+        ui.CreateToggle("miky.HideUI.HideJobComponents", "Hide Job Components Only", (b) =>
         {
             hideJobComponents = b;
             RefreshHiddenElements();
@@ -68,7 +68,7 @@ public class HideUI : BaseHack
 
         ui.AddSpacer(6);
 
-        ui.CreateToggle("lstwo.HideUI.HideInputHints", "Hide Input Hints", (b) =>
+        ui.CreateToggle("miky.HideUI.HideInputHints", "Hide Input Hints", (b) =>
         {
             hideInputHints = b;
             RefreshHiddenElements();
@@ -76,7 +76,7 @@ public class HideUI : BaseHack
             
         ui.AddSpacer(6);
 
-        ui.CreateButton("Refresh Hidden Elements", RefreshHiddenElements, "lstwo.HideUI.RefreshButton");
+        ui.CreateButton("Refresh Hidden Elements", RefreshHiddenElements, "miky.HideUI.RefreshButton");
             
         ui.AddSpacer(6);
     }

@@ -6,7 +6,7 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
-namespace lstwoMODS_WobblyLife.Hacks;
+namespace MikysMods.Hacks;
 
 /// <summary>
 /// Disables the invisible world-boundary barrier ringing WobblyIsland so the player can sail/walk
@@ -87,7 +87,7 @@ public class RemoveWorldBounds : BaseHack
         ui.AddSpacer(6);
 
         toggle = ui.CreateToggle(
-            "lstwo.RemoveWorldBounds.Toggle",
+            "miky.RemoveWorldBounds.Toggle",
             "Remove World Bounds",
             OnToggle,
             removed);
@@ -107,7 +107,7 @@ public class RemoveWorldBounds : BaseHack
             SetStatus(added > 0
                 ? $"Re-scan disabled {added} more piece(s). Total: {CountAlive()}."
                 : $"Re-scan found nothing new. Total disabled: {CountAlive()}.");
-        }, "lstwo.RemoveWorldBounds.Rescan", null, 256, 32);
+        }, "miky.RemoveWorldBounds.Rescan", null, 256, 32);
 
         ui.AddSpacer(6);
 

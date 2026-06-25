@@ -4,7 +4,7 @@ using lstwoMODS_Core.UI.TabMenus;
 using UnityEngine;
 using UnityEngine.UI;
 
-namespace lstwoMODS_WobblyLife.Hacks;
+namespace MikysMods.Hacks;
 
 public class FreezeTimeOfDay : BaseHack
 {
@@ -47,7 +47,7 @@ public class FreezeTimeOfDay : BaseHack
         // The main control: ON => hold the cycle at the current time (speed 0);
         // OFF => restore the previously running speed.
         freezeToggle = ui.CreateToggle(
-            "lstwo.FreezeTimeOfDay.FreezeToggle",
+            "miky.FreezeTimeOfDay.FreezeToggle",
             "Freeze Time of Day",
             SetFrozen,
             isFrozen);
@@ -59,7 +59,7 @@ public class FreezeTimeOfDay : BaseHack
         // NOT clock hours.
         setAtLIB = ui.CreateLIBTrio(
             "Set & Freeze At (0-360: 0=Morning, 90=Midday, 180=Evening, 270=Midnight)",
-            "lstwo.FreezeTimeOfDay.SetAtLIB",
+            "miky.FreezeTimeOfDay.SetAtLIB",
             "90",
             SetAndFreezeAt,
             "Set & Freeze");

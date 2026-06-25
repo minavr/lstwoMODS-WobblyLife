@@ -5,9 +5,9 @@ using lstwoMODS_Core.Hacks;
 using lstwoMODS_Core.UI.TabMenus;
 using UnityEngine;
 using UnityEngine.UI;
-using lstwoMODS_WobblyLife.Hacks.ESP;
+using MikysMods.Hacks.ESP;
 
-namespace lstwoMODS_WobblyLife.Hacks;
+namespace MikysMods.Hacks;
 
 public class VehicleESPMod : BaseHack
 {
@@ -25,28 +25,28 @@ public class VehicleESPMod : BaseHack
 
     public override void ConstructUI(GameObject root)
     {
-        new Harmony("lstwo.lstwoMODS_WobblyLife.VehicleESP").PatchAll(typeof(Patches));
+        new Harmony("miky.MikysMods.VehicleESP").PatchAll(typeof(Patches));
         var ui = new HacksUIHelper(root);
         
         ui.AddSpacer(6);
         
-        ui.CreateToggle("lstwo.VehicleESP.Enabled", "Enable Vehicle ESP", b => ESPManager.vehicleTracker.draw = b);
+        ui.CreateToggle("miky.VehicleESP.Enabled", "Enable Vehicle ESP", b => ESPManager.vehicleTracker.draw = b);
         
         ui.AddSpacer(6);
         
-        ui.CreateToggle("lstwo.VehicleESP.DrawLines", "Draw Lines", b => ESPManager.vehicleTracker.drawLines = b);
+        ui.CreateToggle("miky.VehicleESP.DrawLines", "Draw Lines", b => ESPManager.vehicleTracker.drawLines = b);
         
         ui.AddSpacer(6);
         
-        ui.CreateToggle("lstwo.VehicleESP.DrawBoxes", "Draw Boxes", b => ESPManager.vehicleTracker.drawBoxes = b);
+        ui.CreateToggle("miky.VehicleESP.DrawBoxes", "Draw Boxes", b => ESPManager.vehicleTracker.drawBoxes = b);
         
         ui.AddSpacer(6);
         
-        ui.CreateToggle("lstwo.VehicleESP.DrawText", "Draw Text", b => ESPManager.vehicleTracker.drawText = b);
+        ui.CreateToggle("miky.VehicleESP.DrawText", "Draw Text", b => ESPManager.vehicleTracker.drawText = b);
 
         ui.AddSpacer(6);
 
-        var maxDistTrio = ui.CreateLIBTrio("Max ESP Distance", "lstwo.VehicleESP.MaxDistance", "300", null, "Apply");
+        var maxDistTrio = ui.CreateLIBTrio("Max ESP Distance", "miky.VehicleESP.MaxDistance", "300", null, "Apply");
         maxDistTrio.Input.Component.characterValidation = InputField.CharacterValidation.Decimal;
         maxDistTrio.Input.Text = ESPManager.vehicleTracker.maxDistance.ToString();
         maxDistTrio.Button.OnClick = () =>
@@ -59,7 +59,7 @@ public class VehicleESPMod : BaseHack
 
         ui.AddSpacer(6);
 
-        ui.CreateToggle("lstwo.VehicleESP.UseCustomColor", "Use Custom ESP Color", b =>
+        ui.CreateToggle("miky.VehicleESP.UseCustomColor", "Use Custom ESP Color", b =>
         {
             ESPManager.vehicleTracker.useCustomColor = b;
             ApplyCustomColor();
@@ -69,9 +69,9 @@ public class VehicleESPMod : BaseHack
 
         ui.CreateLabel("Custom ESP Color (R / G / B)");
 
-        _colorR = ui.CreateSlider("lstwo.VehicleESP.ColorR");
-        _colorG = ui.CreateSlider("lstwo.VehicleESP.ColorG");
-        _colorB = ui.CreateSlider("lstwo.VehicleESP.ColorB");
+        _colorR = ui.CreateSlider("miky.VehicleESP.ColorR");
+        _colorG = ui.CreateSlider("miky.VehicleESP.ColorG");
+        _colorB = ui.CreateSlider("miky.VehicleESP.ColorB");
         _colorR.minValue = _colorG.minValue = _colorB.minValue = 0f;
         _colorR.maxValue = _colorG.maxValue = _colorB.maxValue = 1f;
         _colorR.value = ESPManager.vehicleTracker.customColor.r;

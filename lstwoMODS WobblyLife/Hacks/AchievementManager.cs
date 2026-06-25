@@ -7,14 +7,14 @@ using UnityEngine;
 using UnityEngine.UI;
 using static Mono.Security.X509.X520;
 using UniverseLib.UI;
-using lstwoMODS_WobblyLife.UI.TabMenus;
+using MikysMods.UI.TabMenus;
 using lstwoMODS_Core;
 using lstwoMODS_Core.UI.TabMenus;
 using lstwoMODS_Core.Hacks;
 using UnityExplorer;
 using UnityExplorer.UI;
 
-namespace lstwoMODS_WobblyLife.Hacks;
+namespace MikysMods.Hacks;
 
 public class AchievementManager : BaseHack
 {
@@ -57,10 +57,10 @@ public class AchievementManager : BaseHack
         ui.CreateLBBTrio("Unlock / Lock Achievement", "AchievementControls", () =>
         {
             global::AchievementManager.Instance.UnlockAchievement(selectedAchievement, GameInstance.Instance.GetFirstLocalPlayerController());
-        }, "Unlock", "lstwo.AchievementManager.Unlock", () =>
+        }, "Unlock", "miky.AchievementManager.Unlock", () =>
         {
             global::AchievementManager.Instance.LockAchievement(selectedAchievement, GameInstance.Instance.GetFirstLocalPlayerController());
-        }, "Lock", "lstwo.AchievementManager.Lock");
+        }, "Lock", "miky.AchievementManager.Lock");
 
         ui.AddSpacer(6);
 
@@ -70,13 +70,13 @@ public class AchievementManager : BaseHack
             {
                 global::AchievementManager.Instance.UnlockAchievement(achievement, GameInstance.Instance.GetFirstLocalPlayerController());
             }
-        }, "Unlock All", "lstwo.AchievementManager.UnlockAll", () =>
+        }, "Unlock All", "miky.AchievementManager.UnlockAll", () =>
         {
             foreach (var achievement in achievements)
             {
                 global::AchievementManager.Instance.LockAchievement(achievement, GameInstance.Instance.GetFirstLocalPlayerController());
             }
-        }, "Lock All", "lstwo.AchievementManager.LockAll");
+        }, "Lock All", "miky.AchievementManager.LockAll");
 
         ui.AddSpacer(6);
 
@@ -87,7 +87,7 @@ public class AchievementManager : BaseHack
                 InspectorManager.Inspect(global::AchievementManager.Instance);
                 UIManager.ShowMenu = true;
             }
-        }, "lstwo.AchievementManager.Inspect", null, 256 * 3 + 32 * 2, 32);
+        }, "miky.AchievementManager.Inspect", null, 256 * 3 + 32 * 2, 32);
 
         ui.AddSpacer(6);
     }

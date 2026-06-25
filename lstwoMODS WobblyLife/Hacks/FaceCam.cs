@@ -6,7 +6,7 @@ using lstwoMODS_Core;
 using lstwoMODS_Core.UI.TabMenus;
 using lstwoMODS_Core.Hacks;
 
-namespace lstwoMODS_WobblyLife.Hacks;
+namespace MikysMods.Hacks;
 
 // (azza) Face Cam
 //
@@ -83,15 +83,15 @@ public class FaceCam : BaseHack
         ui.AddSpacer(6);
 
         enableToggle = ui.CreateToggle(
-            "lstwo.FaceCam.Enable",
+            "miky.FaceCam.Enable",
             "Enable Custom Camera",
             (b) => customCameraEnabled = b);
 
         ui.AddSpacer(6);
 
-        rotationLabel = ui.CreateLabel(BuildRotationLabel(), "lstwo.FaceCam.RotationLabel");
+        rotationLabel = ui.CreateLabel(BuildRotationLabel(), "miky.FaceCam.RotationLabel");
 
-        rotationSlider = ui.CreateSlider("lstwo.FaceCam.RotationSlider");
+        rotationSlider = ui.CreateSlider("miky.FaceCam.RotationSlider");
         rotationSlider.minValue = 0f;
         rotationSlider.maxValue = 1f;
         rotationSlider.value = rotation01;
@@ -106,18 +106,18 @@ public class FaceCam : BaseHack
         // Presets: write the slider/yaw value. 0 = behind (default), 0.5 = 180 deg = face cam.
         ui.CreateLBBTrio(
             "Presets",
-            "lstwo.FaceCam.Presets",
-            () => SetRotation01(0f), "Default (0)", "lstwo.FaceCam.PresetDefault",
-            () => SetRotation01(0.5f), "Front (180)", "lstwo.FaceCam.PresetFront");
+            "miky.FaceCam.Presets",
+            () => SetRotation01(0f), "Default (0)", "miky.FaceCam.PresetDefault",
+            () => SetRotation01(0.5f), "Front (180)", "miky.FaceCam.PresetFront");
 
         ui.AddSpacer(6);
 
         overrideDistanceToggle = ui.CreateToggle(
-            "lstwo.FaceCam.OverrideDistance",
+            "miky.FaceCam.OverrideDistance",
             "Override Camera Distance",
             (b) => overrideDistance = b);
 
-        distanceLIB = ui.CreateLIBTrio("Distance", "lstwo.FaceCam.Distance", distanceValue.ToString("0.0"));
+        distanceLIB = ui.CreateLIBTrio("Distance", "miky.FaceCam.Distance", distanceValue.ToString("0.0"));
         distanceLIB.Input.Component.characterValidation = UnityEngine.UI.InputField.CharacterValidation.Decimal;
         distanceLIB.Button.OnClick = () =>
         {
@@ -131,12 +131,12 @@ public class FaceCam : BaseHack
         ui.AddSpacer(6);
 
         ignoreCollisionsToggle = ui.CreateToggle(
-            "lstwo.FaceCam.IgnoreCollisions",
+            "miky.FaceCam.IgnoreCollisions",
             "Ignore Collisions",
             (b) => ignoreCollisions = b);
 
         stopInvisibleToggle = ui.CreateToggle(
-            "lstwo.FaceCam.StopInvisibleCharacter",
+            "miky.FaceCam.StopInvisibleCharacter",
             "Stop Invisible Character",
             (b) => stopInvisibleCharacter = b);
 

@@ -5,7 +5,7 @@ using lstwoMODS_Core;
 using UnityEngine;
 using UnityEngine.UI;
 
-namespace lstwoMODS_WobblyLife.Hacks.JobManager;
+namespace MikysMods.Hacks.JobManager;
 
 public class ArtStudioJobManager : BaseJobManager
 {
@@ -22,14 +22,14 @@ public class ArtStudioJobManager : BaseJobManager
         var title = ui.CreateLabel("Art Studio Job", "title", fontSize: 18);
         objects.Add(title.gameObject);
 
-        moneyLIB = ui.CreateLIBTrio("Set Art Studio Job Money", "lstwo.JobManager.ArtStudioJobManager.SetMoney", "30");
+        moneyLIB = ui.CreateLIBTrio("Set Art Studio Job Money", "miky.JobManager.ArtStudioJobManager.SetMoney", "30");
         moneyLIB.Input.Component.characterValidation = InputField.CharacterValidation.Integer;
         moneyLIB.Button.OnClick = () => SetMoney(int.Parse(moneyLIB.Input.Text));
         objects.Add(moneyLIB.Root);
 
         objects.Add(ui.AddSpacer(6));
 
-        var spawnToolsLB = ui.CreateLBDuo("Spawn All Tools", "lstwo.JobManager.ArtStudioJobManager.SpawnTools", SpawnAllTools, "Spawn", "SpawnToolsButton");
+        var spawnToolsLB = ui.CreateLBDuo("Spawn All Tools", "miky.JobManager.ArtStudioJobManager.SpawnTools", SpawnAllTools, "Spawn", "SpawnToolsButton");
         objects.Add(spawnToolsLB.Root);
     }
 

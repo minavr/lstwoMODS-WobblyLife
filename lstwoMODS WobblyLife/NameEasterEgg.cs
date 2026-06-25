@@ -6,7 +6,7 @@ using System.Linq;
 using System;
 using UnityEngine.Serialization;
 
-namespace lstwoMODS_WobblyLife;
+namespace MikysMods;
 
 internal class NameEasterEgg : MonoBehaviour
 {

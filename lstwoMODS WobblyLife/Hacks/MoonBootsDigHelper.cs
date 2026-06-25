@@ -2,11 +2,11 @@ using System.Linq;
 using lstwoMODS_Core;
 using lstwoMODS_Core.Hacks;
 using lstwoMODS_Core.UI.TabMenus;
-using lstwoMODS_WobblyLife.UI.TabMenus;
+using MikysMods.UI.TabMenus;
 using UnityEngine;
 using UnityEngine.UI;
 
-namespace lstwoMODS_WobblyLife.Hacks;
+namespace MikysMods.Hacks;
 
 /// <summary>
 /// Helper for the Wobbly Island Observatory "Moon Boots dig" content. The physical
@@ -48,25 +48,25 @@ public class MoonBootsDigHelper : BaseHack
         // Convenience: satisfy the server-side prerequisite (intro + correct codes) so the dig is accepted.
         // Both calls are idempotent in the game (guarded by the mission's own !data.bX checks), mirroring
         // (azza) Observatory Helper. This does NOT complete the mission (no OnDelivered here on purpose).
-        ui.CreateLBDuo("Prepare Mission (Intro + Codes)", "lstwo.MoonBootsDig.Prepare",
-            PrepareMission, "Prepare", "lstwo.MoonBootsDig.PrepareButton");
+        ui.CreateLBDuo("Prepare Mission (Intro + Codes)", "miky.MoonBootsDig.Prepare",
+            PrepareMission, "Prepare", "miky.MoonBootsDig.PrepareButton");
 
         ui.AddSpacer(6);
 
         // Primary action: trigger every dig in the scene via the public RequestEnter entry point.
-        ui.CreateLBDuo("Dig Moon Boots Now", "lstwo.MoonBootsDig.Dig",
-            DigNow, "Dig", "lstwo.MoonBootsDig.DigButton");
+        ui.CreateLBDuo("Dig Moon Boots Now", "miky.MoonBootsDig.Dig",
+            DigNow, "Dig", "miky.MoonBootsDig.DigButton");
 
         ui.AddSpacer(6);
 
         // Convenience: prepare the mission first, then dig, in one click.
-        ui.CreateLBDuo("Prepare + Dig", "lstwo.MoonBootsDig.PrepareAndDig",
-            PrepareAndDig, "Go", "lstwo.MoonBootsDig.PrepareAndDigButton");
+        ui.CreateLBDuo("Prepare + Dig", "miky.MoonBootsDig.PrepareAndDig",
+            PrepareAndDig, "Go", "miky.MoonBootsDig.PrepareAndDigButton");
 
         ui.AddSpacer(6);
 
-        ui.CreateLBDuo("Teleport to Dig Site", "lstwo.MoonBootsDig.Teleport",
-            TeleportToDigSite, "Teleport", "lstwo.MoonBootsDig.TeleportButton");
+        ui.CreateLBDuo("Teleport to Dig Site", "miky.MoonBootsDig.Teleport",
+            TeleportToDigSite, "Teleport", "miky.MoonBootsDig.TeleportButton");
 
         ui.AddSpacer(6);
 

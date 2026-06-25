@@ -7,12 +7,12 @@ using System.Threading.Tasks;
 using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.EventSystems;
-using lstwoMODS_WobblyLife.UI.TabMenus;
+using MikysMods.UI.TabMenus;
 using lstwoMODS_Core;
 using lstwoMODS_Core.UI.TabMenus;
 using lstwoMODS_Core.Hacks;
 
-namespace lstwoMODS_WobblyLife.Hacks;
+namespace MikysMods.Hacks;
 
 public class GiveMoney : PlayerBasedHack
 {
@@ -28,7 +28,7 @@ public class GiveMoney : PlayerBasedHack
 
         ui.AddSpacer(6);
 
-        var giveMoney = ui.CreateLIBTrio("Give Money", "lstwo.GiveMoney.GiveMoney", "Money to Give", null, "Give");
+        var giveMoney = ui.CreateLIBTrio("Give Money", "miky.GiveMoney.GiveMoney", "Money to Give", null, "Give");
         giveMoney.Button.OnClick = () =>
         {
             if (TryParseMoney(giveMoney.Input.Text, out var amount))
@@ -40,11 +40,11 @@ public class GiveMoney : PlayerBasedHack
 
         ui.AddSpacer(6);
 
-        ui.CreateLBDuo("Reset Money", "lstwo.GiveMoney.ResetMoney", ResetMoney, "Reset", "lstwo.GiveMoney.ResetButton");
+        ui.CreateLBDuo("Reset Money", "miky.GiveMoney.ResetMoney", ResetMoney, "Reset", "miky.GiveMoney.ResetButton");
 
         ui.AddSpacer(6);
 
-        var spawnMoney = ui.CreateLIBTrio("Spawn Money Bag", "lstwo.GiveMoney.SpawnMoney", "Money to Spawn", null, "Give");
+        var spawnMoney = ui.CreateLIBTrio("Spawn Money Bag", "miky.GiveMoney.SpawnMoney", "Money to Spawn", null, "Give");
         spawnMoney.Button.OnClick = () =>
         {
             if (TryParseMoney(spawnMoney.Input.Text, out var amount))

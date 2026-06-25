@@ -1,5 +1,5 @@
 ﻿using IngameDebugConsole;
-using lstwoMODS_WobblyLife.UI.TabMenus;
+using MikysMods.UI.TabMenus;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -11,7 +11,7 @@ using lstwoMODS_Core;
 using lstwoMODS_Core.UI.TabMenus;
 using lstwoMODS_Core.Hacks;
 
-namespace lstwoMODS_WobblyLife.Hacks;
+namespace MikysMods.Hacks;
 
 public class ClothesManager : BaseHack
 {
@@ -234,20 +234,20 @@ public class ClothesManager : BaseHack
 
         ui.AddSpacer(6);
 
-        ui.CreateLBBTrio("Clothing Unlocker", "Clothing Unlocker", UnlockAllClothes, "Unlock All Clothes", "lstwo.ClothingManager.UnlockAll", LockAllClothes, "Lock All Clothes",
-            "lstwo.ClothingManager.LockAll");
+        ui.CreateLBBTrio("Clothing Unlocker", "Clothing Unlocker", UnlockAllClothes, "Unlock All Clothes", "miky.ClothingManager.UnlockAll", LockAllClothes, "Lock All Clothes",
+            "miky.ClothingManager.LockAll");
 
         ui.AddSpacer(6);
 
-        ui.CreateButton("Teleport to Nearest Wardrobe", TeleportToNearestWardrobe, "lstwo.ClothingManager.TeleportToNearestWardrobe");
+        ui.CreateButton("Teleport to Nearest Wardrobe", TeleportToNearestWardrobe, "miky.ClothingManager.TeleportToNearestWardrobe");
 
         ui.AddSpacer(6);
 
-        ui.CreateButton("Teleport to Grandma's Wardrobe", TeleportToGrandmasWardrobe, "lstwo.ClothingManager.TeleportToGrandmasWardrobe");
+        ui.CreateButton("Teleport to Grandma's Wardrobe", TeleportToGrandmasWardrobe, "miky.ClothingManager.TeleportToGrandmasWardrobe");
 
         ui.AddSpacer(6);
 
-        ui.CreateButton("Refresh Wardrobe", RefreshWardrobeView, "lstwo.ClothingManager.RefreshWardrobe");
+        ui.CreateButton("Refresh Wardrobe", RefreshWardrobeView, "miky.ClothingManager.RefreshWardrobe");
 
         ui.AddSpacer(6);
     }

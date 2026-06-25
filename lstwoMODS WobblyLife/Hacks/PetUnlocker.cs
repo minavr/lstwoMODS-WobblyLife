@@ -2,12 +2,12 @@ using System.Collections.Generic;
 using lstwoMODS_Core;
 using lstwoMODS_Core.Hacks;
 using lstwoMODS_Core.UI.TabMenus;
-using lstwoMODS_WobblyLife.UI.TabMenus;
+using MikysMods.UI.TabMenus;
 using UnityEngine;
 using UnityEngine.UI;
 using UniverseLib.UI.Models;
 
-namespace lstwoMODS_WobblyLife.Hacks;
+namespace MikysMods.Hacks;
 
 public class PetUnlocker : BaseHack
 {
@@ -89,11 +89,11 @@ public class PetUnlocker : BaseHack
 
         ui.AddSpacer(6);
 
-        givePetLDB = ui.CreateLDBTrio("Pet Type", "lstwo.PetUnlocker.GivePet", onClick: GiveSelectedPet, buttonText: "Give");
+        givePetLDB = ui.CreateLDBTrio("Pet Type", "miky.PetUnlocker.GivePet", onClick: GiveSelectedPet, buttonText: "Give");
 
         ui.AddSpacer(6);
 
-        ui.CreateButton("Refresh Pet List", RefreshPetList, "lstwo.PetUnlocker.RefreshPetList");
+        ui.CreateButton("Refresh Pet List", RefreshPetList, "miky.PetUnlocker.RefreshPetList");
 
         ui.AddSpacer(6);
 
@@ -101,7 +101,7 @@ public class PetUnlocker : BaseHack
 
         ui.AddSpacer(6);
 
-        petSlotLIB = ui.CreateLIBTrio("Active Pet Slot", "lstwo.PetUnlocker.ActiveSlot", "Slot index (0-2)", null, "Set");
+        petSlotLIB = ui.CreateLIBTrio("Active Pet Slot", "miky.PetUnlocker.ActiveSlot", "Slot index (0-2)", null, "Set");
         petSlotLIB.Input.Component.characterValidation = InputField.CharacterValidation.Integer;
         petSlotLIB.Button.OnClick = () =>
         {
@@ -122,7 +122,7 @@ public class PetUnlocker : BaseHack
 
         ui.AddSpacer(6);
 
-        petNameLIB = ui.CreateLIBTrio("Pet Name", "lstwo.PetUnlocker.PetName", "Name (max 15 chars)", null, "Apply");
+        petNameLIB = ui.CreateLIBTrio("Pet Name", "miky.PetUnlocker.PetName", "Name (max 15 chars)", null, "Apply");
         petNameLIB.Button.OnClick = () =>
         {
             var activePet = GetActivePet();
@@ -149,13 +149,13 @@ public class PetUnlocker : BaseHack
 
         ui.AddSpacer(6);
 
-        petColorSliderR = ui.CreateSlider("lstwo.PetUnlocker.petColorSliderR");
+        petColorSliderR = ui.CreateSlider("miky.PetUnlocker.petColorSliderR");
         petColorSliderR.onValueChanged.AddListener(SetPetColorR);
 
-        petColorSliderG = ui.CreateSlider("lstwo.PetUnlocker.petColorSliderG");
+        petColorSliderG = ui.CreateSlider("miky.PetUnlocker.petColorSliderG");
         petColorSliderG.onValueChanged.AddListener(SetPetColorG);
 
-        petColorSliderB = ui.CreateSlider("lstwo.PetUnlocker.petColorSliderB");
+        petColorSliderB = ui.CreateSlider("miky.PetUnlocker.petColorSliderB");
         petColorSliderB.onValueChanged.AddListener(SetPetColorB);
 
         ui.AddSpacer(6);
@@ -168,7 +168,7 @@ public class PetUnlocker : BaseHack
             {
                 activePet.SetColour(NewPetColor);
             }
-        }, "lstwo.PetUnlocker.petColorApplyBtn", new(0, .35f, 0));
+        }, "miky.PetUnlocker.petColorApplyBtn", new(0, .35f, 0));
 
         ui.AddSpacer(6);
     }

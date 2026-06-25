@@ -1,11 +1,11 @@
 using lstwoMODS_Core;
 using lstwoMODS_Core.Hacks;
 using lstwoMODS_Core.UI.TabMenus;
-using lstwoMODS_WobblyLife.UI.TabMenus;
+using MikysMods.UI.TabMenus;
 using UnityEngine;
 using UnityEngine.UI;
 
-namespace lstwoMODS_WobblyLife.Hacks;
+namespace MikysMods.Hacks;
 
 public class ObservatoryHelper : BaseHack
 {
@@ -33,34 +33,34 @@ public class ObservatoryHelper : BaseHack
         ui.AddSpacer(6);
 
         // Step 1 - sets bIntro and starts the mission (idempotent via the !data.bIntro guard).
-        ui.CreateLBDuo("Play Intro / Start Mission", "lstwo.ObservatoryHelper.PlayIntro",
+        ui.CreateLBDuo("Play Intro / Start Mission", "miky.ObservatoryHelper.PlayIntro",
             () => ObservatoryMission?.OnPlayedIntro(), "Start",
-            "lstwo.ObservatoryHelper.PlayIntroButton");
+            "miky.ObservatoryHelper.PlayIntroButton");
 
         ui.AddSpacer(6);
 
         // Step 2 - sets bCorrectCodes (idempotent via the !data.bCorrectCodes guard).
-        ui.CreateLBDuo("Enter Correct Alien Codes", "lstwo.ObservatoryHelper.CorrectCodes",
+        ui.CreateLBDuo("Enter Correct Alien Codes", "miky.ObservatoryHelper.CorrectCodes",
             () => ObservatoryMission?.OnCorrectCodes(), "Enter",
-            "lstwo.ObservatoryHelper.CorrectCodesButton");
+            "miky.ObservatoryHelper.CorrectCodesButton");
 
         ui.AddSpacer(6);
 
         // Step 3 - sets bDelivered and completes the mission (idempotent via the !data.bDelivered guard).
-        ui.CreateLBDuo("Deliver Coordinates (Complete)", "lstwo.ObservatoryHelper.Delivered",
+        ui.CreateLBDuo("Deliver Coordinates (Complete)", "miky.ObservatoryHelper.Delivered",
             () => ObservatoryMission?.OnDelivered(), "Deliver",
-            "lstwo.ObservatoryHelper.DeliveredButton");
+            "miky.ObservatoryHelper.DeliveredButton");
 
         ui.AddSpacer(6);
 
         // Convenience - run all three steps in the correct order. Each is internally idempotent.
-        ui.CreateLBDuo("Complete All Steps", "lstwo.ObservatoryHelper.CompleteAll", CompleteAll, "Complete",
-            "lstwo.ObservatoryHelper.CompleteAllButton");
+        ui.CreateLBDuo("Complete All Steps", "miky.ObservatoryHelper.CompleteAll", CompleteAll, "Complete",
+            "miky.ObservatoryHelper.CompleteAllButton");
 
         ui.AddSpacer(6);
 
-        ui.CreateLBDuo("Teleport to Observatory", "lstwo.ObservatoryHelper.Teleport", TeleportToObservatory,
-            "Teleport", "lstwo.ObservatoryHelper.TeleportButton");
+        ui.CreateLBDuo("Teleport to Observatory", "miky.ObservatoryHelper.Teleport", TeleportToObservatory,
+            "Teleport", "miky.ObservatoryHelper.TeleportButton");
 
         ui.AddSpacer(6);
 

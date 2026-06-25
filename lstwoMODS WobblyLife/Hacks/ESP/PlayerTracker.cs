@@ -4,7 +4,7 @@ using System.Numerics;
 using UnityEngine;
 using Vector3 = UnityEngine.Vector3;
 
-namespace lstwoMODS_WobblyLife.Hacks.ESP;
+namespace MikysMods.Hacks.ESP;
 
 public class PlayerTracker : GameObjectTracker
 {

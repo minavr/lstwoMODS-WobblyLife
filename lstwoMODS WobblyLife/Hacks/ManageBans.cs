@@ -4,7 +4,7 @@ using lstwoMODS_Core.UI.TabMenus;
 using Steamworks;
 using UnityEngine;
 
-namespace lstwoMODS_WobblyLife.Hacks;
+namespace MikysMods.Hacks;
 
 public class ManageBans : BaseHack
 {
@@ -14,7 +14,7 @@ public class ManageBans : BaseHack
 
         ui.AddSpacer(6);
 
-        unbanLDB = ui.CreateLDBTrio("Unban Player", "net.lstwo.managebans.unbanldb");
+        unbanLDB = ui.CreateLDBTrio("Unban Player", "net.miky.managebans.unbanldb");
         unbanLDB.Button.OnClick = () =>
         {
             

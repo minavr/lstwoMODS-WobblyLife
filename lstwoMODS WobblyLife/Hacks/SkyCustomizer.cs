@@ -8,7 +8,7 @@ using UnityEngine;
 using UnityEngine.UI;
 using UniverseLib.Utility;
 
-namespace lstwoMODS_WobblyLife.Hacks;
+namespace MikysMods.Hacks;
 
 public class SkyCustomizer : BaseHack
 {
@@ -29,19 +29,19 @@ public class SkyCustomizer : BaseHack
 
     public override void ConstructUI(GameObject root)
     {
-        new Harmony("lstwo.lstwoMODS_WobblyLife.SkyCustomizer").PatchAll(typeof(Patches));
+        new Harmony("miky.MikysMods.SkyCustomizer").PatchAll(typeof(Patches));
         var ui = new HacksUIHelper(root);
 
         ui.AddSpacer(6);
 
-        ui.CreateToggle("lstwo.SkyCustomizer.OverrideSkyColor", "Override Sky Color", (b) =>
+        ui.CreateToggle("miky.SkyCustomizer.OverrideSkyColor", "Override Sky Color", (b) =>
         {
             bOverrideSkyColor = b;
         });
 
         ui.AddSpacer(6);
 
-        skyColorLIB = ui.CreateLIBTrio("Sky Color", "lstwo.SkyCustomizer.SkyColor", "#3b9bff");
+        skyColorLIB = ui.CreateLIBTrio("Sky Color", "miky.SkyCustomizer.SkyColor", "#3b9bff");
         skyColorLIB.Button.OnClick = () =>
         {
             var hex = skyColorLIB.Input.Text;
@@ -56,14 +56,14 @@ public class SkyCustomizer : BaseHack
 
         ui.AddSpacer(6);
 
-        ui.CreateToggle("lstwo.SkyCustomizer.OverrideStarIntensity", "Override Star Intensity", (b) =>
+        ui.CreateToggle("miky.SkyCustomizer.OverrideStarIntensity", "Override Star Intensity", (b) =>
         {
             bOverrideStarIntensity = b;
         });
 
         ui.AddSpacer(6);
 
-        starIntensityLIB = ui.CreateLIBTrio("Star Intensity", "lstwo.SkyCustomizer.StarIntensity", "1");
+        starIntensityLIB = ui.CreateLIBTrio("Star Intensity", "miky.SkyCustomizer.StarIntensity", "1");
         starIntensityLIB.Input.Component.characterValidation = InputField.CharacterValidation.Decimal;
         starIntensityLIB.Button.OnClick = () =>
         {

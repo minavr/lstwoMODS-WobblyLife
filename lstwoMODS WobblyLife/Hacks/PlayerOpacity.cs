@@ -1,14 +1,14 @@
 using lstwoMODS_Core;
 using lstwoMODS_Core.Hacks;
 using lstwoMODS_Core.UI.TabMenus;
-using lstwoMODS_WobblyLife.UI.TabMenus;
+using MikysMods.UI.TabMenus;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 using UnityEngine.UI;
 
-namespace lstwoMODS_WobblyLife.Hacks;
+namespace MikysMods.Hacks;
 
 /// <summary>
 /// AzzaMods "Player Opacity and Visibility" parity.
@@ -90,9 +90,9 @@ public class PlayerOpacity : PlayerBasedHack
 
         ui.AddSpacer(6);
 
-        valueLabel = ui.CreateLabel("Opacity: 100%", "lstwo.PlayerOpacity.ValueLabel");
+        valueLabel = ui.CreateLabel("Opacity: 100%", "miky.PlayerOpacity.ValueLabel");
 
-        opacitySlider = ui.CreateSlider("lstwo.PlayerOpacity.OpacitySlider");
+        opacitySlider = ui.CreateSlider("miky.PlayerOpacity.OpacitySlider");
         opacitySlider.minValue = 0f;
         opacitySlider.maxValue = 100f;
         opacitySlider.wholeNumbers = false;
@@ -116,7 +116,7 @@ public class PlayerOpacity : PlayerBasedHack
 
         ui.AddSpacer(4);
 
-        invisibleToggle = ui.CreateToggle("lstwo.PlayerOpacity.Invisible", "Invisible (0%)", b =>
+        invisibleToggle = ui.CreateToggle("miky.PlayerOpacity.Invisible", "Invisible (0%)", b =>
         {
             try
             {
@@ -145,7 +145,7 @@ public class PlayerOpacity : PlayerBasedHack
             {
                 Plugin.LogSource.LogError($"[lstwoMODS PlayerOpacity] reset error: {e}");
             }
-        }, "lstwo.PlayerOpacity.Reset");
+        }, "miky.PlayerOpacity.Reset");
 
         ui.AddSpacer(6);
     }

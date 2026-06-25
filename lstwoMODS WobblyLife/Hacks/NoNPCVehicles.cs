@@ -3,12 +3,12 @@ using System.Reflection;
 using lstwoMODS_Core;
 using lstwoMODS_Core.Hacks;
 using lstwoMODS_Core.UI.TabMenus;
-using lstwoMODS_WobblyLife.UI.TabMenus;
+using MikysMods.UI.TabMenus;
 using UnityEngine;
 using UnityEngine.AddressableAssets;
 using UnityEngine.UI;
 
-namespace lstwoMODS_WobblyLife.Hacks;
+namespace MikysMods.Hacks;
 
 public class NoNPCVehicles : BaseHack
 {
@@ -40,7 +40,7 @@ public class NoNPCVehicles : BaseHack
         ui.CreateLabel("<b>Spawning</b>");
 
         blockToggle = ui.CreateToggle(
-            "lstwo.NoNPCVehicles.BlockSpawning",
+            "miky.NoNPCVehicles.BlockSpawning",
             "Stop NPC Vehicles From Spawning",
             OnBlockToggleChanged,
             false);
@@ -50,12 +50,12 @@ public class NoNPCVehicles : BaseHack
         ui.CreateLabel("<b>Actions</b>");
 
         ui.CreateButton("Remove All NPC Vehicles", RemoveAllNpcVehicles,
-            "lstwo.NoNPCVehicles.RemoveAll", null, 256 * 2 + 32, 32);
+            "miky.NoNPCVehicles.RemoveAll", null, 256 * 2 + 32, 32);
 
         ui.AddSpacer(6);
 
         ui.CreateButton("Spawn NPC Vehicle In Front", SpawnVehicleInFront,
-            "lstwo.NoNPCVehicles.SpawnInFront", null, 256 * 2 + 32, 32);
+            "miky.NoNPCVehicles.SpawnInFront", null, 256 * 2 + 32, 32);
 
         ui.AddSpacer(6);
 

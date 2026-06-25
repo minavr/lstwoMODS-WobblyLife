@@ -4,7 +4,7 @@ using lstwoMODS_Core.UI.TabMenus;
 using ModWobblyLife;
 using UnityEngine;
 
-namespace lstwoMODS_WobblyLife.Hacks;
+namespace MikysMods.Hacks;
 
 public class ArcadeModManager : BaseHack
 {

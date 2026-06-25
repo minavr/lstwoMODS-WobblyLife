@@ -10,7 +10,7 @@ using UnityEngine.UI;
 using UnityExplorer.UI;
 using UnityExplorer;
 
-namespace lstwoMODS_WobblyLife.Hacks;
+namespace MikysMods.Hacks;
 
 public class ActionEnterExitInteractModifier : PlayerBasedHack
 {
@@ -100,21 +100,21 @@ public class ActionEnterExitInteractModifier : PlayerBasedHack
 
         ui.AddSpacer(6);
 
-        knockoutToggle = ui.CreateToggle("lstwo.ActionEnterExitInteract.KnockoutIfGoingFast", "Should knockout if going fast", (b) => ShouldKnockoutIfGoingFast = b, true);
+        knockoutToggle = ui.CreateToggle("miky.ActionEnterExitInteract.KnockoutIfGoingFast", "Should knockout if going fast", (b) => ShouldKnockoutIfGoingFast = b, true);
 
         ui.AddSpacer(6);
 
-        ui.CreateLBBTrio("Evacuate Players", "lstwo.ActionEnterExitInteract.EvacuatePlayers", () => action.EvacuateAll(), "Evacuate All Players", "lstwo.ActionEnterExitInteract.EvacuateAll",
-            () => action.EvacuateAllExceptDriver(), "Evacuate All Except Driver", "lstwo.ActionEnterExitInteract.EvacuateAllExceptDriver");
+        ui.CreateLBBTrio("Evacuate Players", "miky.ActionEnterExitInteract.EvacuatePlayers", () => action.EvacuateAll(), "Evacuate All Players", "miky.ActionEnterExitInteract.EvacuateAll",
+            () => action.EvacuateAllExceptDriver(), "Evacuate All Except Driver", "miky.ActionEnterExitInteract.EvacuateAllExceptDriver");
 
         ui.AddSpacer(6);
 
-        ui.CreateLBDuo("Evacuate Selected Player", "lstwo.ActionEnterExitInteract.EvacuateSelectedPlayer", () => action.EvacuatePlayer(Player.Controller), "Evacuate");
+        ui.CreateLBDuo("Evacuate Selected Player", "miky.ActionEnterExitInteract.EvacuateSelectedPlayer", () => action.EvacuatePlayer(Player.Controller), "Evacuate");
 
         ui.AddSpacer(6);
 
-        lockToggle = ui.CreateToggle("lstwo.ActionEnterExitInteract.IsVehicleLocked", "Is vehicle locked", (b) => Locked = b);
-        interactableToggle = ui.CreateToggle("lstwo.ActionEnterExitInteract.IsVehicleInteractable", "Is vehicle interactable", (b) => Interactable = b);
+        lockToggle = ui.CreateToggle("miky.ActionEnterExitInteract.IsVehicleLocked", "Is vehicle locked", (b) => Locked = b);
+        interactableToggle = ui.CreateToggle("miky.ActionEnterExitInteract.IsVehicleInteractable", "Is vehicle interactable", (b) => Interactable = b);
 
         ui.AddSpacer(6);
 
@@ -125,7 +125,7 @@ public class ActionEnterExitInteractModifier : PlayerBasedHack
                 InspectorManager.Inspect(action);
                 UIManager.ShowMenu = true;
             }
-        }, "lstwo.ActionEnterExitInteract.Inspect", null, 256 * 3 + 32 * 2, 32);
+        }, "miky.ActionEnterExitInteract.Inspect", null, 256 * 3 + 32 * 2, 32);
 
         ui.AddSpacer(6);
     }

@@ -10,7 +10,7 @@ using lstwoMODS_Core.UI.TabMenus;
 using UnityEngine;
 using UnityEngine.UI;
 
-namespace lstwoMODS_WobblyLife.Hacks;
+namespace MikysMods.Hacks;
 
 // (azza) Saved Teleports
 // ---------------------------------------------------------------------------------------------
@@ -102,7 +102,7 @@ public class SavedTeleports : BaseHack
         // Save-current: name field + Save button.
         nameTrio = ui.CreateLIBTrio(
             "Waypoint Name",
-            "lstwo.SavedTeleports.NameInput",
+            "miky.SavedTeleports.NameInput",
             "e.g. My House",
             SaveCurrent,
             "Save Current Position");
@@ -112,17 +112,17 @@ public class SavedTeleports : BaseHack
         ui.CreateLabel("Saved Waypoints");
 
         waypointDropdown = ui.CreateDropdown(
-            "lstwo.SavedTeleports.WaypointDropdown",
+            "miky.SavedTeleports.WaypointDropdown",
             OnDropdownChanged,
             "- No waypoints saved -");
 
         ui.AddSpacer(6);
 
-        ui.CreateButton("Teleport", Teleport, "lstwo.SavedTeleports.Teleport", null, 256 * 3 + 32 * 2, 32);
+        ui.CreateButton("Teleport", Teleport, "miky.SavedTeleports.Teleport", null, 256 * 3 + 32 * 2, 32);
 
         ui.AddSpacer(6);
 
-        ui.CreateButton("Delete Selected", DeleteSelected, "lstwo.SavedTeleports.Delete", new Color(0.4f, 0.15f, 0.15f), 256 * 3 + 32 * 2, 32);
+        ui.CreateButton("Delete Selected", DeleteSelected, "miky.SavedTeleports.Delete", new Color(0.4f, 0.15f, 0.15f), 256 * 3 + 32 * 2, 32);
 
         ui.AddSpacer(6);
 

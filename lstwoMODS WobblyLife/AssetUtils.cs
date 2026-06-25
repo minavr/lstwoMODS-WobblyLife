@@ -2,7 +2,7 @@ using System.IO;
 using System.Reflection;
 using UnityEngine;
 
-namespace lstwoMODS_WobblyLife;
+namespace MikysMods;
 
 public static class AssetUtils
 {

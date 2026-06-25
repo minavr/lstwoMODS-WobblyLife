@@ -3,11 +3,11 @@ using System.Reflection;
 using lstwoMODS_Core;
 using lstwoMODS_Core.Hacks;
 using lstwoMODS_Core.UI.TabMenus;
-using lstwoMODS_WobblyLife.UI.TabMenus;
+using MikysMods.UI.TabMenus;
 using UnityEngine;
 using UnityEngine.UI;
 
-namespace lstwoMODS_WobblyLife.Hacks;
+namespace MikysMods.Hacks;
 
 /// <summary>
 /// Quick fixes for the road vehicle the selected player is currently driving:
@@ -49,11 +49,11 @@ public class VehicleTools : PlayerBasedHack
 
         ui.AddSpacer(6);
 
-        ui.CreateButton("Flip Upright", FlipUpright, "lstwo.VehicleTools.flip", null, 256 * 3 + 32 * 2, 32);
+        ui.CreateButton("Flip Upright", FlipUpright, "miky.VehicleTools.flip", null, 256 * 3 + 32 * 2, 32);
 
         ui.AddSpacer(6);
 
-        ui.CreateButton("Repair to Full", RepairToFull, "lstwo.VehicleTools.repair", new(0, .35f, 0), 256 * 3 + 32 * 2, 32);
+        ui.CreateButton("Repair to Full", RepairToFull, "miky.VehicleTools.repair", new(0, .35f, 0), 256 * 3 + 32 * 2, 32);
 
         ui.AddSpacer(6);
 

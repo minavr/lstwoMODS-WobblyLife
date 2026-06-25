@@ -1,6 +1,6 @@
 ﻿using HarmonyLib;
 using HawkNetworking;
-using lstwoMODS_WobblyLife.UI.TabMenus;
+using MikysMods.UI.TabMenus;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -13,7 +13,7 @@ using lstwoMODS_Core;
 using lstwoMODS_Core.UI.TabMenus;
 using lstwoMODS_Core.Hacks;
 
-namespace lstwoMODS_WobblyLife.Hacks;
+namespace MikysMods.Hacks;
 
 public class BananaBackpackManager : BaseHack
 {
@@ -30,13 +30,13 @@ public class BananaBackpackManager : BaseHack
 
     public override void ConstructUI(GameObject root)
     {
-        new Harmony("lstwo.lstwoMODS_WobblyLife.BananaBackpack").PatchAll(typeof(Patches));
+        new Harmony("miky.MikysMods.BananaBackpack").PatchAll(typeof(Patches));
 
         var ui = new HacksUIHelper(root);
 
         ui.AddSpacer(6);
 
-        maxBananasLib = ui.CreateLIBTrio("Max Banana Peels", "lstwo.BananaBackpackManager.MaxBananaPeelsLIB");
+        maxBananasLib = ui.CreateLIBTrio("Max Banana Peels", "miky.BananaBackpackManager.MaxBananaPeelsLIB");
         maxBananasLib.Input.Component.characterValidation = InputField.CharacterValidation.Integer;
         maxBananasLib.Button.OnClick = () =>
         {
@@ -45,7 +45,7 @@ public class BananaBackpackManager : BaseHack
 
         ui.AddSpacer(6);
 
-        ui.CreateToggle("lstwo.BananaBackpackManager.UnlimitedBananaPeels", "Unlimited Banana Peels", (b) => unlimitedPeels = b);
+        ui.CreateToggle("miky.BananaBackpackManager.UnlimitedBananaPeels", "Unlimited Banana Peels", (b) => unlimitedPeels = b);
 
         ui.AddSpacer(6);
     }

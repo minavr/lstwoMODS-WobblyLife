@@ -9,7 +9,7 @@ using lstwoMODS_Core.UI.TabMenus;
 using UnityEngine;
 using Random = UnityEngine.Random;
 
-namespace lstwoMODS_WobblyLife.Hacks;
+namespace MikysMods.Hacks;
 
 public class FishingHelper : BaseHack
 {
@@ -78,20 +78,20 @@ public class FishingHelper : BaseHack
     
     public override void ConstructUI(GameObject root)
     {
-        new Harmony("lstwo.lstwoMODS_WobblyLife.FishingHelper").PatchAll(typeof(Patches));
+        new Harmony("miky.MikysMods.FishingHelper").PatchAll(typeof(Patches));
         var ui = new HacksUIHelper(root);
 
         ui.AddSpacer(6);
 
-        ui.CreateToggle("lstwo.FishingHelper.InstantFishBite", "Instant Fish Bite", (b) => bInstantFishBite = b);
+        ui.CreateToggle("miky.FishingHelper.InstantFishBite", "Instant Fish Bite", (b) => bInstantFishBite = b);
 
         ui.AddSpacer(6);
 
-        ui.CreateToggle("lstwo.FishingHelper.EasyFishing", "Easy Fishing", (b) => bEasyFishing = b);
+        ui.CreateToggle("miky.FishingHelper.EasyFishing", "Easy Fishing", (b) => bEasyFishing = b);
 
         ui.AddSpacer(6);
 
-        easyFishingStrengthLIB = ui.CreateLIBTrio("Easy Fishing Strength (0..1)", "lstwo.FishingHelper.EasyFishingStrength", "0.85");
+        easyFishingStrengthLIB = ui.CreateLIBTrio("Easy Fishing Strength (0..1)", "miky.FishingHelper.EasyFishingStrength", "0.85");
         easyFishingStrengthLIB.Input.Component.characterValidation = UnityEngine.UI.InputField.CharacterValidation.Decimal;
         easyFishingStrengthLIB.Button.OnClick = () =>
         {
@@ -104,11 +104,11 @@ public class FishingHelper : BaseHack
 
         ui.AddSpacer(6);
 
-        ui.CreateToggle("lstwo.FishingHelper.ForceFishArea", "Force Fish Area", (b) => bForceFishArea = b);
+        ui.CreateToggle("miky.FishingHelper.ForceFishArea", "Force Fish Area", (b) => bForceFishArea = b);
 
         ui.AddSpacer(6);
 
-        forcedFishAreaLDB = ui.CreateLDBTrio("Forced Fish Area", "lstwo.FishingHelper.ForcedFishArea");
+        forcedFishAreaLDB = ui.CreateLDBTrio("Forced Fish Area", "miky.FishingHelper.ForcedFishArea");
         forcedFishAreaLDB.Button.OnClick = () =>
         {
             var selectedIndex = forcedFishAreaLDB.Dropdown.value;
@@ -121,11 +121,11 @@ public class FishingHelper : BaseHack
         
         ui.AddSpacer(6);
 
-        ui.CreateToggle("lstwo.FishingHelper.ForceFishRarity", "Force Fish Rarity", (b) => bForceFishRarity = b);
+        ui.CreateToggle("miky.FishingHelper.ForceFishRarity", "Force Fish Rarity", (b) => bForceFishRarity = b);
 
         ui.AddSpacer(6);
 
-        forcedFishRarityLDB = ui.CreateLDBTrio("Forced Fish Rarity", "lstwo.FishingHelper.ForcedFishRarity");
+        forcedFishRarityLDB = ui.CreateLDBTrio("Forced Fish Rarity", "miky.FishingHelper.ForcedFishRarity");
         forcedFishRarityLDB.Button.OnClick = () =>
         {
             var selectedIndex = forcedFishRarityLDB.Dropdown.value;
@@ -138,7 +138,7 @@ public class FishingHelper : BaseHack
         
         ui.AddSpacer(6);
 
-        unlockFishLDB = ui.CreateLDBTrio("Selected Fish", "lstwo.FishingHelper.UnlockFish");
+        unlockFishLDB = ui.CreateLDBTrio("Selected Fish", "miky.FishingHelper.UnlockFish");
         unlockFishLDB.Button.OnClick = () =>
         {
             var selectedIndex = unlockFishLDB.Dropdown.value;
@@ -151,7 +151,7 @@ public class FishingHelper : BaseHack
 
         ui.AddSpacer(6);
 
-        ui.CreateLBBTrio("Selected Fish", "lstwo.FishingHelper.UnlockLockFish",
+        ui.CreateLBBTrio("Selected Fish", "miky.FishingHelper.UnlockLockFish",
             () =>
             {
                 var selectedIndex = unlockFishLDB.Dropdown.value;
@@ -160,7 +160,7 @@ public class FishingHelper : BaseHack
                 {
                     UnlockFishCatchable(allFishCatchables[selectedIndex]);
                 }
-            }, "Unlock", "lstwo.FishingHelper.UnlockFishButton",
+            }, "Unlock", "miky.FishingHelper.UnlockFishButton",
             () =>
             {
                 var selectedIndex = unlockFishLDB.Dropdown.value;
@@ -169,11 +169,11 @@ public class FishingHelper : BaseHack
                 {
                     LockFishCatchable(allFishCatchables[selectedIndex]);
                 }
-            }, "Lock", "lstwo.FishingHelper.LockFishButton");
+            }, "Lock", "miky.FishingHelper.LockFishButton");
 
         ui.AddSpacer(6);
 
-        ui.CreateLBBTrio("All Fish", "lstwo.FishingHelper.UnlockLockAllFish",
+        ui.CreateLBBTrio("All Fish", "miky.FishingHelper.UnlockLockAllFish",
             () =>
             {
                 if (allFishCatchables == null)
@@ -185,7 +185,7 @@ public class FishingHelper : BaseHack
                 {
                     UnlockFishCatchable(fishCatchable);
                 }
-            }, "Unlock All", "lstwo.FishingHelper.UnlockAllFishButton",
+            }, "Unlock All", "miky.FishingHelper.UnlockAllFishButton",
             () =>
             {
                 if (allFishCatchables == null)
@@ -197,7 +197,7 @@ public class FishingHelper : BaseHack
                 {
                     LockFishCatchable(fishCatchable);
                 }
-            }, "Lock All", "lstwo.FishingHelper.LockAllFishButton");
+            }, "Lock All", "miky.FishingHelper.LockAllFishButton");
 
         ui.AddSpacer(6);
     }

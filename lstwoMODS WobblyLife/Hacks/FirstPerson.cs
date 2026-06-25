@@ -6,7 +6,7 @@ using lstwoMODS_Core;
 using lstwoMODS_Core.UI.TabMenus;
 using lstwoMODS_Core.Hacks;
 
-namespace lstwoMODS_WobblyLife.Hacks;
+namespace MikysMods.Hacks;
 
 public class FirstPerson : BaseHack
 {
@@ -29,24 +29,24 @@ public class FirstPerson : BaseHack
 
     public override void ConstructUI(GameObject root)
     {
-        Harmony harmony = new("lstwo.NotAzza.FirstPerson");
+        Harmony harmony = new("miky.NotAzza.FirstPerson");
         harmony.PatchAll();
 
         var ui = new HacksUIHelper(root);
 
         ui.AddSpacer(6);
 
-        ui.CreateToggle("lstwo.FirstPerson.Enable", "Enable First Person", (b) => firstPersonEnabled = b);
-        ui.CreateToggle("lstwo.FirstPerson.PlayerOneOnly", "Enable First Person for Player 1 only", (b) => firstPersonEnabledPlayer1 = b);
-        ui.CreateToggle("lstwo.FirstPerson.EnableCutoff", "Enable Character Cutoff when in First Person", (b) => enableCutoff = b, true);
+        ui.CreateToggle("miky.FirstPerson.Enable", "Enable First Person", (b) => firstPersonEnabled = b);
+        ui.CreateToggle("miky.FirstPerson.PlayerOneOnly", "Enable First Person for Player 1 only", (b) => firstPersonEnabledPlayer1 = b);
+        ui.CreateToggle("miky.FirstPerson.EnableCutoff", "Enable Character Cutoff when in First Person", (b) => enableCutoff = b, true);
 
         ui.AddSpacer(6);
 
-        smoothCameraToggle = ui.CreateToggle("lstwo.FirstPerson.SmoothCamera", "Smooth Camera", (b) => smoothCamera = b);
+        smoothCameraToggle = ui.CreateToggle("miky.FirstPerson.SmoothCamera", "Smooth Camera", (b) => smoothCamera = b);
 
         ui.AddSpacer(6);
 
-        smoothingLIB = ui.CreateLIBTrio("Smoothing", "lstwo.FirstPerson.Smoothing", "10.0");
+        smoothingLIB = ui.CreateLIBTrio("Smoothing", "miky.FirstPerson.Smoothing", "10.0");
         smoothingLIB.Input.Component.characterValidation = UnityEngine.UI.InputField.CharacterValidation.Decimal;
         smoothingLIB.Button.OnClick = () =>
         {

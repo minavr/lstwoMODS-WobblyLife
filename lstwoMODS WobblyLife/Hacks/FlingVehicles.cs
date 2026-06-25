@@ -6,7 +6,7 @@ using lstwoMODS_Core.UI.TabMenus;
 using UnityEngine;
 using UnityEngine.UI;
 
-namespace lstwoMODS_WobblyLife.Hacks;
+namespace MikysMods.Hacks;
 
 public class FlingVehicles : BaseHack
 {
@@ -34,7 +34,7 @@ public class FlingVehicles : BaseHack
 
         minForceInput = ui.CreateLIBTrio(
             "Minimum Force",
-            "lstwo.FlingVehicles.MinForce",
+            "miky.FlingVehicles.MinForce",
             DefaultMin.ToString(CultureInfo.InvariantCulture));
         if (minForceInput.Input.Component != null)
         {
@@ -46,7 +46,7 @@ public class FlingVehicles : BaseHack
 
         maxForceInput = ui.CreateLIBTrio(
             "Maximum Force",
-            "lstwo.FlingVehicles.MaxForce",
+            "miky.FlingVehicles.MaxForce",
             DefaultMax.ToString(CultureInfo.InvariantCulture));
         if (maxForceInput.Input.Component != null)
         {
@@ -56,7 +56,7 @@ public class FlingVehicles : BaseHack
 
         ui.AddSpacer(6);
 
-        ui.CreateButton("Fling Vehicles", Fling, "lstwo.FlingVehicles.Fling", null, 256 * 3 + 32 * 2, 32);
+        ui.CreateButton("Fling Vehicles", Fling, "miky.FlingVehicles.Fling", null, 256 * 3 + 32 * 2, 32);
 
         ui.AddSpacer(6);
 

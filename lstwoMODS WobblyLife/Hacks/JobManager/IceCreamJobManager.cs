@@ -6,7 +6,7 @@ using UnityEngine.UI;
 using UniverseLib;
 using UniverseLib.UI.Models;
 
-namespace lstwoMODS_WobblyLife.Hacks.JobManager;
+namespace MikysMods.Hacks.JobManager;
 
 public class IceCreamJobManager : BaseJobManager
 {

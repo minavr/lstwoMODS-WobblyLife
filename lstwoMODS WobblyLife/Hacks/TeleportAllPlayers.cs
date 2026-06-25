@@ -1,4 +1,4 @@
-﻿using lstwoMODS_WobblyLife.UI.TabMenus;
+﻿using MikysMods.UI.TabMenus;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -9,7 +9,7 @@ using lstwoMODS_Core;
 using lstwoMODS_Core.UI.TabMenus;
 using lstwoMODS_Core.Hacks;
 
-namespace lstwoMODS_WobblyLife.Hacks;
+namespace MikysMods.Hacks;
 
 public class TeleportAllPlayers : PlayerBasedHack
 {
@@ -25,10 +25,10 @@ public class TeleportAllPlayers : PlayerBasedHack
 
         ui.AddSpacer(6);
 
-        var exitToggle = ui.CreateToggle("lstwo.TeleportAllPlayers.ForceExit", "Force Exit (Vehicles, Telephone Boxes, etc.)");
+        var exitToggle = ui.CreateToggle("miky.TeleportAllPlayers.ForceExit", "Force Exit (Vehicles, Telephone Boxes, etc.)");
 
-        ui.CreateLBDuo("Teleport All Players to Selected Player", "lstwo.TeleportAllPlayers.Teleport", () => TeleportPlayers(exitToggle.isOn), "Teleport", 
-            "lstwo.TeleportAllPlayers.TeleportButton");
+        ui.CreateLBDuo("Teleport All Players to Selected Player", "miky.TeleportAllPlayers.Teleport", () => TeleportPlayers(exitToggle.isOn), "Teleport", 
+            "miky.TeleportAllPlayers.TeleportButton");
 
         ui.AddSpacer(6);
     }

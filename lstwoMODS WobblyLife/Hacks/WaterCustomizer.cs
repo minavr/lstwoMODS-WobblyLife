@@ -7,7 +7,7 @@ using UnityEngine;
 using UnityEngine.UI;
 using UniverseLib.Utility;
 
-namespace lstwoMODS_WobblyLife.Hacks;
+namespace MikysMods.Hacks;
 
 public class WaterCustomizer : BaseHack
 {
@@ -17,7 +17,7 @@ public class WaterCustomizer : BaseHack
 
         ui.AddSpacer(6);
 
-        ui.CreateToggle("lstwo.WaterCustomizer.OverrideWater", "Override Water Material", b =>
+        ui.CreateToggle("miky.WaterCustomizer.OverrideWater", "Override Water Material", b =>
         {
             foreach (var materialOverride in waterMaterials)
             {
@@ -28,7 +28,7 @@ public class WaterCustomizer : BaseHack
 
         ui.AddSpacer(12);
 
-        presetLDB = ui.CreateLDBTrio("Color Preset", "lstwo.WaterCustomizer.ColorPreset", onClick: () =>
+        presetLDB = ui.CreateLDBTrio("Color Preset", "miky.WaterCustomizer.ColorPreset", onClick: () =>
         {
             var index = presetLDB.Dropdown.value;
 
@@ -80,7 +80,7 @@ public class WaterCustomizer : BaseHack
 
         ui.AddSpacer(12);
 
-        waterColorLIB = ui.CreateLIBTrio("Water Color", "lstwo.WaterCustomizer.WaterColor");
+        waterColorLIB = ui.CreateLIBTrio("Water Color", "miky.WaterCustomizer.WaterColor");
         waterColorLIB.Button.OnClick = () =>
         {
             var hex = waterColorLIB.Input.Text;
@@ -104,7 +104,7 @@ public class WaterCustomizer : BaseHack
 
         ui.AddSpacer(6);
 
-        foamColorLIB = ui.CreateLIBTrio("Water Foam Color", "lstwo.WaterCustomizer.FoamColor");
+        foamColorLIB = ui.CreateLIBTrio("Water Foam Color", "miky.WaterCustomizer.FoamColor");
         foamColorLIB.Button.OnClick = () =>
         {
             var hex = foamColorLIB.Input.Text;
@@ -128,7 +128,7 @@ public class WaterCustomizer : BaseHack
 
         ui.AddSpacer(6);
 
-        edgeColorLIB = ui.CreateLIBTrio("Water Edge Color", "lstwo.WaterCustomizer.EdgeColor");
+        edgeColorLIB = ui.CreateLIBTrio("Water Edge Color", "miky.WaterCustomizer.EdgeColor");
         edgeColorLIB.Button.OnClick = () =>
         {
             var hex = edgeColorLIB.Input.Text;
@@ -152,7 +152,7 @@ public class WaterCustomizer : BaseHack
 
         ui.AddSpacer(6);
 
-        deepWaterColorLIB = ui.CreateLIBTrio("Deep Water Color", "lstwo.WaterCustomizer.DeepWaterColor");
+        deepWaterColorLIB = ui.CreateLIBTrio("Deep Water Color", "miky.WaterCustomizer.DeepWaterColor");
         deepWaterColorLIB.Button.OnClick = () =>
         {
             var hex = deepWaterColorLIB.Input.Text;
@@ -176,7 +176,7 @@ public class WaterCustomizer : BaseHack
 
         ui.AddSpacer(6);
 
-        foamDistanceLIB = ui.CreateLIBTrio("Foam Distance", "lstwo.WaterCustomizer.FoamDistance");
+        foamDistanceLIB = ui.CreateLIBTrio("Foam Distance", "miky.WaterCustomizer.FoamDistance");
         foamDistanceLIB.Input.Component.characterValidation = InputField.CharacterValidation.Decimal;
         foamDistanceLIB.Button.OnClick = () =>
         {
@@ -191,7 +191,7 @@ public class WaterCustomizer : BaseHack
 
         ui.AddSpacer(6);
 
-        waveMovementLIB = ui.CreateLIBTrio("Wave Movement", "lstwo.WaterCustomizer.WaveMovement");
+        waveMovementLIB = ui.CreateLIBTrio("Wave Movement", "miky.WaterCustomizer.WaveMovement");
         waveMovementLIB.Input.Component.characterValidation = InputField.CharacterValidation.Decimal;
         waveMovementLIB.Button.OnClick = () =>
         {
@@ -207,7 +207,7 @@ public class WaterCustomizer : BaseHack
         ui.AddSpacer(6);
 
         noiseCutoffLIB = 
-            ui.CreateLIBTrio("Water Surface Noise Cutoff", "lstwo.WaterCustomizer.WaterSurfaceNoiseCutoff");
+            ui.CreateLIBTrio("Water Surface Noise Cutoff", "miky.WaterCustomizer.WaterSurfaceNoiseCutoff");
         noiseCutoffLIB.Input.Component.characterValidation = InputField.CharacterValidation.Decimal;
         noiseCutoffLIB.Button.OnClick = () =>
         {
@@ -222,7 +222,7 @@ public class WaterCustomizer : BaseHack
 
         ui.AddSpacer(6);
 
-        depthLIB = ui.CreateLIBTrio("Water Depth", "lstwo.WaterCustomizer.WaterDepth");
+        depthLIB = ui.CreateLIBTrio("Water Depth", "miky.WaterCustomizer.WaterDepth");
         depthLIB.Input.Component.characterValidation = InputField.CharacterValidation.Decimal;
         depthLIB.Button.OnClick = () =>
         {
@@ -237,7 +237,7 @@ public class WaterCustomizer : BaseHack
 
         ui.AddSpacer(6);
 
-        deepDepthLIB = ui.CreateLIBTrio("Water Deep Depth", "lstwo.WaterCustomizer.WaterDeepDepth");
+        deepDepthLIB = ui.CreateLIBTrio("Water Deep Depth", "miky.WaterCustomizer.WaterDeepDepth");
         deepDepthLIB.Input.Component.characterValidation = InputField.CharacterValidation.Decimal;
         deepDepthLIB.Button.OnClick = () =>
         {

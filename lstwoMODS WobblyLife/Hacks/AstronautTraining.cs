@@ -7,7 +7,7 @@ using lstwoMODS_Core.UI.TabMenus;
 using UnityEngine;
 using UnityEngine.UI;
 
-namespace lstwoMODS_WobblyLife.Hacks;
+namespace MikysMods.Hacks;
 
 /// <summary>
 /// AzzaMods parity: "Astronaut Training".
@@ -52,12 +52,12 @@ public class AstronautTraining : BaseHack
         ui.AddSpacer(6);
 
         ui.CreateButton("Get Astronaut Licence (Free)", GiveLicence,
-            "lstwo.AstronautTraining.GiveLicence", null, 256 * 3 + 32 * 2, 32);
+            "miky.AstronautTraining.GiveLicence", null, 256 * 3 + 32 * 2, 32);
 
         ui.AddSpacer(6);
 
         ui.CreateButton("Teleport to Astronaut Licence Shop", TeleportToShop,
-            "lstwo.AstronautTraining.Teleport", null, 256 * 3 + 32 * 2, 32);
+            "miky.AstronautTraining.Teleport", null, 256 * 3 + 32 * 2, 32);
 
         ui.AddSpacer(6);
 

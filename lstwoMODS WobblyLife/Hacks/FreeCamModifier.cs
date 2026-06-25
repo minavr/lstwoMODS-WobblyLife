@@ -5,19 +5,19 @@ using lstwoMODS_Core.UI.TabMenus;
 using UnityEngine;
 using UnityEngine.UI;
 
-namespace lstwoMODS_WobblyLife.Hacks;
+namespace MikysMods.Hacks;
 
 public class FreeCamModifier : BaseHack
 {
     public override void ConstructUI(GameObject root)
     {
-        new Harmony("lstwo.lstwoMODS_WobblyLife.FreeCamModifier").PatchAll(typeof(Patches));
+        new Harmony("miky.MikysMods.FreeCamModifier").PatchAll(typeof(Patches));
 
         var ui = new HacksUIHelper(root);
         
         ui.AddSpacer(6);
 
-        moveSpeedLIB = ui.CreateLIBTrio("Move Speed", "lstwo.FreeCamModifier.MoveSpeed", "5.0");
+        moveSpeedLIB = ui.CreateLIBTrio("Move Speed", "miky.FreeCamModifier.MoveSpeed", "5.0");
         moveSpeedLIB.Input.Component.characterValidation = InputField.CharacterValidation.Decimal;
         moveSpeedLIB.Button.OnClick = () =>
         {
@@ -26,7 +26,7 @@ public class FreeCamModifier : BaseHack
         
         ui.AddSpacer(6);
 
-        upMoveSpeedLIB = ui.CreateLIBTrio("Upwards Move Speed", "lstwo.FreeCamModifier.UpMoveSpeed", "5.0");
+        upMoveSpeedLIB = ui.CreateLIBTrio("Upwards Move Speed", "miky.FreeCamModifier.UpMoveSpeed", "5.0");
         upMoveSpeedLIB.Input.Component.characterValidation = InputField.CharacterValidation.Decimal;
         upMoveSpeedLIB.Button.OnClick = () =>
         {
@@ -35,7 +35,7 @@ public class FreeCamModifier : BaseHack
         
         ui.AddSpacer(6);
 
-        boostMultiplierLIB = ui.CreateLIBTrio("Boost Multiplier", "lstwo.FreeCamModifier.BoostMultiplier", "3.0");
+        boostMultiplierLIB = ui.CreateLIBTrio("Boost Multiplier", "miky.FreeCamModifier.BoostMultiplier", "3.0");
         boostMultiplierLIB.Input.Component.characterValidation = InputField.CharacterValidation.Decimal;
         boostMultiplierLIB.Button.OnClick = () =>
         {
@@ -44,7 +44,7 @@ public class FreeCamModifier : BaseHack
         
         ui.AddSpacer(6);
         
-        lockDistanceLIB = ui.CreateLIBTrio("Lock Distance", "lstwo.FreeCamModifier.LockDistance", "10.0");
+        lockDistanceLIB = ui.CreateLIBTrio("Lock Distance", "miky.FreeCamModifier.LockDistance", "10.0");
         lockDistanceLIB.Input.Component.characterValidation = InputField.CharacterValidation.Decimal;
         lockDistanceLIB.Button.OnClick = () =>
         {
@@ -53,11 +53,11 @@ public class FreeCamModifier : BaseHack
         
         ui.AddSpacer(6);
 
-        infiniteDistanceToggle = ui.CreateToggle("lstwo.FreeCamModifier.InfiniteDistance", "Infinite Distance", b => infiniteDistance = b);
+        infiniteDistanceToggle = ui.CreateToggle("miky.FreeCamModifier.InfiniteDistance", "Infinite Distance", b => infiniteDistance = b);
         
         ui.AddSpacer(6);
 
-        ignoreCollisionToggle = ui.CreateToggle("lstwo.FreeCamModifier.IgnoreCollision", "Ignore Collision", b => ignoreCollision = b);
+        ignoreCollisionToggle = ui.CreateToggle("miky.FreeCamModifier.IgnoreCollision", "Ignore Collision", b => ignoreCollision = b);
 
         ui.AddSpacer(6);
     }

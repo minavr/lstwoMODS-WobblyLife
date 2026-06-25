@@ -1,21 +1,21 @@
 ﻿using BepInEx;
 using UnityEngine;
 using System.Collections.Generic;
-using lstwoMODS_WobblyLife.UI.TabMenus;
+using MikysMods.UI.TabMenus;
 using System.Reflection;
 using System.Collections;
 using System;
 using BepInEx.Logging;
-using lstwoMODS_WobblyLife.CustomItems;
+using MikysMods.CustomItems;
 using BepInEx.Configuration;
 using System.Linq;
 using HawkNetworking;
-using lstwoMODS_WobblyLife.Hacks.JobManager;
+using MikysMods.Hacks.JobManager;
 using lstwoMODS_Core.UI.TabMenus;
 using Steamworks;
 using UnityEngine.SceneManagement;
 
-namespace lstwoMODS_WobblyLife;
+namespace MikysMods;
 
 [BepInPlugin(PluginInfo.PLUGIN_GUID, PluginInfo.PLUGIN_NAME, PluginInfo.PLUGIN_VERSION)]
 public class Plugin : BaseUnityPlugin
@@ -122,7 +122,7 @@ public class Plugin : BaseUnityPlugin
 
         lstwoMODS_Core.Plugin.UIConditions.Add(() => GameInstance.InstanceExists && GameInstance.Instance.GetGamemode());
 
-        AssetBundle = AssetUtils.LoadFromEmbeddedResources("lstwoMODS_WobblyLife.Resources.lstwomods.wobblylife.bundle");
+        AssetBundle = AssetUtils.LoadFromEmbeddedResources("MikysMods.Resources.lstwomods.wobblylife.bundle");
 
         PlayerHacksTab = new(AssetBundle.LoadAsset<Sprite>("PlayerModsIcon"), "Player Mods");
         VehicleHacksTab = new(AssetBundle.LoadAsset<Sprite>("VehicleModsIcon"), "Vehicle Mods");

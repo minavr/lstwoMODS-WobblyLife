@@ -1,5 +1,5 @@
 ﻿using HarmonyLib;
-using lstwoMODS_WobblyLife.UI.TabMenus;
+using MikysMods.UI.TabMenus;
 using UnityEngine;
 using UnityEngine.UI;
 using UniverseLib.UI.Models;
@@ -9,7 +9,7 @@ using lstwoMODS_Core.Hacks;
 using UnityExplorer.UI;
 using UnityExplorer;
 
-namespace lstwoMODS_WobblyLife.Hacks;
+namespace MikysMods.Hacks;
 
 public class CharacterManager : PlayerBasedHack
 {
@@ -86,12 +86,12 @@ public class CharacterManager : PlayerBasedHack
 
         ui.AddSpacer(6);
 
-        ui.CreateLBBTrio("Kill Player", "KillPlayer", () => KillPlayer(1), "Quick Kill Player", "lstwo.CharacterManager.QuickKillPlayer", () => KillPlayer(0), "Respawn Player", 
-            "lstwo.CharacterManager.RespawnPlayer");
+        ui.CreateLBBTrio("Kill Player", "KillPlayer", () => KillPlayer(1), "Quick Kill Player", "miky.CharacterManager.QuickKillPlayer", () => KillPlayer(0), "Respawn Player", 
+            "miky.CharacterManager.RespawnPlayer");
 
         ui.AddSpacer(6);
 
-        var akpLib = ui.CreateLIBTrio("Advanced Kill Player", "lstwo.CharacterManager.AdvancedKillPlayer", "Knockout Time in Seconds", null, "Kill");
+        var akpLib = ui.CreateLIBTrio("Advanced Kill Player", "miky.CharacterManager.AdvancedKillPlayer", "Knockout Time in Seconds", null, "Kill");
         akpLib.Button.OnClick = () => KillPlayer(float.Parse(akpLib.Input.Text));
         akpLib.Input.Component.characterValidation = InputField.CharacterValidation.Decimal;
 
@@ -101,22 +101,22 @@ public class CharacterManager : PlayerBasedHack
 
         ui.AddSpacer(6);
 
-        playerColorSliderR = ui.CreateSlider("lstwo.CharacterManager.playerColorSliderR");
+        playerColorSliderR = ui.CreateSlider("miky.CharacterManager.playerColorSliderR");
         playerColorSliderR.onValueChanged.AddListener(SetPlayerColorBtnR);
 
-        playerColorSliderG = ui.CreateSlider("lstwo.CharacterManager.playerColorSliderG");
+        playerColorSliderG = ui.CreateSlider("miky.CharacterManager.playerColorSliderG");
         playerColorSliderG.onValueChanged.AddListener(SetPlayerColorBtnG);
 
-        playerColorSliderB = ui.CreateSlider("lstwo.CharacterManager.playerColorSliderB");
+        playerColorSliderB = ui.CreateSlider("miky.CharacterManager.playerColorSliderB");
         playerColorSliderB.onValueChanged.AddListener(SetPlayerColorBtnB);
 
         ui.AddSpacer(6);
 
-        playerColorApplyBtn = ui.CreateButton("Apply", () => SetPlayerColor(NewPlayerColor, true, 0), "lstwo.CharacterManager.playerColorApplyBtn", new(0, .35f, 0));
+        playerColorApplyBtn = ui.CreateButton("Apply", () => SetPlayerColor(NewPlayerColor, true, 0), "miky.CharacterManager.playerColorApplyBtn", new(0, .35f, 0));
 
         ui.AddSpacer(6);
 
-        ui.CreateButton("Reset Character Color", ResetPlayerColor, "lstwo.CharacterManager.playerColorResetBtn");
+        ui.CreateButton("Reset Character Color", ResetPlayerColor, "miky.CharacterManager.playerColorResetBtn");
 
         ui.AddSpacer(6);
 
@@ -127,7 +127,7 @@ public class CharacterManager : PlayerBasedHack
                 InspectorManager.Inspect(Player.Character);
                 UIManager.ShowMenu = true;
             }
-        }, "lstwo.CharacterManager.Inspect", null, 256 * 3 + 32 * 2, 32);
+        }, "miky.CharacterManager.Inspect", null, 256 * 3 + 32 * 2, 32);
 
         ui.AddSpacer(6);
     }

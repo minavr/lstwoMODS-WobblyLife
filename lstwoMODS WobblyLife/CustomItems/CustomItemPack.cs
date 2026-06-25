@@ -6,7 +6,7 @@ using UnityEngine;
 using CustomItems;
 using Newtonsoft.Json;
 
-namespace lstwoMODS_WobblyLife.CustomItems;
+namespace MikysMods.CustomItems;
 
 public class CustomItemPack
 {

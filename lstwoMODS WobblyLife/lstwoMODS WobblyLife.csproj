@@ -2,8 +2,9 @@
 
   <PropertyGroup>
     <TargetFramework>net46</TargetFramework>
-    <AssemblyName>lstwoMODS_WobblyLife</AssemblyName>
-    <Description></Description>
+    <AssemblyName>MikysMods</AssemblyName>
+    <RootNamespace>MikysMods</RootNamespace>
+    <Description>MikysMods — Wobbly Life modpack (homage to AzzaMods, built on lstwoMODS Core)</Description>
     <Version>1.0.0</Version>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <LangVersion>latest</LangVersion>

@@ -2,7 +2,7 @@
 using lstwoMODS_Core;
 using lstwoMODS_Core.Hacks;
 using lstwoMODS_Core.UI.TabMenus;
-using lstwoMODS_WobblyLife.UI.TabMenus;
+using MikysMods.UI.TabMenus;
 using NWH.DWP2.WaterData;
 
 using System;
@@ -15,7 +15,7 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
-namespace lstwoMODS_WobblyLife.Hacks;
+namespace MikysMods.Hacks;
 
 public class FloodMod : BaseHack
 {
@@ -63,7 +63,7 @@ public class FloodMod : BaseHack
 
         ui.AddSpacer(6);
 
-        speedLIB = ui.CreateLIBTrio("Flood Speed (m/s)", "lstwo.FloodMod.SpeedLIB", "0.35");
+        speedLIB = ui.CreateLIBTrio("Flood Speed (m/s)", "miky.FloodMod.SpeedLIB", "0.35");
         speedLIB.Input.Component.characterValidation = InputField.CharacterValidation.Decimal;
         speedLIB.Button.OnClick = () =>
         {
@@ -74,27 +74,27 @@ public class FloodMod : BaseHack
 
         ui.AddSpacer(6);
 
-        startDepthLIB = ui.CreateLIBTrio("Flood Start Depth (m below sea level)", "lstwo.FloodMod.StartDepthLIB", "25.0");
+        startDepthLIB = ui.CreateLIBTrio("Flood Start Depth (m below sea level)", "miky.FloodMod.StartDepthLIB", "25.0");
         startDepthLIB.Input.Component.characterValidation = InputField.CharacterValidation.Decimal;
         startDepthLIB.Button.OnClick = () => floodStartDepth = float.Parse(startDepthLIB.Input.Text);
 
         ui.AddSpacer(6);
 
-        ui.CreateLBBTrio("Flood Controls", "lstwo.FloodMod.Controls", StartFloodClicked, "Start Flood", "lstwo.FloodMod.StartFlood",
-            () => { FloodManager.Instance?.EndFlood(); }, "End Flood", "lstwo.FloodMod.EndFlood");
+        ui.CreateLBBTrio("Flood Controls", "miky.FloodMod.Controls", StartFloodClicked, "Start Flood", "miky.FloodMod.StartFlood",
+            () => { FloodManager.Instance?.EndFlood(); }, "End Flood", "miky.FloodMod.EndFlood");
 
         ui.AddSpacer(6);
 
         // Instantly place the flood plane at sea level + offset (no gradual rise).
-        heightOffsetLIB = ui.CreateLIBTrio("Water Height Offset (m, -1 to 14.5)", "lstwo.FloodMod.HeightOffsetLIB", "0.0", SetWaterHeightClicked, "Set Water Height");
+        heightOffsetLIB = ui.CreateLIBTrio("Water Height Offset (m, -1 to 14.5)", "miky.FloodMod.HeightOffsetLIB", "0.0", SetWaterHeightClicked, "Set Water Height");
         heightOffsetLIB.Input.Component.characterValidation = InputField.CharacterValidation.Decimal;
 
         ui.AddSpacer(6);
 
         // Dry the oceans (Drought) / bring the original sea back (Restore Water).
-        ui.CreateLBBTrio("Drought Controls", "lstwo.FloodMod.DroughtControls",
-            () => { FloodManager.Instance?.TriggerDrought(); }, "Trigger Drought", "lstwo.FloodMod.TriggerDrought",
-            () => { FloodManager.Instance?.RestoreWater(); }, "Restore Water", "lstwo.FloodMod.RestoreWater");
+        ui.CreateLBBTrio("Drought Controls", "miky.FloodMod.DroughtControls",
+            () => { FloodManager.Instance?.TriggerDrought(); }, "Trigger Drought", "miky.FloodMod.TriggerDrought",
+            () => { FloodManager.Instance?.RestoreWater(); }, "Restore Water", "miky.FloodMod.RestoreWater");
 
         ui.AddSpacer(6);
 
@@ -105,7 +105,7 @@ public class FloodMod : BaseHack
         // While on, the flood plane height tracks the local player each frame so water
         // stays around them. Toggling on ensures the manager + flood plane exist so there
         // is something to drive.
-        ui.CreateToggle("lstwo.FloodMod.FollowPlayerToggle", "Make Water Follow Player", (value) =>
+        ui.CreateToggle("miky.FloodMod.FollowPlayerToggle", "Make Water Follow Player", (value) =>
         {
             followPlayer = value;
             if (value)
@@ -128,7 +128,7 @@ public class FloodMod : BaseHack
         ui.AddSpacer(6);
 
         // Water surface Y sits at (player Y + this). Default 10.
-        followOffsetLIB = ui.CreateLIBTrio("Follow Player Offset (m above player)", "lstwo.FloodMod.FollowOffsetLIB", "10.0");
+        followOffsetLIB = ui.CreateLIBTrio("Follow Player Offset (m above player)", "miky.FloodMod.FollowOffsetLIB", "10.0");
         followOffsetLIB.Input.Component.characterValidation = InputField.CharacterValidation.Decimal;
         followOffsetLIB.Button.OnClick = () =>
         {
@@ -141,7 +141,7 @@ public class FloodMod : BaseHack
         ui.AddSpacer(6);
 
         // When on, the follow only ever raises the water, never lowers it.
-        ui.CreateToggle("lstwo.FloodMod.FollowCannotLowerToggle", "Follow Water Cannot Lower", (value) =>
+        ui.CreateToggle("miky.FloodMod.FollowCannotLowerToggle", "Follow Water Cannot Lower", (value) =>
         {
             followCannotLower = value;
         }, followCannotLower);
@@ -150,7 +150,7 @@ public class FloodMod : BaseHack
 
         // Caps how fast (units/second) the follow can raise the water so it eases up
         // instead of snapping. 0 = uncapped.
-        followMaxRiseLIB = ui.CreateLIBTrio("Max Water Follow Rise Speed (m/s, 0 = uncapped)", "lstwo.FloodMod.FollowMaxRiseLIB", "0.0");
+        followMaxRiseLIB = ui.CreateLIBTrio("Max Water Follow Rise Speed (m/s, 0 = uncapped)", "miky.FloodMod.FollowMaxRiseLIB", "0.0");
         followMaxRiseLIB.Input.Component.characterValidation = InputField.CharacterValidation.Decimal;
         followMaxRiseLIB.Button.OnClick = () =>
         {
@@ -233,7 +233,7 @@ public class FloodMod : BaseHack
             // Dedicated, ACTIVE GameObject — not the flood plane, which is inactive,
             // and coroutines cannot run on inactive objects. It lives in the gameplay
             // scene so Hawk's registration batch services it.
-            var go = new GameObject("lstwo.FloodManager");
+            var go = new GameObject("miky.FloodManager");
             go.AddComponent<FloodManager>(); // Awake sets FloodManager.Instance
             Debug.Log("[lstwoMODS FloodMod] FloodManager created.");
         }

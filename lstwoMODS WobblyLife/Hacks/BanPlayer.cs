@@ -8,7 +8,7 @@ using lstwoMODS_Core.UI.TabMenus;
 using Steamworks;
 using UnityEngine;
 
-namespace lstwoMODS_WobblyLife.Hacks;
+namespace MikysMods.Hacks;
 
 public class BanPlayer : PlayerBasedHack
 {
@@ -35,7 +35,7 @@ public class BanPlayer : PlayerBasedHack
         
         ui.AddSpacer(6);
 
-        ui.CreateLBBTrio("Ban Player", "net.lstwo.banplayer", () =>
+        ui.CreateLBBTrio("Ban Player", "net.miky.banplayer", () =>
         {
             // GetOwner() returns HawkConnection; for a local/solo owner it is not a
             // SteamConnection, so guard instead of hard-casting (no one to ban offline).
@@ -45,7 +45,7 @@ public class BanPlayer : PlayerBasedHack
             }
             SessionBannedPlayerIDs.Add(new(steamConnection.steamId, steamConnection.Name));
         },
-            "Ban for Session", "net.lstwo.banplayer.session", () =>
+            "Ban for Session", "net.miky.banplayer.session", () =>
         {
             if (Player.Controller.networkObject.GetOwner() is not SteamConnection steamConnection)
             {
@@ -53,7 +53,7 @@ public class BanPlayer : PlayerBasedHack
             }
             PermanentlyBannedPlayers.Value.AddItem(new(steamConnection.steamId, steamConnection.Name));
         },
-            "Ban Permanently", "net.lstwo.banplayer.permanent");
+            "Ban Permanently", "net.miky.banplayer.permanent");
         
         ui.AddSpacer(6);
     }

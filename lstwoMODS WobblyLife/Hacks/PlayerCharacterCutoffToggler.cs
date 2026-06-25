@@ -1,11 +1,11 @@
 ﻿using HarmonyLib;
-using lstwoMODS_WobblyLife.UI.TabMenus;
+using MikysMods.UI.TabMenus;
 using UnityEngine;
 using lstwoMODS_Core;
 using lstwoMODS_Core.UI.TabMenus;
 using lstwoMODS_Core.Hacks;
 
-namespace lstwoMODS_WobblyLife.Hacks;
+namespace MikysMods.Hacks;
 
 public class PlayerCharacterCutoffToggler : BaseHack
 {
@@ -17,12 +17,12 @@ public class PlayerCharacterCutoffToggler : BaseHack
 
     public override void ConstructUI(GameObject root)
     {
-        new Harmony("lstwo.lstwoMODS_WobblyLife.CharacterManager").PatchAll(typeof(HarmonyPatches));
+        new Harmony("miky.MikysMods.CharacterManager").PatchAll(typeof(HarmonyPatches));
         var ui = new HacksUIHelper(root);
 
         ui.AddSpacer(6);
 
-        ui.CreateToggle("lstwo.MuseumManager.cutoff", "Allow Player Character Cutoff", (b) => characterCutoff = b, true);
+        ui.CreateToggle("miky.MuseumManager.cutoff", "Allow Player Character Cutoff", (b) => characterCutoff = b, true);
 
         ui.AddSpacer(6);
     }

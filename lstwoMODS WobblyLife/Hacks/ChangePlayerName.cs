@@ -3,7 +3,7 @@ using UniverseLib.UI.Models;
 using lstwoMODS_Core;
 using lstwoMODS_Core.UI.TabMenus;
 
-namespace lstwoMODS_WobblyLife.Hacks;
+namespace MikysMods.Hacks;
 
 public class ChangePlayerName : PlayerBasedHack
 {
@@ -28,7 +28,7 @@ public class ChangePlayerName : PlayerBasedHack
 
         ui.AddSpacer(6);
 
-        var lib = ui.CreateLIBTrio("Player Name", "lstwo.ChangePlayerName.Name", "Name");
+        var lib = ui.CreateLIBTrio("Player Name", "miky.ChangePlayerName.Name", "Name");
         lib.Button.OnClick = () => execute(lib.Input.Text);
         nameInput = lib.Input;
 

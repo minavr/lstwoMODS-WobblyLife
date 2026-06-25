@@ -4,12 +4,12 @@ using System.Linq;
 using lstwoMODS_Core;
 using lstwoMODS_Core.Hacks;
 using lstwoMODS_Core.UI.TabMenus;
-using lstwoMODS_WobblyLife.Hacks.ESP;
+using MikysMods.Hacks.ESP;
 using UnityEngine;
 using UnityEngine.UI;
 using Object = UnityEngine.Object;
 
-namespace lstwoMODS_WobblyLife.Hacks;
+namespace MikysMods.Hacks;
 
 /// <summary>
 /// Universal ESP — through-wall markers (boxes / lines / labels) for collectible &amp;
@@ -54,59 +54,59 @@ public class UniversalESP : BaseHack
         ui.AddSpacer(6);
 
         ui.CreateLabel("<b>Presents</b>");
-        ui.CreateToggle("lstwo.UniversalESP.Present.Enabled", "Enable Present ESP",
+        ui.CreateToggle("miky.UniversalESP.Present.Enabled", "Enable Present ESP",
             b => ESPManager.presentTracker.draw = b);
-        ui.CreateToggle("lstwo.UniversalESP.Present.DrawLines", "Draw Lines",
+        ui.CreateToggle("miky.UniversalESP.Present.DrawLines", "Draw Lines",
             b => ESPManager.presentTracker.drawLines = b);
-        ui.CreateToggle("lstwo.UniversalESP.Present.DrawBoxes", "Draw Boxes",
+        ui.CreateToggle("miky.UniversalESP.Present.DrawBoxes", "Draw Boxes",
             b => ESPManager.presentTracker.drawBoxes = b);
-        ui.CreateToggle("lstwo.UniversalESP.Present.DrawText", "Draw Text",
+        ui.CreateToggle("miky.UniversalESP.Present.DrawText", "Draw Text",
             b => ESPManager.presentTracker.drawText = b);
 
         ui.AddSpacer(12);
 
         ui.CreateLabel("<b>Treasure Spots</b>");
-        ui.CreateToggle("lstwo.UniversalESP.Treasure.Enabled", "Enable Treasure ESP",
+        ui.CreateToggle("miky.UniversalESP.Treasure.Enabled", "Enable Treasure ESP",
             b => ESPManager.treasureTracker.draw = b);
-        ui.CreateToggle("lstwo.UniversalESP.Treasure.DrawLines", "Draw Lines",
+        ui.CreateToggle("miky.UniversalESP.Treasure.DrawLines", "Draw Lines",
             b => ESPManager.treasureTracker.drawLines = b);
-        ui.CreateToggle("lstwo.UniversalESP.Treasure.DrawBoxes", "Draw Boxes",
+        ui.CreateToggle("miky.UniversalESP.Treasure.DrawBoxes", "Draw Boxes",
             b => ESPManager.treasureTracker.drawBoxes = b);
-        ui.CreateToggle("lstwo.UniversalESP.Treasure.DrawText", "Draw Text",
+        ui.CreateToggle("miky.UniversalESP.Treasure.DrawText", "Draw Text",
             b => ESPManager.treasureTracker.drawText = b);
         // Skip already-dug treasure spots (TreasureSpot.HasBeenDug()).
-        ui.CreateToggle("lstwo.UniversalESP.Treasure.HideDug", "Hide Already-Dug Spots",
+        ui.CreateToggle("miky.UniversalESP.Treasure.HideDug", "Hide Already-Dug Spots",
             b => _hideDugTreasure = b, true);
 
         ui.AddSpacer(12);
 
         ui.CreateLabel("<b>Museum Artifacts</b>");
-        ui.CreateToggle("lstwo.UniversalESP.Museum.Enabled", "Enable Museum Artifact ESP",
+        ui.CreateToggle("miky.UniversalESP.Museum.Enabled", "Enable Museum Artifact ESP",
             b => ESPManager.museumTracker.draw = b);
-        ui.CreateToggle("lstwo.UniversalESP.Museum.DrawLines", "Draw Lines",
+        ui.CreateToggle("miky.UniversalESP.Museum.DrawLines", "Draw Lines",
             b => ESPManager.museumTracker.drawLines = b);
-        ui.CreateToggle("lstwo.UniversalESP.Museum.DrawBoxes", "Draw Boxes",
+        ui.CreateToggle("miky.UniversalESP.Museum.DrawBoxes", "Draw Boxes",
             b => ESPManager.museumTracker.drawBoxes = b);
-        ui.CreateToggle("lstwo.UniversalESP.Museum.DrawText", "Draw Text",
+        ui.CreateToggle("miky.UniversalESP.Museum.DrawText", "Draw Text",
             b => ESPManager.museumTracker.drawText = b);
 
         ui.AddSpacer(12);
 
         ui.CreateLabel("<b>Fish</b> (only while one is on a line)");
-        ui.CreateToggle("lstwo.UniversalESP.Fish.Enabled", "Enable Fish ESP",
+        ui.CreateToggle("miky.UniversalESP.Fish.Enabled", "Enable Fish ESP",
             b => ESPManager.fishTracker.draw = b);
-        ui.CreateToggle("lstwo.UniversalESP.Fish.DrawLines", "Draw Lines",
+        ui.CreateToggle("miky.UniversalESP.Fish.DrawLines", "Draw Lines",
             b => ESPManager.fishTracker.drawLines = b);
-        ui.CreateToggle("lstwo.UniversalESP.Fish.DrawBoxes", "Draw Boxes",
+        ui.CreateToggle("miky.UniversalESP.Fish.DrawBoxes", "Draw Boxes",
             b => ESPManager.fishTracker.drawBoxes = b);
-        ui.CreateToggle("lstwo.UniversalESP.Fish.DrawText", "Draw Text",
+        ui.CreateToggle("miky.UniversalESP.Fish.DrawText", "Draw Text",
             b => ESPManager.fishTracker.drawText = b);
 
         ui.AddSpacer(12);
 
         // Shared max ESP distance applied to all four categories at once.
         var maxDistTrio = ui.CreateLIBTrio("Max ESP Distance (all categories)",
-            "lstwo.UniversalESP.MaxDistance", "300", null, "Apply");
+            "miky.UniversalESP.MaxDistance", "300", null, "Apply");
         maxDistTrio.Input.Component.characterValidation = InputField.CharacterValidation.Decimal;
         maxDistTrio.Input.Text = ESPManager.presentTracker.maxDistance.ToString();
         maxDistTrio.Button.OnClick = () =>

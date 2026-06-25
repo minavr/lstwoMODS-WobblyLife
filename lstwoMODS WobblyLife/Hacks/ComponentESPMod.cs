@@ -5,12 +5,12 @@ using System.Threading.Tasks;
 using lstwoMODS_Core;
 using lstwoMODS_Core.Hacks;
 using lstwoMODS_Core.UI.TabMenus;
-using lstwoMODS_WobblyLife.Hacks.ESP;
+using MikysMods.Hacks.ESP;
 using UnityEngine;
 using UnityExplorer;
 using Object = UnityEngine.Object;
 
-namespace lstwoMODS_WobblyLife.Hacks;
+namespace MikysMods.Hacks;
 
 // CRASHES THE GAME
 
@@ -22,25 +22,25 @@ public class ComponentESPMod : BaseHack
         
         ui.AddSpacer(6);
         
-        ui.CreateToggle("lstwo.ComponentESPMod.Enabled", "Enable Component ESP", b => Draw = b);
+        ui.CreateToggle("miky.ComponentESPMod.Enabled", "Enable Component ESP", b => Draw = b);
         
         ui.AddSpacer(12);
 
-        ui.CreateLBBTrio("Select Components to Track (Unity Explorer)", "lstwo.ComponentESPMod.SelectLBB", 
-            AddInspectedComponent, "Add", "lstwo.ComponentESPMod.AddButton", 
-            RemoveInspectedComponent, "Remove", "lstwo.ComponentESPMod.RemoveButton");
+        ui.CreateLBBTrio("Select Components to Track (Unity Explorer)", "miky.ComponentESPMod.SelectLBB", 
+            AddInspectedComponent, "Add", "miky.ComponentESPMod.AddButton", 
+            RemoveInspectedComponent, "Remove", "miky.ComponentESPMod.RemoveButton");
         
         ui.AddSpacer(12);
 
-        ui.CreateToggle("lstwo.ComponentESPMod.DrawLines", "Draw Lines", b => DrawLines = b);
+        ui.CreateToggle("miky.ComponentESPMod.DrawLines", "Draw Lines", b => DrawLines = b);
         
         ui.AddSpacer(6);
         
-        ui.CreateToggle("lstwo.ComponentESPMod.DrawBoxes", "Draw Boxes", b => DrawBoxes = b);
+        ui.CreateToggle("miky.ComponentESPMod.DrawBoxes", "Draw Boxes", b => DrawBoxes = b);
         
         ui.AddSpacer(6);
         
-        ui.CreateToggle("lstwo.ComponentESPMod.DrawText", "Draw Text", b => DrawText = b);
+        ui.CreateToggle("miky.ComponentESPMod.DrawText", "Draw Text", b => DrawText = b);
         
         ui.AddSpacer(6);
     }

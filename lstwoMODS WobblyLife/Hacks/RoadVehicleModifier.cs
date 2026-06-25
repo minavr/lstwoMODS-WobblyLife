@@ -1,4 +1,4 @@
-﻿using lstwoMODS_WobblyLife.UI.TabMenus;
+﻿using MikysMods.UI.TabMenus;
 using RuntimeInspectorNamespace;
 using System;
 using System.Collections.Generic;
@@ -16,7 +16,7 @@ using UnityEngine.Rendering.PostProcessing;
 using UnityExplorer.UI;
 using UnityExplorer;
 
-namespace lstwoMODS_WobblyLife.Hacks;
+namespace MikysMods.Hacks;
 
 public class RoadVehicleModifier : PlayerBasedHack
 {
@@ -47,19 +47,19 @@ public class RoadVehicleModifier : PlayerBasedHack
             
         ui.AddSpacer(6);
             
-        indestructable = ui.CreateToggle("lstwo.RoadVehicle.indestructible", "Is indestructible", (b) => vehicle.SetIndestructable(this, b));
-        lockMovement = ui.CreateToggle("lstwo.RoadVehicle.lock movement", "Lock movement", (b) => vehicle.SetLockMovement(this, b));
-        isPersonal = ui.CreateToggle("lstwo.RoadVehicle.is personal", "Is personal vehicle", (b) => vehicle.SetIsPersonalVehicle(b));
+        indestructable = ui.CreateToggle("miky.RoadVehicle.indestructible", "Is indestructible", (b) => vehicle.SetIndestructable(this, b));
+        lockMovement = ui.CreateToggle("miky.RoadVehicle.lock movement", "Lock movement", (b) => vehicle.SetLockMovement(this, b));
+        isPersonal = ui.CreateToggle("miky.RoadVehicle.is personal", "Is personal vehicle", (b) => vehicle.SetIsPersonalVehicle(b));
 
         ui.AddSpacer(6);
 
-        damageSpeed = ui.CreateLIBTrio("Set damage speed multiplier", "lstwo.RoadVehicle.damage speed", "multiplier");
+        damageSpeed = ui.CreateLIBTrio("Set damage speed multiplier", "miky.RoadVehicle.damage speed", "multiplier");
         damageSpeed.Button.OnClick = () => movement.SetDamageSpeedMul(float.Parse(damageSpeed.Input.Text));
         damageSpeed.Input.Component.characterValidation = InputField.CharacterValidation.Decimal;
 
         ui.AddSpacer(6);
 
-        topSpeedMph = ui.CreateLIBTrio("Set top speed in mph", "lstwo.RoadVehicle.top speed", "Top speed in mph");
+        topSpeedMph = ui.CreateLIBTrio("Set top speed in mph", "miky.RoadVehicle.top speed", "Top speed in mph");
         topSpeedMph.Button.OnClick = () =>
         {
             movement.GetType().GetField("defaultTopSpeedMph", Plugin.Flags).SetValue(movement, float.Parse(topSpeedMph.Input.Text));
@@ -70,7 +70,7 @@ public class RoadVehicleModifier : PlayerBasedHack
         ui.AddSpacer(6);
 
         // Acceleration multiplier — scales the private "maxTorque" (engine power) field. Supports 0 and negative values.
-        acceleration = ui.CreateLIBTrio("Acceleration multiplier", "lstwo.RoadVehicle.acceleration", "Multiplier (e.g. 2, 0, -1)");
+        acceleration = ui.CreateLIBTrio("Acceleration multiplier", "miky.RoadVehicle.acceleration", "Multiplier (e.g. 2, 0, -1)");
         acceleration.Button.OnClick = () =>
         {
             if (movement == null) return;
@@ -94,19 +94,19 @@ public class RoadVehicleModifier : PlayerBasedHack
 
         ui.AddSpacer(6);
 
-        downForce = ui.CreateLIBTrio("Down force", "lstwo.RoadVehicle.down force", "Down Force");
+        downForce = ui.CreateLIBTrio("Down force", "miky.RoadVehicle.down force", "Down Force");
         downForce.Button.OnClick = () => movement.GetType().GetField("downForce", Plugin.Flags).SetValue(movement, float.Parse(downForce.Input.Text));
         downForce.Input.Component.characterValidation = InputField.CharacterValidation.Decimal;
 
         ui.AddSpacer(6);
 
-        wheelStiffness = ui.CreateLIBTrio("Wheel stiffness", "lstwo.RoadVehicle.wheel stiffness");
+        wheelStiffness = ui.CreateLIBTrio("Wheel stiffness", "miky.RoadVehicle.wheel stiffness");
         wheelStiffness.Button.OnClick = () => movement.GetType().GetField("wheelStiffness", Plugin.Flags).SetValue(movement, float.Parse(wheelStiffness.Input.Text));
         wheelStiffness.Input.Component.characterValidation = InputField.CharacterValidation.Decimal;
 
         ui.AddSpacer(12);
 
-        hasBoost = ui.CreateToggle("lstwo.RoadVehicle.has boost", "Has Boost", (b) =>
+        hasBoost = ui.CreateToggle("miky.RoadVehicle.has boost", "Has Boost", (b) =>
         {
             movement.GetType().GetField("bAllowBoost", Plugin.Flags).SetValue(movement, b);
 
@@ -124,13 +124,13 @@ public class RoadVehicleModifier : PlayerBasedHack
 
         ui.AddSpacer(6);
 
-        boostPow = ui.CreateLIBTrio("Boost power", "lstwo.RoadVehicle.boost pow", "Boost Power");
+        boostPow = ui.CreateLIBTrio("Boost power", "miky.RoadVehicle.boost pow", "Boost Power");
         boostPow.Button.OnClick = () => movement.GetType().GetField("boostPow", Plugin.Flags).SetValue(movement, float.Parse(boostPow.Input.Text));
         boostPow.Input.Component.characterValidation = InputField.CharacterValidation.Decimal;
 
         ui.AddSpacer(6);
 
-        boostSeconds = ui.CreateLIBTrio("Boost Seconds", "lstwo.RoadVehicle.Boost Seconds", "Seconds");
+        boostSeconds = ui.CreateLIBTrio("Boost Seconds", "miky.RoadVehicle.Boost Seconds", "Seconds");
         boostSeconds.Button.OnClick = () => movement.GetType().GetField("boostSeconds", Plugin.Flags).SetValue(movement, float.Parse(boostSeconds.Input.Text));
         boostSeconds.Input.Component.characterValidation = InputField.CharacterValidation.Decimal;
 
@@ -140,18 +140,18 @@ public class RoadVehicleModifier : PlayerBasedHack
 
         ui.AddSpacer(6);
 
-        colorSliderR = ui.CreateSlider("lstwo.RoadVehicle.colorSliderR");
+        colorSliderR = ui.CreateSlider("miky.RoadVehicle.colorSliderR");
         colorSliderR.onValueChanged.AddListener(SetVehicleColorR);
 
-        colorSliderG = ui.CreateSlider("lstwo.RoadVehicle.colorSliderG");
+        colorSliderG = ui.CreateSlider("miky.RoadVehicle.colorSliderG");
         colorSliderG.onValueChanged.AddListener(SetVehicleColorG);
 
-        colorSliderB = ui.CreateSlider("lstwo.RoadVehicle.colorSliderB");
+        colorSliderB = ui.CreateSlider("miky.RoadVehicle.colorSliderB");
         colorSliderB.onValueChanged.AddListener(SetVehicleColorB);
 
         ui.AddSpacer(6);
 
-        colorApplyBtn = ui.CreateButton("Apply To This Vehicle", () => ApplyColorToVehicle(vehicle, NewVehicleColor), "lstwo.RoadVehicle.colorApplyBtn", new(0, .35f, 0));
+        colorApplyBtn = ui.CreateButton("Apply To This Vehicle", () => ApplyColorToVehicle(vehicle, NewVehicleColor), "miky.RoadVehicle.colorApplyBtn", new(0, .35f, 0));
 
         ui.AddSpacer(6);
 
@@ -161,7 +161,7 @@ public class RoadVehicleModifier : PlayerBasedHack
             {
                 ApplyColorToVehicle(v, NewVehicleColor);
             }
-        }, "lstwo.RoadVehicle.colorAllBtn", null, 256 * 3 + 32 * 2, 32);
+        }, "miky.RoadVehicle.colorAllBtn", null, 256 * 3 + 32 * 2, 32);
 
         ui.AddSpacer(12);
 
@@ -171,7 +171,7 @@ public class RoadVehicleModifier : PlayerBasedHack
             {
                 ExplodeVehicle(v);
             }
-        }, "lstwo.RoadVehicle.explodeAllBtn", new(.5f, 0, 0), 256 * 3 + 32 * 2, 32);
+        }, "miky.RoadVehicle.explodeAllBtn", new(.5f, 0, 0), 256 * 3 + 32 * 2, 32);
 
         ui.AddSpacer(6);
 
@@ -182,7 +182,7 @@ public class RoadVehicleModifier : PlayerBasedHack
                 InspectorManager.Inspect(vehicle.gameObject);
                 UIManager.ShowMenu = true;
             }
-        }, "lstwo.RoadVehicle.inspect", null, 256 * 3 + 32 * 2, 32);
+        }, "miky.RoadVehicle.inspect", null, 256 * 3 + 32 * 2, 32);
 
         ui.AddSpacer(6);
     }

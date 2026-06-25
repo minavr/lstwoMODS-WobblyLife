@@ -3,7 +3,7 @@ using lstwoMODS_Core.UI.TabMenus;
 using UnityEngine;
 using UnityEngine.UI;
 
-namespace lstwoMODS_WobblyLife.Hacks;
+namespace MikysMods.Hacks;
 
 public class SizeChanger : PlayerBasedHack
 {
@@ -70,7 +70,7 @@ public class SizeChanger : PlayerBasedHack
 
         ui.AddSpacer(6);
 
-        var lib = ui.CreateLIBTrio("Change Player Character Size", "lstwo.SizeChanger.ChangeSize", "1.0");
+        var lib = ui.CreateLIBTrio("Change Player Character Size", "miky.SizeChanger.ChangeSize", "1.0");
         lib.Input.Component.characterValidation = InputField.CharacterValidation.Decimal;
         lib.Button.OnClick = () =>
         {
@@ -87,7 +87,7 @@ public class SizeChanger : PlayerBasedHack
         ui.AddSpacer(6);
 
         // Independent limb scaling as percentages (100 = normal, 200 = 2x, 50 = half).
-        var headLib = ui.CreateLIBTrio("Head Scale (%)", "lstwo.SizeChanger.HeadScale", "100");
+        var headLib = ui.CreateLIBTrio("Head Scale (%)", "miky.SizeChanger.HeadScale", "100");
         headLib.Input.Component.characterValidation = InputField.CharacterValidation.Decimal;
         headLib.Button.OnClick = () =>
         {
@@ -101,7 +101,7 @@ public class SizeChanger : PlayerBasedHack
 
         ui.AddSpacer(6);
 
-        var armLib = ui.CreateLIBTrio("Arm Scale (%)", "lstwo.SizeChanger.ArmScale", "100");
+        var armLib = ui.CreateLIBTrio("Arm Scale (%)", "miky.SizeChanger.ArmScale", "100");
         armLib.Input.Component.characterValidation = InputField.CharacterValidation.Decimal;
         armLib.Button.OnClick = () =>
         {
@@ -115,7 +115,7 @@ public class SizeChanger : PlayerBasedHack
 
         ui.AddSpacer(6);
 
-        var legLib = ui.CreateLIBTrio("Leg Scale (%)", "lstwo.SizeChanger.LegScale", "100");
+        var legLib = ui.CreateLIBTrio("Leg Scale (%)", "miky.SizeChanger.LegScale", "100");
         legLib.Input.Component.characterValidation = InputField.CharacterValidation.Decimal;
         legLib.Button.OnClick = () =>
         {

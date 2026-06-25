@@ -4,11 +4,11 @@ using HarmonyLib;
 using lstwoMODS_Core;
 using lstwoMODS_Core.Hacks;
 using lstwoMODS_Core.UI.TabMenus;
-using lstwoMODS_WobblyLife.UI.TabMenus;
+using MikysMods.UI.TabMenus;
 using UnityEngine;
 using UnityEngine.UI;
 
-namespace lstwoMODS_WobblyLife.Hacks;
+namespace MikysMods.Hacks;
 
 /// <summary>
 /// Greatly increases the LOCAL player's grab strength so heavier objects can be
@@ -73,7 +73,7 @@ public class SuperGrabStrength : BaseHack
         ui.AddSpacer(6);
 
         enableToggle = ui.CreateToggle(
-            "lstwo.SuperGrabStrength.Enable",
+            "miky.SuperGrabStrength.Enable",
             "Enable Super Grab Strength (Only for you)",
             SetEnabled,
             enabled);
@@ -82,7 +82,7 @@ public class SuperGrabStrength : BaseHack
 
         multiplierLib = ui.CreateLIBTrio(
             "Grab Strength Multiplier",
-            "lstwo.SuperGrabStrength.Multiplier",
+            "miky.SuperGrabStrength.Multiplier",
             "Multiplier");
         multiplierLib.Input.Text = strengthMultiplier.ToString();
         multiplierLib.Input.Component.characterValidation = InputField.CharacterValidation.Decimal;

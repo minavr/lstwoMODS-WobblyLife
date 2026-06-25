@@ -4,7 +4,7 @@ using lstwoMODS_Core.UI.TabMenus;
 using UnityEngine;
 using UnityEngine.UI;
 
-namespace lstwoMODS_WobblyLife.Hacks;
+namespace MikysMods.Hacks;
 
 /// <summary>
 /// AzzaMods parity: "Give Space Credits".
@@ -48,7 +48,7 @@ public class GiveSpaceCredits : BaseHack
 
         ui.AddSpacer(6);
 
-        amountLib = ui.CreateLIBTrio("Amount", "lstwo.GiveSpaceCredits.Amount", "1000", GiveCredits, "Give Space Credits");
+        amountLib = ui.CreateLIBTrio("Amount", "miky.GiveSpaceCredits.Amount", "1000", GiveCredits, "Give Space Credits");
         amountLib.Input.Component.characterValidation = InputField.CharacterValidation.Integer;
 
         ui.AddSpacer(6);

@@ -7,7 +7,7 @@ using lstwoMODS_Core.UI.TabMenus;
 using UnityEngine;
 using UnityEngine.UI;
 
-namespace lstwoMODS_WobblyLife.Hacks;
+namespace MikysMods.Hacks;
 
 public class TreasureHunter : BaseHack
 {
@@ -45,27 +45,27 @@ public class TreasureHunter : BaseHack
         ui.AddSpacer(6);
 
         ui.CreateButton("Teleport Nearest Treasure To Me", TeleportTreasureToMe,
-            "lstwo.TreasureHunter.TreasureToMe", null, WideButton, 32);
+            "miky.TreasureHunter.TreasureToMe", null, WideButton, 32);
 
         ui.AddSpacer(6);
 
         ui.CreateButton("Teleport To Nearest Treasure", TeleportToTreasure,
-            "lstwo.TreasureHunter.ToTreasure", null, WideButton, 32);
+            "miky.TreasureHunter.ToTreasure", null, WideButton, 32);
 
         ui.AddSpacer(6);
 
         ui.CreateButton("Dig Nearest Treasure (no detector)", DigNearestTreasure,
-            "lstwo.TreasureHunter.Dig", null, WideButton, 32);
+            "miky.TreasureHunter.Dig", null, WideButton, 32);
 
         ui.AddSpacer(6);
 
         ui.CreateButton("Spawn Random Artifact Treasure", SpawnRandomArtifact,
-            "lstwo.TreasureHunter.SpawnArtifact", null, WideButton, 32);
+            "miky.TreasureHunter.SpawnArtifact", null, WideButton, 32);
 
         ui.AddSpacer(6);
 
         ui.CreateButton("Spawn Metal Detector", SpawnMetalDetector,
-            "lstwo.TreasureHunter.SpawnDetector", null, WideButton, 32);
+            "miky.TreasureHunter.SpawnDetector", null, WideButton, 32);
 
         ui.AddSpacer(6);
 

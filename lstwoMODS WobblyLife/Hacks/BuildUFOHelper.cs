@@ -1,11 +1,11 @@
 using lstwoMODS_Core;
 using lstwoMODS_Core.Hacks;
 using lstwoMODS_Core.UI.TabMenus;
-using lstwoMODS_WobblyLife.UI.TabMenus;
+using MikysMods.UI.TabMenus;
 using UnityEngine;
 using UnityEngine.UI;
 
-namespace lstwoMODS_WobblyLife.Hacks;
+namespace MikysMods.Hacks;
 
 public class BuildUFOHelper : BaseHack
 {
@@ -44,67 +44,67 @@ public class BuildUFOHelper : BaseHack
         ui.AddSpacer(6);
 
         // Play intro / start the mission - sets bInitial and starts it (idempotent).
-        ui.CreateLBDuo("Play Intro / Start Mission", "lstwo.BuildUFOHelper.PlayIntro",
+        ui.CreateLBDuo("Play Intro / Start Mission", "miky.BuildUFOHelper.PlayIntro",
             () => { BuildUFOMission?.Initial(); RefreshStatus(); }, "Start",
-            "lstwo.BuildUFOHelper.PlayIntroButton");
+            "miky.BuildUFOHelper.PlayIntroButton");
 
         ui.AddSpacer(6);
 
         // One button per collectible part. Each Collect call is idempotent (guarded by HasPart internally).
-        ui.CreateLBDuo("Collect Keys", "lstwo.BuildUFOHelper.CollectKeys",
+        ui.CreateLBDuo("Collect Keys", "miky.BuildUFOHelper.CollectKeys",
             () => { BuildUFOMission?.Collect(MissionBuildUFOPart.Keys); RefreshStatus(); }, "Collect",
-            "lstwo.BuildUFOHelper.CollectKeysButton");
+            "miky.BuildUFOHelper.CollectKeysButton");
 
         ui.AddSpacer(6);
 
-        ui.CreateLBDuo("Collect Battery", "lstwo.BuildUFOHelper.CollectBattery",
+        ui.CreateLBDuo("Collect Battery", "miky.BuildUFOHelper.CollectBattery",
             () => { BuildUFOMission?.Collect(MissionBuildUFOPart.Battery); RefreshStatus(); }, "Collect",
-            "lstwo.BuildUFOHelper.CollectBatteryButton");
+            "miky.BuildUFOHelper.CollectBatteryButton");
 
         ui.AddSpacer(6);
 
-        ui.CreateLBDuo("Collect Fuse", "lstwo.BuildUFOHelper.CollectFuse",
+        ui.CreateLBDuo("Collect Fuse", "miky.BuildUFOHelper.CollectFuse",
             () => { BuildUFOMission?.Collect(MissionBuildUFOPart.Fuse); RefreshStatus(); }, "Collect",
-            "lstwo.BuildUFOHelper.CollectFuseButton");
+            "miky.BuildUFOHelper.CollectFuseButton");
 
         ui.AddSpacer(6);
 
-        ui.CreateLBDuo("Collect Fuel", "lstwo.BuildUFOHelper.CollectFuel",
+        ui.CreateLBDuo("Collect Fuel", "miky.BuildUFOHelper.CollectFuel",
             () => { BuildUFOMission?.Collect(MissionBuildUFOPart.Fuel); RefreshStatus(); }, "Collect",
-            "lstwo.BuildUFOHelper.CollectFuelButton");
+            "miky.BuildUFOHelper.CollectFuelButton");
 
         ui.AddSpacer(6);
 
         // Convenience - collect all four parts at once.
-        ui.CreateLBDuo("Collect All Parts", "lstwo.BuildUFOHelper.CollectAll", CollectAllParts, "Collect",
-            "lstwo.BuildUFOHelper.CollectAllButton");
+        ui.CreateLBDuo("Collect All Parts", "miky.BuildUFOHelper.CollectAll", CollectAllParts, "Collect",
+            "miky.BuildUFOHelper.CollectAllButton");
 
         ui.AddSpacer(6);
 
         // Authentic completion path: the cutscene coroutine ends in CompleteMission() and grants the UFO
         // vehicle reward. Idempotent via the cutsceneCoroutine != null guard inside StartCutscene.
-        ui.CreateLBDuo("Finish (Play Cutscene)", "lstwo.BuildUFOHelper.Finish",
+        ui.CreateLBDuo("Finish (Play Cutscene)", "miky.BuildUFOHelper.Finish",
             () => { BuildUFOMission?.StartCutscene(); RefreshStatus(); }, "Finish",
-            "lstwo.BuildUFOHelper.FinishButton");
+            "miky.BuildUFOHelper.FinishButton");
 
         ui.AddSpacer(6);
 
         // Direct force-complete fallback - skips the cutscene/reward grant logic, use only if the cutscene
         // cannot be triggered. CompleteMission is public on the base WorldMission.
-        ui.CreateLBDuo("Force Complete", "lstwo.BuildUFOHelper.ForceComplete",
+        ui.CreateLBDuo("Force Complete", "miky.BuildUFOHelper.ForceComplete",
             () => { BuildUFOMission?.CompleteMission(); RefreshStatus(); }, "Complete",
-            "lstwo.BuildUFOHelper.ForceCompleteButton");
+            "miky.BuildUFOHelper.ForceCompleteButton");
 
         ui.AddSpacer(6);
 
         // Run every step in the correct order. Each call is internally idempotent.
-        ui.CreateLBDuo("Complete All Steps", "lstwo.BuildUFOHelper.CompleteAll", CompleteAll, "Complete",
-            "lstwo.BuildUFOHelper.CompleteAllButton");
+        ui.CreateLBDuo("Complete All Steps", "miky.BuildUFOHelper.CompleteAll", CompleteAll, "Complete",
+            "miky.BuildUFOHelper.CompleteAllButton");
 
         ui.AddSpacer(6);
 
-        ui.CreateLBDuo("Teleport to UFO Site", "lstwo.BuildUFOHelper.Teleport", TeleportToUFOSite,
-            "Teleport", "lstwo.BuildUFOHelper.TeleportButton");
+        ui.CreateLBDuo("Teleport to UFO Site", "miky.BuildUFOHelper.Teleport", TeleportToUFOSite,
+            "Teleport", "miky.BuildUFOHelper.TeleportButton");
 
         ui.AddSpacer(6);
 

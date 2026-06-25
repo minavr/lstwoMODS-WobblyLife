@@ -4,7 +4,7 @@ using lstwoMODS_Core;
 using lstwoMODS_Core.UI.TabMenus;
 using UnityEngine;
 
-namespace lstwoMODS_WobblyLife.Hacks;
+namespace MikysMods.Hacks;
 
 public class JobStarter : PlayerBasedHack
 {
@@ -14,7 +14,7 @@ public class JobStarter : PlayerBasedHack
         
         ui.AddSpacer(6);
 
-        startJobLDB = ui.CreateLDBTrio("Start Job", "lstwo.JobStarter.StartJob", "", 16, null, null, "Start");
+        startJobLDB = ui.CreateLDBTrio("Start Job", "miky.JobStarter.StartJob", "", 16, null, null, "Start");
         startJobLDB.Button.OnClick = () =>
         {
             var selectedIndex = startJobLDB.Dropdown.value;

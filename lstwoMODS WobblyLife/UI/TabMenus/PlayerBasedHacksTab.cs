@@ -1,6 +1,6 @@
 ﻿using lstwoMODS_Core;
 using lstwoMODS_Core.UI.TabMenus;
-using lstwoMODS_WobblyLife.Hacks;
+using MikysMods.Hacks;
 using System;
 using System.CodeDom;
 using System.Collections.Generic;
@@ -8,7 +8,7 @@ using UnityEngine;
 using UnityEngine.UI;
 using UniverseLib.UI;
 
-namespace lstwoMODS_WobblyLife.UI.TabMenus;
+namespace MikysMods.UI.TabMenus;
 
 public class PlayerBasedHacksTab : HacksTab
 {
@@ -41,7 +41,7 @@ public class PlayerBasedHacksTab : HacksTab
             }
         }
 
-        playerDropdown = ui.CreateDropdown("lstwo.PlayerBasedHack.playerDropdown", (index) =>
+        playerDropdown = ui.CreateDropdown("miky.PlayerBasedHack.playerDropdown", (index) =>
         {
             if (index < players.Length)
             {
@@ -71,7 +71,7 @@ public class PlayerBasedHacksTab : HacksTab
 
         // Search box to filter this tab's mods by name (the InfoHack panel is excluded — its
         // visibility is driven by player-ownership logic, not the search).
-        var searchField = ui.CreateInputField(" Search mods...", "lstwo.PlayerBasedHacksTab.Search");
+        var searchField = ui.CreateInputField(" Search mods...", "miky.PlayerBasedHacksTab.Search");
         var entries = new List<GameObject>();
 
         bool b = true;

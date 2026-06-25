@@ -6,7 +6,7 @@ using lstwoMODS_Core.UI.TabMenus;
 using UnityEngine;
 using UnityEngine.UI;
 
-namespace lstwoMODS_WobblyLife.Hacks;
+namespace MikysMods.Hacks;
 
 /// <summary>
 /// Fixed Camera (AzzaMods parity). Pins the free-camera to a stored world transform so it no
@@ -73,31 +73,31 @@ public class FixedCamera : BaseHack
 
         ui.AddSpacer(6);
         activeToggle = ui.CreateToggle(
-            "lstwo.FixedCamera.Active",
+            "miky.FixedCamera.Active",
             "Fixed Position Camera Active",
             b => fixedActive = b,
             fixedActive);
 
         ui.AddSpacer(6);
-        ui.CreateButton("Enter Free Cam", EnterFreeCam, "lstwo.FixedCamera.EnterFreeCam", null, 256 * 3 + 32 * 2, 32);
+        ui.CreateButton("Enter Free Cam", EnterFreeCam, "miky.FixedCamera.EnterFreeCam", null, 256 * 3 + 32 * 2, 32);
 
         ui.AddSpacer(6);
-        ui.CreateButton("Record Camera Position", RecordCameraPosition, "lstwo.FixedCamera.Record", null, 256 * 3 + 32 * 2, 32);
+        ui.CreateButton("Record Camera Position", RecordCameraPosition, "miky.FixedCamera.Record", null, 256 * 3 + 32 * 2, 32);
 
         // ----- Position -----
         ui.AddSpacer(6);
         ui.CreateLabel("<b>Camera Position</b>");
 
         ui.AddSpacer(6);
-        posXLIB = MakeDecimalTrio(ui, "Position X", "lstwo.FixedCamera.PosX",
+        posXLIB = MakeDecimalTrio(ui, "Position X", "miky.FixedCamera.PosX",
             () => { if (TryParse(posXLIB, out var v)) { pos.x = v; } });
 
         ui.AddSpacer(6);
-        posYLIB = MakeDecimalTrio(ui, "Position Y", "lstwo.FixedCamera.PosY",
+        posYLIB = MakeDecimalTrio(ui, "Position Y", "miky.FixedCamera.PosY",
             () => { if (TryParse(posYLIB, out var v)) { pos.y = v; } });
 
         ui.AddSpacer(6);
-        posZLIB = MakeDecimalTrio(ui, "Position Z", "lstwo.FixedCamera.PosZ",
+        posZLIB = MakeDecimalTrio(ui, "Position Z", "miky.FixedCamera.PosZ",
             () => { if (TryParse(posZLIB, out var v)) { pos.z = v; } });
 
         // ----- Rotation -----
@@ -105,36 +105,36 @@ public class FixedCamera : BaseHack
         ui.CreateLabel("<b>Camera Rotation</b>");
 
         ui.AddSpacer(6);
-        rotXLIB = MakeDecimalTrio(ui, "Rotation X", "lstwo.FixedCamera.RotX",
+        rotXLIB = MakeDecimalTrio(ui, "Rotation X", "miky.FixedCamera.RotX",
             () => { if (TryParse(rotXLIB, out var v)) { rot.x = v; } });
 
         ui.AddSpacer(6);
-        rotYLIB = MakeDecimalTrio(ui, "Rotation Y", "lstwo.FixedCamera.RotY",
+        rotYLIB = MakeDecimalTrio(ui, "Rotation Y", "miky.FixedCamera.RotY",
             () => { if (TryParse(rotYLIB, out var v)) { rot.y = v; } });
 
         ui.AddSpacer(6);
-        rotZLIB = MakeDecimalTrio(ui, "Rotation Z", "lstwo.FixedCamera.RotZ",
+        rotZLIB = MakeDecimalTrio(ui, "Rotation Z", "miky.FixedCamera.RotZ",
             () => { if (TryParse(rotZLIB, out var v)) { rot.z = v; } });
 
         // ----- Adjustment speed + nudges -----
         ui.AddSpacer(6);
-        speedLIB = MakeDecimalTrio(ui, "Adjustment Speed", "lstwo.FixedCamera.Speed",
+        speedLIB = MakeDecimalTrio(ui, "Adjustment Speed", "miky.FixedCamera.Speed",
             () => { if (TryParse(speedLIB, out var v)) { adjustSpeed = v; } });
 
         ui.AddSpacer(6);
-        ui.CreateLBBTrio("Move", "lstwo.FixedCamera.NudgeFB",
-            () => Nudge(Vector3.forward), "Forward", "lstwo.FixedCamera.Forward",
-            () => Nudge(Vector3.back), "Back", "lstwo.FixedCamera.Back");
+        ui.CreateLBBTrio("Move", "miky.FixedCamera.NudgeFB",
+            () => Nudge(Vector3.forward), "Forward", "miky.FixedCamera.Forward",
+            () => Nudge(Vector3.back), "Back", "miky.FixedCamera.Back");
 
         ui.AddSpacer(6);
-        ui.CreateLBBTrio("Move", "lstwo.FixedCamera.NudgeLR",
-            () => Nudge(Vector3.left), "Left", "lstwo.FixedCamera.Left",
-            () => Nudge(Vector3.right), "Right", "lstwo.FixedCamera.Right");
+        ui.CreateLBBTrio("Move", "miky.FixedCamera.NudgeLR",
+            () => Nudge(Vector3.left), "Left", "miky.FixedCamera.Left",
+            () => Nudge(Vector3.right), "Right", "miky.FixedCamera.Right");
 
         ui.AddSpacer(6);
-        ui.CreateLBBTrio("Move", "lstwo.FixedCamera.NudgeUD",
-            () => Nudge(Vector3.up), "Up", "lstwo.FixedCamera.Up",
-            () => Nudge(Vector3.down), "Down", "lstwo.FixedCamera.Down");
+        ui.CreateLBBTrio("Move", "miky.FixedCamera.NudgeUD",
+            () => Nudge(Vector3.up), "Up", "miky.FixedCamera.Up",
+            () => Nudge(Vector3.down), "Down", "miky.FixedCamera.Down");
 
         ui.AddSpacer(6);
         statusLabel = ui.CreateLabel("");

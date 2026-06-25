@@ -1,5 +1,5 @@
 ﻿using HarmonyLib;
-using lstwoMODS_WobblyLife.UI.TabMenus;
+using MikysMods.UI.TabMenus;
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -14,7 +14,7 @@ using lstwoMODS_Core;
 using lstwoMODS_Core.UI.TabMenus;
 using lstwoMODS_Core.Hacks;
 
-namespace lstwoMODS_WobblyLife.Hacks;
+namespace MikysMods.Hacks;
 
 public class RealisticCarCrashes : BaseHack
 {
@@ -29,17 +29,17 @@ public class RealisticCarCrashes : BaseHack
 
     public override void ConstructUI(GameObject root)
     {
-        new Harmony("lstwo.lstwoMODS_WobblyLife.CatCrash").PatchAll(typeof(Patches));
+        new Harmony("miky.MikysMods.CatCrash").PatchAll(typeof(Patches));
 
         var ui = new HacksUIHelper(root);
 
         ui.AddSpacer(6);
 
-        ui.CreateToggle("lstwo.RealisticCarCrashes.enable", "Enable Mod", (b) => enabled = b);
+        ui.CreateToggle("miky.RealisticCarCrashes.enable", "Enable Mod", (b) => enabled = b);
 
         ui.AddSpacer(6);
 
-        var forceLIB = ui.CreateLIBTrio("Explosion Force", "lstwo.RealisticCarCrashes.force", "1500.0");
+        var forceLIB = ui.CreateLIBTrio("Explosion Force", "miky.RealisticCarCrashes.force", "1500.0");
         forceLIB.Input.Component.characterValidation = InputField.CharacterValidation.Decimal;
         forceLIB.Button.OnClick = () => explosionForce = float.Parse(forceLIB.Input.Text);
 
@@ -47,7 +47,7 @@ public class RealisticCarCrashes : BaseHack
 
         ui.AddSpacer(6);
 
-        var upwardsModifierLIB = ui.CreateLIBTrio("Upwards Modifier", "lstwo.RealisticCarCrashes.upwardsModifier", "5.0");
+        var upwardsModifierLIB = ui.CreateLIBTrio("Upwards Modifier", "miky.RealisticCarCrashes.upwardsModifier", "5.0");
         upwardsModifierLIB.Input.Component.characterValidation = InputField.CharacterValidation.Decimal;
         upwardsModifierLIB.Button.OnClick = () => explosionForce = float.Parse(forceLIB.Input.Text);
 

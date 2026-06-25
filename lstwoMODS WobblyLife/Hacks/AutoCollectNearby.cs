@@ -4,13 +4,13 @@ using HawkNetworking;
 using lstwoMODS_Core;
 using lstwoMODS_Core.Hacks;
 using lstwoMODS_Core.UI.TabMenus;
-using lstwoMODS_WobblyLife.UI.TabMenus;
+using MikysMods.UI.TabMenus;
 using UnityEngine;
 using UnityEngine.UI;
 using UniverseLib.UI;
 using UniverseLib.UI.Models;
 
-namespace lstwoMODS_WobblyLife.Hacks;
+namespace MikysMods.Hacks;
 
 /// <summary>
 /// Auto-Collect Nearby: radius-based collector of in-world collectibles around the LOCAL player.
@@ -69,12 +69,12 @@ public class AutoCollectNearby : BaseHack
         ui.AddSpacer(6);
 
         ui.CreateButton("Collect All Presents", () => CollectPresents(float.PositiveInfinity),
-            "lstwo.AutoCollectNearby.CollectAllPresents", null, WideButton, 32);
+            "miky.AutoCollectNearby.CollectAllPresents", null, WideButton, 32);
 
         ui.AddSpacer(6);
 
         ui.CreateButton("Dig All Treasures", () => DigTreasures(float.PositiveInfinity),
-            "lstwo.AutoCollectNearby.DigAllTreasures", null, WideButton, 32);
+            "miky.AutoCollectNearby.DigAllTreasures", null, WideButton, 32);
 
         ui.AddSpacer(12);
 
@@ -83,7 +83,7 @@ public class AutoCollectNearby : BaseHack
         ui.AddSpacer(6);
 
         // Radius input (decimal). Editing the field updates the radius live; the Apply button also commits it.
-        var radiusTrio = ui.CreateLIBTrio("Radius (m)", "lstwo.AutoCollectNearby.Radius",
+        var radiusTrio = ui.CreateLIBTrio("Radius (m)", "miky.AutoCollectNearby.Radius",
             DefaultRadius.ToString());
         radiusInput = radiusTrio.Input;
         radiusInput.Component.characterValidation = InputField.CharacterValidation.Decimal;
@@ -100,7 +100,7 @@ public class AutoCollectNearby : BaseHack
         {
             ApplyRadiusFromInput();
             CollectPresents(radius);
-        }, "lstwo.AutoCollectNearby.CollectPresentsRadius", null, WideButton, 32);
+        }, "miky.AutoCollectNearby.CollectPresentsRadius", null, WideButton, 32);
 
         ui.AddSpacer(6);
 
@@ -108,7 +108,7 @@ public class AutoCollectNearby : BaseHack
         {
             ApplyRadiusFromInput();
             DigTreasures(radius);
-        }, "lstwo.AutoCollectNearby.DigTreasuresRadius", null, WideButton, 32);
+        }, "miky.AutoCollectNearby.DigTreasuresRadius", null, WideButton, 32);
 
         ui.AddSpacer(12);
 
@@ -116,7 +116,7 @@ public class AutoCollectNearby : BaseHack
 
         ui.AddSpacer(6);
 
-        autoToggle = ui.CreateToggle("lstwo.AutoCollectNearby.AutoToggle",
+        autoToggle = ui.CreateToggle("miky.AutoCollectNearby.AutoToggle",
             "Auto-Collect Nearby (per-frame)", OnAutoToggle, false);
 
         ui.AddSpacer(6);

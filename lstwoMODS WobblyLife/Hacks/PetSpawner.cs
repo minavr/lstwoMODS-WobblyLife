@@ -9,7 +9,7 @@ using System.Linq;
 using HawkNetworking;
 using UnityEngine.UI;
 
-namespace lstwoMODS_WobblyLife.Hacks;
+namespace MikysMods.Hacks;
 
 // (azza) Pet Spawner — AzzaMods parity.
 // Spawns pet prefabs directly via NetworkPrefab.SpawnNetworkPrefab (bypassing the
@@ -68,43 +68,43 @@ public class PetSpawner : BaseHack
 
         ui.AddSpacer(6);
 
-        countLabel = ui.CreateLabel("Spawned Pets: 0", "lstwo.PetSpawner.Count");
+        countLabel = ui.CreateLabel("Spawned Pets: 0", "miky.PetSpawner.Count");
 
         ui.AddSpacer(6);
 
         // --- Pet type selection ---
-        petDropdown = ui.CreateDropdown("lstwo.PetSpawner.PetType", index => selectedPetIndex = index,
+        petDropdown = ui.CreateDropdown("miky.PetSpawner.PetType", index => selectedPetIndex = index,
             "No pets (enter a world first)", 16, new[] { "No pets (enter a world first)" });
 
         ui.AddSpacer(6);
 
-        ui.CreateButton("Refresh Pet List", RefreshPetList, "lstwo.PetSpawner.RefreshList", HacksUIHelper.ButtonColor4);
+        ui.CreateButton("Refresh Pet List", RefreshPetList, "miky.PetSpawner.RefreshList", HacksUIHelper.ButtonColor4);
 
         ui.AddSpacer(6);
 
         // --- Quantity + Spawn ---
-        quantityTrio = ui.CreateLIBTrio("Quantity (1-50)", "lstwo.PetSpawner.Quantity", "1", null, "Spawn");
+        quantityTrio = ui.CreateLIBTrio("Quantity (1-50)", "miky.PetSpawner.Quantity", "1", null, "Spawn");
         quantityTrio.Input.Text = "1";
         quantityTrio.Input.Component.characterValidation = InputField.CharacterValidation.Integer;
         quantityTrio.Button.OnClick = SpawnSelected;
 
         ui.AddSpacer(6);
 
-        ui.CreateButton("Spawn One Of Each", SpawnOneOfEach, "lstwo.PetSpawner.SpawnEach", HacksUIHelper.ButtonColor4);
+        ui.CreateButton("Spawn One Of Each", SpawnOneOfEach, "miky.PetSpawner.SpawnEach", HacksUIHelper.ButtonColor4);
 
         ui.AddSpacer(12);
 
         // --- Customisation (applied to NEWLY spawned pets, and via "Apply To All Spawned") ---
-        ui.CreateLabel("Customisation (applied to new pets)", "lstwo.PetSpawner.CustomHeader");
+        ui.CreateLabel("Customisation (applied to new pets)", "miky.PetSpawner.CustomHeader");
 
         ui.AddSpacer(6);
 
-        nameTrio = ui.CreateLIBTrio("Pet Name (max 15)", "lstwo.PetSpawner.Name", "", null, "Apply Name");
+        nameTrio = ui.CreateLIBTrio("Pet Name (max 15)", "miky.PetSpawner.Name", "", null, "Apply Name");
         nameTrio.Button.OnClick = ApplyNameToAll;
 
         ui.AddSpacer(6);
 
-        scaleTrio = ui.CreateLIBTrio("Scale % (20-400)", "lstwo.PetSpawner.Scale", "100", null, "Apply Scale");
+        scaleTrio = ui.CreateLIBTrio("Scale % (20-400)", "miky.PetSpawner.Scale", "100", null, "Apply Scale");
         scaleTrio.Input.Text = "100";
         scaleTrio.Input.Component.characterValidation = InputField.CharacterValidation.Decimal;
         scaleTrio.Button.OnClick = ApplyScaleToAll;
@@ -112,34 +112,34 @@ public class PetSpawner : BaseHack
         ui.AddSpacer(6);
 
         // Colour: RGB sliders (0..1 each). Default white.
-        ui.CreateLabel("Colour (R / G / B)", "lstwo.PetSpawner.ColourHeader");
-        colourR = ui.CreateSlider("lstwo.PetSpawner.ColourR");
-        colourG = ui.CreateSlider("lstwo.PetSpawner.ColourG");
-        colourB = ui.CreateSlider("lstwo.PetSpawner.ColourB");
+        ui.CreateLabel("Colour (R / G / B)", "miky.PetSpawner.ColourHeader");
+        colourR = ui.CreateSlider("miky.PetSpawner.ColourR");
+        colourG = ui.CreateSlider("miky.PetSpawner.ColourG");
+        colourB = ui.CreateSlider("miky.PetSpawner.ColourB");
         colourR.minValue = colourG.minValue = colourB.minValue = 0f;
         colourR.maxValue = colourG.maxValue = colourB.maxValue = 1f;
         colourR.value = colourG.value = colourB.value = 1f;
 
         ui.AddSpacer(6);
 
-        ui.CreateButton("Apply Colour To All", ApplyColourToAll, "lstwo.PetSpawner.ApplyColour", HacksUIHelper.ButtonColor4);
+        ui.CreateButton("Apply Colour To All", ApplyColourToAll, "miky.PetSpawner.ApplyColour", HacksUIHelper.ButtonColor4);
 
         ui.AddSpacer(6);
 
-        ui.CreateButton("Apply All Customisation To All Spawned", ApplyAllToAll, "lstwo.PetSpawner.ApplyAll", HacksUIHelper.ButtonColor4);
+        ui.CreateButton("Apply All Customisation To All Spawned", ApplyAllToAll, "miky.PetSpawner.ApplyAll", HacksUIHelper.ButtonColor4);
 
         ui.AddSpacer(12);
 
         // --- Batch management ---
-        ui.CreateToggle("lstwo.PetSpawner.Following", "Following (toggle for all spawned pets)", SetFollowingAll, true);
+        ui.CreateToggle("miky.PetSpawner.Following", "Following (toggle for all spawned pets)", SetFollowingAll, true);
 
         ui.AddSpacer(6);
 
-        ui.CreateButton("Teleport All To Me", TeleportAllToMe, "lstwo.PetSpawner.TpAll", HacksUIHelper.ButtonColor4);
+        ui.CreateButton("Teleport All To Me", TeleportAllToMe, "miky.PetSpawner.TpAll", HacksUIHelper.ButtonColor4);
 
         ui.AddSpacer(6);
 
-        ui.CreateButton("Remove All", RemoveAll, "lstwo.PetSpawner.RemoveAll", HacksUIHelper.ButtonColor4);
+        ui.CreateButton("Remove All", RemoveAll, "miky.PetSpawner.RemoveAll", HacksUIHelper.ButtonColor4);
 
         ui.AddSpacer(6);
 

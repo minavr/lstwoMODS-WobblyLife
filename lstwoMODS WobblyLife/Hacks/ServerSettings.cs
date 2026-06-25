@@ -1,6 +1,6 @@
 ﻿using HarmonyLib;
 using HawkNetworking;
-using lstwoMODS_WobblyLife.UI.TabMenus;
+using MikysMods.UI.TabMenus;
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -14,7 +14,7 @@ using lstwoMODS_Core;
 using lstwoMODS_Core.UI.TabMenus;
 using lstwoMODS_Core.Hacks;
 
-namespace lstwoMODS_WobblyLife.Hacks;
+namespace MikysMods.Hacks;
 
 public class ServerSettings : BaseHack
 {
@@ -36,7 +36,7 @@ public class ServerSettings : BaseHack
 
         ui.AddSpacer(6);
 
-        ui.CreateToggle("lstwo.ServerSettings.IsRespawningAllowed", "Is Respawning Allowed", (b) =>
+        ui.CreateToggle("miky.ServerSettings.IsRespawningAllowed", "Is Respawning Allowed", (b) =>
         {
             respawningAllowed = b;
 
@@ -44,7 +44,7 @@ public class ServerSettings : BaseHack
 
         ui.AddSpacer(6);
 
-        ui.CreateToggle("lstwo.ServerSettings.AllowVehicleSpawning", "Allow Vehicle Spawning", (b) =>
+        ui.CreateToggle("miky.ServerSettings.AllowVehicleSpawning", "Allow Vehicle Spawning", (b) =>
         {
             enableVehicles = b;
 
@@ -55,7 +55,7 @@ public class ServerSettings : BaseHack
             catch { }
 
         }, true);
-        ui.CreateToggle("lstwo.ServerSettings.AllowVehicleDamage", "Allow Vehicle Damage", (b) =>
+        ui.CreateToggle("miky.ServerSettings.AllowVehicleDamage", "Allow Vehicle Damage", (b) =>
         {
             enableVehicleDamage = b;
 
@@ -69,7 +69,7 @@ public class ServerSettings : BaseHack
 
         ui.AddSpacer(6);
 
-        ui.CreateToggle("lstwo.ServerSettings.AllowTankSpawning", "Allow Tank Spawning", (b) =>
+        ui.CreateToggle("miky.ServerSettings.AllowTankSpawning", "Allow Tank Spawning", (b) =>
         {
             enableVehicleTank = b;
 
@@ -80,7 +80,7 @@ public class ServerSettings : BaseHack
             catch { }
 
         }, true);
-        ui.CreateToggle("lstwo.ServerSettings.AllowUFOSpawning", "Allow UFO Spawning", (b) =>
+        ui.CreateToggle("miky.ServerSettings.AllowUFOSpawning", "Allow UFO Spawning", (b) =>
         {
             enableVehicleUFO = b;
 
@@ -94,7 +94,7 @@ public class ServerSettings : BaseHack
 
         ui.AddSpacer(6);
 
-        ui.CreateToggle("lstwo.ServerSettings.AllowVehicleBoost", "Allow Vehicle Boost", (b) =>
+        ui.CreateToggle("miky.ServerSettings.AllowVehicleBoost", "Allow Vehicle Boost", (b) =>
         {
             enableVehicleBoost = b;
 
@@ -108,12 +108,12 @@ public class ServerSettings : BaseHack
 
         ui.AddSpacer(6);
 
-        ui.CreateToggle("lstwo.ServerSettings.PreventPlayerDrowningToggle", "Prevent Player Drowning", (b) =>
+        ui.CreateToggle("miky.ServerSettings.PreventPlayerDrowningToggle", "Prevent Player Drowning", (b) =>
         {
             preventPlayerDrowning = b;
         });
 
-        ui.CreateToggle("lstwo.ServerSettings.PreventVehicleDrowningToggle", "Prevent Vehicle Drowning", (b) =>
+        ui.CreateToggle("miky.ServerSettings.PreventVehicleDrowningToggle", "Prevent Vehicle Drowning", (b) =>
         {
             preventVehicleDrowning = b;
         });

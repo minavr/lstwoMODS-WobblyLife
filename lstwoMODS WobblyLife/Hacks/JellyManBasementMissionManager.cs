@@ -1,10 +1,10 @@
 using lstwoMODS_Core;
 using lstwoMODS_Core.Hacks;
 using lstwoMODS_Core.UI.TabMenus;
-using lstwoMODS_WobblyLife.UI.TabMenus;
+using MikysMods.UI.TabMenus;
 using UnityEngine;
 
-namespace lstwoMODS_WobblyLife.Hacks;
+namespace MikysMods.Hacks;
 
 public class JellyManBasementMissionManager : BaseHack
 {
@@ -14,32 +14,32 @@ public class JellyManBasementMissionManager : BaseHack
         
         ui.AddSpacer(6);
 
-        ui.CreateLBDuo("Unlock Basement", "lstwo.JellyManBasementMissionManager.UnlockBasement", () => JellyManBasementMission?.UnlockBasement(), "Unlock", 
-            "lstwo.JellyManBasementMissionManager.UnlockBasementButton");
+        ui.CreateLBDuo("Unlock Basement", "miky.JellyManBasementMissionManager.UnlockBasement", () => JellyManBasementMission?.UnlockBasement(), "Unlock", 
+            "miky.JellyManBasementMissionManager.UnlockBasementButton");
         
         ui.AddSpacer(6);
 
-        ui.CreateLBDuo("Place All Wheels", "lstwo.JellyManBasementMissionManager.PlaceWheels", () => JellyManBasementMission?.PlacedAllWheels(), "Place",  
-            "lstwo.JellyManBasementMissionManager.PlaceWheelsButton");
+        ui.CreateLBDuo("Place All Wheels", "miky.JellyManBasementMissionManager.PlaceWheels", () => JellyManBasementMission?.PlacedAllWheels(), "Place",  
+            "miky.JellyManBasementMissionManager.PlaceWheelsButton");
         
         ui.AddSpacer(6);
 
-        ui.CreateLBDuo("Place Engine", "lstwo.JellyManBasementMissionManager.PlaceEngine", () => JellyManBasementMission?.PlacedEngine(), "Place",  
-            "lstwo.JellyManBasementMissionManager.PlaceEngineButton");
+        ui.CreateLBDuo("Place Engine", "miky.JellyManBasementMissionManager.PlaceEngine", () => JellyManBasementMission?.PlacedEngine(), "Place",  
+            "miky.JellyManBasementMissionManager.PlaceEngineButton");
         
         ui.AddSpacer(6);
 
-        ui.CreateLBDuo("Deliver All Jelly", "lstwo.JellyManBasementMissionManager.DeliverJelly", () =>
+        ui.CreateLBDuo("Deliver All Jelly", "miky.JellyManBasementMissionManager.DeliverJelly", () =>
         {
             for (var i = 0; i < 5; i++)
             {
                 JellyManBasementMission?.IncrementJellyDeliveredCount();
             }
-        }, "Deliver", "lstwo.JellyManBasementMissionManager.DeliverJellyButton");
+        }, "Deliver", "miky.JellyManBasementMissionManager.DeliverJellyButton");
         
         ui.AddSpacer(6);
 
-        ui.CreateLBDuo("Place Body Jelly on Jelly Car", "lstwo.JellyManBasementMissionManager.PlaceBodyJelly", () =>
+        ui.CreateLBDuo("Place Body Jelly on Jelly Car", "miky.JellyManBasementMissionManager.PlaceBodyJelly", () =>
         {
             for (var i = 0; i < WorldMissionWobblyIslandJellyManBasement.RequiredJellyDeliveredCount; i++)
             {
@@ -47,22 +47,22 @@ public class JellyManBasementMissionManager : BaseHack
             }
 
             JellyManBasementMission?.CompletePostDeliveredJelliesConveyor();
-        }, "Place", "lstwo.JellyManBasementMissionManager.PlaceBodyJellyButton");
+        }, "Place", "miky.JellyManBasementMissionManager.PlaceBodyJellyButton");
 
         ui.AddSpacer(6);
 
-        ui.CreateLBDuo("Place Steering Wheel", "lstwo.JellyManBasementMissionManager.PlaceSteeringWheel", () => JellyManBasementMission?.PlacedSteeringWheel(), "Place",
-            "lstwo.JellyManBasementMissionManager.PlaceSteeringWheelButton");
+        ui.CreateLBDuo("Place Steering Wheel", "miky.JellyManBasementMissionManager.PlaceSteeringWheel", () => JellyManBasementMission?.PlacedSteeringWheel(), "Place",
+            "miky.JellyManBasementMissionManager.PlaceSteeringWheelButton");
 
         ui.AddSpacer(6);
 
-        ui.CreateLBDuo("Finish Jelly Car", "lstwo.JellyManBasementMissionManager.FinishJellyCar", () => JellyManBasementMission?.CompleteBuiltJellyCar(), "Finish",
-            "lstwo.JellyManBasementMissionManager.FinishJellyCarButton");
+        ui.CreateLBDuo("Finish Jelly Car", "miky.JellyManBasementMissionManager.FinishJellyCar", () => JellyManBasementMission?.CompleteBuiltJellyCar(), "Finish",
+            "miky.JellyManBasementMissionManager.FinishJellyCarButton");
 
         ui.AddSpacer(6);
 
-        ui.CreateLBDuo("Teleport to Jelly Man Basement", "lstwo.JellyManBasementMissionManager.Teleport", TeleportToBasement, "Teleport",
-            "lstwo.JellyManBasementMissionManager.TeleportButton");
+        ui.CreateLBDuo("Teleport to Jelly Man Basement", "miky.JellyManBasementMissionManager.Teleport", TeleportToBasement, "Teleport",
+            "miky.JellyManBasementMissionManager.TeleportButton");
 
         ui.AddSpacer(6);
     }

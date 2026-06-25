@@ -1,9 +1,9 @@
 using lstwoMODS_Core;
 using lstwoMODS_Core.UI.TabMenus;
-using lstwoMODS_WobblyLife.UI.TabMenus;
+using MikysMods.UI.TabMenus;
 using UnityEngine;
 
-namespace lstwoMODS_WobblyLife.Hacks;
+namespace MikysMods.Hacks;
 
 public class TeleportPlayer : PlayerBasedHack
 {
@@ -13,14 +13,14 @@ public class TeleportPlayer : PlayerBasedHack
 
         ui.AddSpacer(6);
 
-        var exitToggle = ui.CreateToggle("lstwo.TeleportPlayer.ForceExit", "Force Exit (Vehicles, Telephone Boxes, etc.)");
+        var exitToggle = ui.CreateToggle("miky.TeleportPlayer.ForceExit", "Force Exit (Vehicles, Telephone Boxes, etc.)");
 
         ui.AddSpacer(6);
 
-        ui.CreateLBBTrio("Teleport to Players", "lstwo.TeleportPlayer.TeleportToPlayers",
+        ui.CreateLBBTrio("Teleport to Players", "miky.TeleportPlayer.TeleportToPlayers",
             onClick1: () => TeleportToPlayer(exitToggle.isOn), onClick2: () => BringPlayer(exitToggle.isOn),
             buttonText1: "Teleport to Player", buttonText2: "Bring Player",
-            buttonName1: "lstwo.TeleportPlayer.TeleportToPlayer", buttonName2: "lstwo.TeleportPlayer.BringPlayer");
+            buttonName1: "miky.TeleportPlayer.TeleportToPlayer", buttonName2: "miky.TeleportPlayer.BringPlayer");
 
         ui.AddSpacer(6);
     }

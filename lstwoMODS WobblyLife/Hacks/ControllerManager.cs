@@ -1,4 +1,4 @@
-﻿using lstwoMODS_WobblyLife.UI.TabMenus;
+﻿using MikysMods.UI.TabMenus;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -12,7 +12,7 @@ using lstwoMODS_Core.Hacks;
 using UnityExplorer.UI;
 using UnityExplorer;
 
-namespace lstwoMODS_WobblyLife.Hacks;
+namespace MikysMods.Hacks;
 
 public class ControllerManager : PlayerBasedHack
 {
@@ -31,8 +31,8 @@ public class ControllerManager : PlayerBasedHack
 
         ui.AddSpacer(6);
 
-        clothingAbilitiesToggle = ui.CreateToggle("lstwo.ControllerManager.EnableClothingAbilities", "Enable Clothing Abilities", SetClothingAbilitiesEnabled, true);
-        allowRespawningToggle = ui.CreateToggle("lstwo.ControllerManager.AllowRespawning", "Allow Respawning", (b) => Player.Controller.SetAllowedToRespawn(this, b));
+        clothingAbilitiesToggle = ui.CreateToggle("miky.ControllerManager.EnableClothingAbilities", "Enable Clothing Abilities", SetClothingAbilitiesEnabled, true);
+        allowRespawningToggle = ui.CreateToggle("miky.ControllerManager.AllowRespawning", "Allow Respawning", (b) => Player.Controller.SetAllowedToRespawn(this, b));
 
         ui.AddSpacer(6);
 
@@ -43,7 +43,7 @@ public class ControllerManager : PlayerBasedHack
                 InspectorManager.Inspect(Player.Controller);
                 UIManager.ShowMenu = true;
             }
-        }, "lstwo.ControllerManager.inspect", null, 256 * 3 + 32 * 2, 32);
+        }, "miky.ControllerManager.inspect", null, 256 * 3 + 32 * 2, 32);
 
         ui.AddSpacer(6);
     }

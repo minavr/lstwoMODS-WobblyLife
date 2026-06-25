@@ -2,14 +2,14 @@
 using UniverseLib.UI;
 using UnityEngine.UI;
 using UniverseLib.UI.Models;
-using lstwoMODS_WobblyLife.UI.TabMenus;
+using MikysMods.UI.TabMenus;
 using lstwoMODS_Core;
 using lstwoMODS_Core.UI.TabMenus;
 using lstwoMODS_Core.Hacks;
 using lstwoMODS_Core.Keybinds;
 using static lstwoMODS_Core.Keybinds.Keybinder;
 
-namespace lstwoMODS_WobblyLife.Hacks;
+namespace MikysMods.Hacks;
 
 public class SetGravity : BaseHack
 {
@@ -35,7 +35,7 @@ public class SetGravity : BaseHack
 
         ui.AddSpacer(6);
 
-        var lb = ui.CreateLBDuo("Set Gravity (x, y, z)", "lstwo.SetGravity.SetGravity");
+        var lb = ui.CreateLBDuo("Set Gravity (x, y, z)", "miky.SetGravity.SetGravity");
 
         ui.AddSpacer(6);
 
@@ -82,7 +82,7 @@ public class SetGravity : BaseHack
             }
 
             RefreshUI();
-        }, "lstwo.SetGravity.ResetGravity");
+        }, "miky.SetGravity.ResetGravity");
 
         ui.AddSpacer(6);
 
@@ -90,7 +90,7 @@ public class SetGravity : BaseHack
 
         ui.AddSpacer(6);
 
-        var rot = ui.CreateLIBTrio("Rotation (degrees, clockwise: 0/360 = upright, 90 = feet-left, 180 = upside down, 270 = feet-right)", "lstwo.SetGravity.WobblyRotationInput", " 0", () => RotatePlayers(), "Rotate Wobbly Players");
+        var rot = ui.CreateLIBTrio("Rotation (degrees, clockwise: 0/360 = upright, 90 = feet-left, 180 = upside down, 270 = feet-right)", "miky.SetGravity.WobblyRotationInput", " 0", () => RotatePlayers(), "Rotate Wobbly Players");
         inputRotation = rot.Input;
         inputRotation.Component.characterValidation = InputField.CharacterValidation.Decimal;
 
@@ -104,7 +104,7 @@ public class SetGravity : BaseHack
             {
                 inputRotation.Text = "0";
             }
-        }, "lstwo.SetGravity.ResetWobblyRotation");
+        }, "miky.SetGravity.ResetWobblyRotation");
 
         ui.AddSpacer(6);
     }

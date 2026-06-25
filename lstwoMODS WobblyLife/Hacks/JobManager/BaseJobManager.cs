@@ -2,7 +2,7 @@
 using UnityEngine;
 using lstwoMODS_Core;
 
-namespace lstwoMODS_WobblyLife.Hacks.JobManager;
+namespace MikysMods.Hacks.JobManager;
 
 public abstract class BaseJobManager
 {
