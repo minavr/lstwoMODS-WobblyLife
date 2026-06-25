@@ -455,7 +455,10 @@ public class PropSpawnerTab : TabWithIcon
         UIFactory.SetLayoutElement(UIFactory.CreateUIObject("spacer", scrollGroup), 5, 0, 0, 9999);
 
         scrollView = UIFactory.CreateScrollView(scrollGroup, "scroll", out scrollViewContent, out _, HacksUIHelper.BGColor2);
-        UIFactory.SetLayoutElement(scrollView, 0, 0, 9999, 9999);
+        // Bounded height so the prop list scrolls WITHIN this box and the preview + Spawn button below
+        // it stay visible (otherwise a flexible-height scroll view pushes them off-screen and you get a
+        // confusing second/outer scrollbar). Width still flexes to fill the panel.
+        UIFactory.SetLayoutElement(scrollView, minHeight: 300, flexibleWidth: 9999, flexibleHeight: 0, preferredHeight: 320);
         UIFactory.SetLayoutElement(scrollViewContent, 0, 0, 9999, 9999);
 
         // The normal collapsible tree lives in its own container so we can hide it wholesale while searching.
@@ -896,15 +899,28 @@ public class PropSpawnerTab : TabWithIcon
                 }
             }
 
-            // Compute combined world-space bounds from all renderers.
+            // Artifacts & some props ship with their Renderer DISABLED (the mesh is only revealed when
+            // the item is collected/used). Force-enable every renderer — and activate its GameObject if
+            // the prefab left it inactive — so the preview both FRAMES and DRAWS them.
             var renderers = instance.GetComponentsInChildren<Renderer>(true);
+            foreach (var r in renderers)
+            {
+                if (r == null) continue;
+                try
+                {
+                    if (!r.gameObject.activeSelf) r.gameObject.SetActive(true);
+                    r.enabled = true;
+                }
+                catch { }
+            }
 
+            // Compute combined world-space bounds from all (now-enabled) renderers.
             bool hasBounds = false;
             Bounds bounds = new(PreviewWorldPos, Vector3.zero);
 
             foreach (var r in renderers)
             {
-                if (r == null || !r.enabled)
+                if (r == null)
                 {
                     continue;
                 }
