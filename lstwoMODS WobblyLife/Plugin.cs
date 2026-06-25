@@ -66,35 +66,10 @@ public class Plugin : BaseUnityPlugin
             lstwoMODS_Core.Plugin.UiBase.Enabled = false;
         };
 
-        SceneManager.sceneLoaded += (scene, loadMode) =>
-        {
-            if (scene.name is "MainMenu" or "LoadingScene" && loadMode != LoadSceneMode.Single)
-            {
-                return;
-            }
-                
-            try
-            {
-                if (SteamClient.IsValid && !string.IsNullOrEmpty(SteamClient.SteamId.ToString()) &&
-                    SteamClient.AppId == 1211020)
-                {
-                    return;
-                }
-
-                var obj = AssetBundle.LoadAsset<GameObject>("PiracyScreenCanvas");
-                var newObj = Instantiate(obj);
-                DontDestroyOnLoad(newObj);
-
-                StartCoroutine(PiracyScreenRoutine());
-            }
-            catch (Exception ex)
-            {
-                Debug.LogError(ex);
-                var obj = AssetBundle.LoadAsset<GameObject>("PiracyScreenCanvas");
-                var newObj = Instantiate(obj);
-                DontDestroyOnLoad(newObj);
-            }
-        };
+        // NOTE: the upstream lstwoMODS anti-piracy "PiracyScreen" (which quit the game when the Steam
+        // ownership check failed) was REMOVED. It false-positives on a legitimately-owned copy whenever
+        // the Steam client doesn't initialize (e.g. the game isn't launched through Steam / Steam offline),
+        // which booted the player out. This is a privately-owned personal fork of a legitimately-owned game.
 
         lstwoMODS_Core.Plugin.OnUIToggle += (toggle) =>
         {
@@ -201,11 +176,5 @@ public class Plugin : BaseUnityPlugin
     public static void _StopCoroutine(Coroutine routine)
     {
         Instance.StopCoroutine(routine);
-    }
-
-    public static IEnumerator PiracyScreenRoutine()
-    {
-        yield return new WaitForSecondsRealtime(5f);
-        Application.Quit();
     }
 }

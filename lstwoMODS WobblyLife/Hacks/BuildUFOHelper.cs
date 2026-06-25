@@ -26,7 +26,9 @@ public class BuildUFOHelper : BaseHack
     // The mission is server-authoritative state; resolves to null until the WobblyIsland scene with the
     // Space Update content has instantiated the Build-UFO mission object, hence the ?. guards everywhere.
     public static WorldMissionWobblyIslandBuildUFO BuildUFOMission =>
-        WorldMissionManager.Instance?.GetFirstMissionByType<WorldMissionWobblyIslandBuildUFO>();
+        WorldMissionManager.InstanceExists
+            ? WorldMissionManager.Instance.GetFirstMissionByType<WorldMissionWobblyIslandBuildUFO>()
+            : null;
 
     // The four collectible parts, in display order. MissionBuildUFOPart is a [Flags] enum.
     private static readonly MissionBuildUFOPart[] Parts =
@@ -211,6 +213,8 @@ public class BuildUFOHelper : BaseHack
             return;
         }
 
+        try
+        {
         var mission = BuildUFOMission;
 
         if (!mission)
@@ -235,6 +239,12 @@ public class BuildUFOHelper : BaseHack
             $"Fuel: {(fuel ? "Done" : "Pending")}\n" +
             $"All Parts: {(all ? "Done" : "Pending")}   " +
             $"Mission: {(completed ? "Completed" : "In Progress")}";
+        }
+        catch
+        {
+            // WorldMissionManager can be mid-init / absent outside a loaded world — never throw out of the UI.
+            statusLabel.text = "Build-UFO mission not available right now.";
+        }
     }
 
     public override void RefreshUI()
