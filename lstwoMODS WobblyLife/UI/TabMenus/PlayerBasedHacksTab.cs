@@ -69,6 +69,11 @@ public class PlayerBasedHacksTab : HacksTab
 
         ui.AddSpacer(5);
 
+        // Search box to filter this tab's mods by name (the InfoHack panel is excluded — its
+        // visibility is driven by player-ownership logic, not the search).
+        var searchField = ui.CreateInputField(" Search mods...", "lstwo.PlayerBasedHacksTab.Search");
+        var entries = new List<GameObject>();
+
         bool b = true;
 
         infoHack = new InfoHack();
@@ -90,6 +95,10 @@ public class PlayerBasedHacksTab : HacksTab
                 if (hack == infoHack)
                 {
                     infoHackRoot = fullHackRoot;
+                }
+                else
+                {
+                    entries.Add(fullHackRoot);
                 }
 
                 var hackBtn = UIFactory.CreateButton(fullHackRoot, hack.Name + " Button", hack.Name, bgColor);
@@ -127,6 +136,21 @@ public class PlayerBasedHacksTab : HacksTab
                 Plugin.LogSource.LogError(e);
             }
         }
+
+        searchField.OnValueChanged += (query) =>
+        {
+            var q = (query ?? "").Trim();
+
+            foreach (var entry in entries)
+            {
+                if (entry == null)
+                {
+                    continue;
+                }
+
+                entry.SetActive(q.Length == 0 || entry.name.IndexOf(q, StringComparison.OrdinalIgnoreCase) >= 0);
+            }
+        };
     }
 
     public override void RefreshUI()
