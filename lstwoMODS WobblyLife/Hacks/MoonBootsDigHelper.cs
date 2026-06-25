@@ -36,8 +36,12 @@ public class MoonBootsDigHelper : BaseHack
     // Active-only lookup: resolves to null once the mission is completed, and until the WobblyIsland scene
     // with the Space Update content has instantiated the observatory mission. The dig's server-side
     // ServerDig gate requires THIS (active mission + HasDoneCorrectCodes) to spawn the box.
+    // InstanceExists guard: WorldMissionManager.Instance force-GENERATES the singleton; doing that at
+    // startup (ConstructUI -> RefreshStatus) before the game is ready corrupts the game's init. Only check.
     private static WorldMissionWobblyIslandObservatory ActiveObservatoryMission =>
-        WorldMissionManager.Instance?.GetFirstActiveMissionByType<WorldMissionWobblyIslandObservatory>();
+        WorldMissionManager.InstanceExists
+            ? WorldMissionManager.Instance.GetFirstActiveMissionByType<WorldMissionWobblyIslandObservatory>()
+            : null;
 
     public override void ConstructUI(GameObject root)
     {

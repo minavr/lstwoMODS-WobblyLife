@@ -23,8 +23,14 @@ public class ObservatoryHelper : BaseHack
 
     // The mission is server-authoritative state; resolves to null until the WobblyIsland scene with the
     // Space Update content has instantiated the observatory mission object, hence the ?. guards everywhere.
+    // Guard with InstanceExists: touching WorldMissionManager.Instance force-GENERATES the singleton.
+    // ConstructUI runs at startup (menu build) before the game is ready, so force-generating it there
+    // throws inside WorldMissionManager and corrupts the game's own init (Steam/save). InstanceExists
+    // only checks — it never generates.
     public static WorldMissionWobblyIslandObservatory ObservatoryMission =>
-        WorldMissionManager.Instance?.GetFirstMissionByType<WorldMissionWobblyIslandObservatory>();
+        WorldMissionManager.InstanceExists
+            ? WorldMissionManager.Instance.GetFirstMissionByType<WorldMissionWobblyIslandObservatory>()
+            : null;
 
     public override void ConstructUI(GameObject root)
     {
