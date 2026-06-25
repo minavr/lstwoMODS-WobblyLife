@@ -450,15 +450,17 @@ public class PropSpawnerTab : TabWithIcon
 
         var scrollGroup = UIFactory.CreateUIObject("group", root);
         UIFactory.SetLayoutGroup<HorizontalLayoutGroup>(scrollGroup, true, false, true, true);
-        UIFactory.SetLayoutElement(scrollGroup, 0, 563, 9999, 0);
+        // Was 563 (filled the whole panel). Shortened to leave room BELOW for the preview (~164) + the
+        // Spawn button (~32) so they stay visible without an outer panel scrollbar. The prop list scrolls
+        // inside this box.
+        UIFactory.SetLayoutElement(scrollGroup, 0, 360, 9999, 0);
 
         UIFactory.SetLayoutElement(UIFactory.CreateUIObject("spacer", scrollGroup), 5, 0, 0, 9999);
 
         scrollView = UIFactory.CreateScrollView(scrollGroup, "scroll", out scrollViewContent, out _, HacksUIHelper.BGColor2);
-        // Bounded height so the prop list scrolls WITHIN this box and the preview + Spawn button below
-        // it stay visible (otherwise a flexible-height scroll view pushes them off-screen and you get a
-        // confusing second/outer scrollbar). Width still flexes to fill the panel.
-        UIFactory.SetLayoutElement(scrollView, minHeight: 300, flexibleWidth: 9999, flexibleHeight: 0, preferredHeight: 320);
+        // Fill the (now-shortened) scrollGroup; the prop list scrolls inside it. The preview + Spawn
+        // button live below the group and stay visible because the group no longer eats the whole panel.
+        UIFactory.SetLayoutElement(scrollView, 0, 0, 9999, 9999);
         UIFactory.SetLayoutElement(scrollViewContent, 0, 0, 9999, 9999);
 
         // The normal collapsible tree lives in its own container so we can hide it wholesale while searching.
