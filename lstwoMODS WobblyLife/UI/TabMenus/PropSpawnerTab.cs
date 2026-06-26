@@ -1,23 +1,13 @@
-﻿using BepInEx.Logging;
-using Newtonsoft.Json.Linq;
-using System;
-using System.Collections;
+﻿using System;
 using System.Collections.Generic;
-using System.IO;
-using System.Net.Http;
-using System.Threading.Tasks;
-using Technie.PhysicsCreator;
+using System.Linq;
+using System.Text.RegularExpressions;
 using UnityEngine;
-using UnityEngine.AddressableAssets;
-using UnityEngine.ResourceManagement.AsyncOperations;
 using UnityEngine.UI;
 using UniverseLib.UI;
 using UniverseLib.UI.Models;
-using UniverseLib.UI.Widgets.ScrollView;
 using lstwoMODS_Core;
 using lstwoMODS_Core.UI.TabMenus;
-using lstwoMODS_Core.Hacks;
-using System.Linq;
 using UnityExplorer;
 using UnityExplorer.UI;
 using HawkNetworking;
@@ -346,22 +336,6 @@ public static class PropAddressData
 
 public class PropSpawnerTab : TabWithIcon
 {
-    public string SelectedProp
-    {
-        set
-        {
-            selectedObject = value;
-
-            // The setter can fire before/independently of ConstructUI, so guard the UI refs.
-            if (spawnBtn != null)
-            {
-                spawnBtn.ButtonText.text = $"Spawn Prop ({value})";
-            }
-
-            RefreshPreview(value);
-        }
-    }
-
     public GameObject InspectedObjectToSpawn
     {
         get
@@ -399,9 +373,7 @@ public class PropSpawnerTab : TabWithIcon
 
     private GameObject scrollView;
     private GameObject scrollViewContent;
-    private string selectedObject;
     private PropCellHandler cellHandler;
-    private ButtonRef spawnBtn;
     private ButtonRef spawnInspectedBtn;
     private ButtonRef inspectBtn;
     private GameObject lastSpawnedProp;
@@ -409,25 +381,9 @@ public class PropSpawnerTab : TabWithIcon
     private InputFieldRef searchInput;
     private GameObject treeContainer;
     private GameObject searchResultsContainer;
-    private readonly List<KeyValuePair<string, string>> flatProps = new(); // <fullAddress, displayName>
-    private readonly List<ButtonRef> searchResultButtons = new();
-
-    // ---- On-demand prop preview (purely local, never network-spawned) ----
-    private const int PreviewLayer = 31;          // dedicated layer the preview camera renders exclusively
-    private const int PreviewTexSize = 256;       // RenderTexture resolution
-    private static readonly Vector3 PreviewWorldPos = new(0f, -5000f, 0f); // far from the live world
-
-    private RawImage previewImage;                // shows the rendered thumbnail
-    private Text previewStatus;                   // "Loading..." / "Preview unavailable"
-
-    private Camera previewCamera;                 // reusable, render-on-demand
-    private RenderTexture previewRT;              // reusable target texture
-    private Light previewLight;                   // reusable directional light
-
-    private AsyncOperationHandle<GameObject> previewHandle; // current load handle
-    private bool previewHandleValid;              // whether previewHandle needs releasing
-    private Coroutine previewRoutine;             // current load coroutine
-    private int previewRequestToken;              // bumped per selection; stale results are ignored
+    private readonly List<KeyValuePair<string, string>> flatProps = new(); // <fullAddress, rawLeafName>
+    // Pool of reusable [pretty-name label + inline Spawn button] rows for search results.
+    private readonly List<SearchResultRow> searchResultRows = new();
 
     public PropSpawnerTab(Sprite icon) : base(icon)
     {
@@ -450,16 +406,14 @@ public class PropSpawnerTab : TabWithIcon
 
         var scrollGroup = UIFactory.CreateUIObject("group", root);
         UIFactory.SetLayoutGroup<HorizontalLayoutGroup>(scrollGroup, true, false, true, true);
-        // Was 563 (filled the whole panel). Shortened to leave room BELOW for the preview (~164) + the
-        // Spawn button (~32) so they stay visible without an outer panel scrollbar. The prop list scrolls
-        // inside this box.
-        UIFactory.SetLayoutElement(scrollGroup, 0, 360, 9999, 0);
+        // The prop list fills the panel; each leaf row carries its own inline Spawn button so there is
+        // no bottom Spawn button to leave room for. The list scrolls inside this box.
+        UIFactory.SetLayoutElement(scrollGroup, 0, 560, 9999, 0);
 
         UIFactory.SetLayoutElement(UIFactory.CreateUIObject("spacer", scrollGroup), 5, 0, 0, 9999);
 
         scrollView = UIFactory.CreateScrollView(scrollGroup, "scroll", out scrollViewContent, out _, HacksUIHelper.BGColor2);
-        // Fill the (now-shortened) scrollGroup; the prop list scrolls inside it. The preview + Spawn
-        // button live below the group and stay visible because the group no longer eats the whole panel.
+        // Fill the scrollGroup; the prop list scrolls inside it.
         UIFactory.SetLayoutElement(scrollView, 0, 0, 9999, 9999);
         UIFactory.SetLayoutElement(scrollViewContent, 0, 0, 9999, 9999);
 
@@ -480,34 +434,8 @@ public class PropSpawnerTab : TabWithIcon
         BuildFlatPropIndex();
 
         UIFactory.SetLayoutElement(UIFactory.CreateUIObject("spacer", scrollGroup), 5, 0, 0, 9999);
-        UIFactory.SetLayoutElement(UIFactory.CreateUIObject("spacer", root), 0, 5, 9999, 0);
-
-        // ---- Prop preview panel (thumbnail + status), sits just above the Spawn button ----
-        var previewGroup = UIFactory.CreateUIObject("propPreview", root);
-        UIFactory.SetLayoutGroup<HorizontalLayoutGroup>(previewGroup, false, false, true, true);
-        UIFactory.SetLayoutElement(previewGroup, 0, 164, 9999, 0);
-
-        previewImage = UIFactory.CreateUIObject("previewImg", previewGroup).AddComponent<RawImage>();
-        UIFactory.SetLayoutElement(previewImage.gameObject, 160, 160, 0, 0);
-
-        previewStatus = UIFactory.CreateLabel(previewGroup, "previewStatus", "Select a prop to preview", TextAnchor.MiddleLeft);
-        UIFactory.SetLayoutElement(previewStatus.gameObject, 0, 160, 9999, 0);
-
-        UIFactory.SetLayoutElement(UIFactory.CreateUIObject("spacer", root), 0, 5, 9999, 0);
-
-        spawnBtn = UIFactory.CreateButton(root, "SpawnBtn", "Spawn Prop", HacksUIHelper.ButtonColor4);
-        spawnBtn.Transform.GetComponent<Image>().sprite = HacksUIHelper.RoundedRect;
-        spawnBtn.OnClick = () =>
-        {
-            if(selectedObject != null && selectedObject != "")
-            {
-                InstantiateSingleProp(selectedObject);
-            }
-        };
-        UIFactory.SetLayoutElement(spawnBtn.GameObject, 0, 32, 9999, 0);
-
         UIFactory.SetLayoutElement(UIFactory.CreateUIObject("spacer", root), 0, 5, 0, 9999);
-            
+
         inspectBtn = UIFactory.CreateButton(root, "inspect", "Inspect Last Spawned Object (Unity Explorer)", HacksUIHelper.ButtonColor4);
         inspectBtn.Transform.GetComponent<Image>().sprite = HacksUIHelper.RoundedRect;
         inspectBtn.OnClick = () =>
@@ -622,51 +550,116 @@ public class PropSpawnerTab : TabWithIcon
         }
     }
 
+    private const int MaxSearchResults = 300;
+
     private void PopulateSearchResults(string query)
     {
-        // Reuse existing result buttons; create more only when needed.
+        // Reuse existing result rows; create more only when needed.
         var matches = new List<KeyValuePair<string, string>>();
+        var capped = false;
 
         foreach (var entry in flatProps)
         {
-            // Match on the leaf (prop) name, case-insensitive.
-            if (entry.Value.IndexOf(query, StringComparison.OrdinalIgnoreCase) >= 0)
+            // Match case-insensitively on BOTH the human-readable (prettified) name and the raw leaf id.
+            var pretty = PrettifyName(entry.Value);
+
+            if (pretty.IndexOf(query, StringComparison.OrdinalIgnoreCase) >= 0 ||
+                entry.Value.IndexOf(query, StringComparison.OrdinalIgnoreCase) >= 0)
             {
                 matches.Add(entry);
 
-                if (matches.Count >= 300) // cap to keep the UI light
+                if (matches.Count >= MaxSearchResults) // cap to keep the UI light
                 {
+                    capped = true;
                     break;
                 }
             }
         }
 
-        // Grow the button pool to fit (each button's OnClick is bound per-match below).
-        while (searchResultButtons.Count < matches.Count)
+        if (capped)
         {
-            var btn = UIFactory.CreateButton(searchResultsContainer, "result", "", HacksUIHelper.ButtonColor);
-            btn.Transform.GetComponent<Image>().sprite = HacksUIHelper.RoundedRect;
-            UIFactory.SetLayoutElement(btn.GameObject, 0, 32, 9999, 0);
-            searchResultButtons.Add(btn);
+            Plugin.LogSource.LogInfo($"[lstwoMODS PropSpawner] search '{query}' produced more than {MaxSearchResults} matches; results truncated to {MaxSearchResults}.");
         }
 
-        // Bind each visible button to a match, hide the rest.
-        for (var i = 0; i < searchResultButtons.Count; i++)
+        // Grow the row pool to fit (each row's Spawn button is rebound per-match below).
+        while (searchResultRows.Count < matches.Count)
         {
-            var btn = searchResultButtons[i];
+            searchResultRows.Add(new SearchResultRow(searchResultsContainer, this));
+        }
+
+        // Bind each visible row to a match, hide the rest.
+        for (var i = 0; i < searchResultRows.Count; i++)
+        {
+            var row = searchResultRows[i];
 
             if (i < matches.Count)
             {
                 var match = matches[i];
-                btn.ButtonText.text = match.Value;
-                btn.OnClick = () => { SelectedProp = match.Key; };
-                btn.GameObject.SetActive(true);
+                // Display the prettified name; keep the RAW full address for spawning.
+                row.Bind(PrettifyName(match.Value), match.Key);
+                row.SetActive(true);
             }
             else
             {
-                btn.GameObject.SetActive(false);
+                row.SetActive(false);
             }
         }
+    }
+
+    // Prettifies a raw leaf id into a human-readable label.
+    //   - takes the bare name after the last '/'  ("Rocks/Diamond_Rock_Large" -> "Diamond_Rock_Large")
+    //   - strips a leading "Artifact_" prefix and the following "<Category>_" segment
+    //       ("Artifact_AncientFossils_Shark Tooth" -> "Shark Tooth", "Artifact_Gold_Gold_Pants" -> "Gold Pants")
+    //   - replaces '_' with ' ', collapses runs of whitespace, trims
+    //       ("Wobbly_Bomb" -> "Wobbly Bomb")
+    // Returns the raw input on any failure so display can never throw.
+    public static string PrettifyName(string raw)
+    {
+        if (string.IsNullOrEmpty(raw))
+        {
+            return raw ?? "";
+        }
+
+        try
+        {
+            var name = raw;
+
+            // Take the bare name after the last '/'.
+            int lastSlash = name.LastIndexOf('/');
+            if (lastSlash >= 0 && lastSlash + 1 < name.Length)
+            {
+                name = name.Substring(lastSlash + 1);
+            }
+
+            // Strip a leading "Artifact_" plus the following "<Category>_" segment.
+            if (name.StartsWith("Artifact_", StringComparison.Ordinal))
+            {
+                name = name.Substring("Artifact_".Length);
+
+                int underscore = name.IndexOf('_');
+                if (underscore >= 0 && underscore + 1 < name.Length)
+                {
+                    name = name.Substring(underscore + 1);
+                }
+            }
+
+            name = name.Replace('_', ' ');
+            name = Regex.Replace(name, @"\s+", " ").Trim();
+
+            return name.Length == 0 ? raw : name;
+        }
+        catch (Exception e)
+        {
+            Plugin.LogSource.LogError($"[lstwoMODS PropSpawner] prettify failed for '{raw}': {e}");
+            return raw;
+        }
+    }
+
+    // Public spawn entry point used by per-row Spawn buttons (tree leaves + search results).
+    // Takes the full raw tree address; spawn mechanics below are unchanged.
+    public void SpawnProp(string fullAddress)
+    {
+        InstantiateSingleProp(fullAddress);
     }
 
     private void InstantiateSingleProp(string prop)
@@ -689,8 +682,7 @@ public class PropSpawnerTab : TabWithIcon
     // Turns a raw tree/search address into the exact Addressables key the game uses.
     // Mirrors what NetworkPrefab.SpawnNetworkPrefab(string) ultimately feeds to
     // Addressables.LoadAssetAsync<GameObject>: drop "./", strip a trailing ".prefab",
-    // then take the substring after the last '/'. Shared by spawn + preview so they
-    // can never drift.
+    // then take the substring after the last '/'.
     private static string NormalizeAddress(string address)
     {
         if (string.IsNullOrEmpty(address))
@@ -744,333 +736,6 @@ public class PropSpawnerTab : TabWithIcon
         lastSpawnedProp = NetworkPrefab.SpawnNetworkPrefab(prop.gameObject, pos, bSendTransform: true).gameObject;
     }
 
-    // ---- Preview rendering -------------------------------------------------
-
-    // Entry point fired from the SelectedProp setter on every selection change.
-    private void RefreshPreview(string rawAddress)
-    {
-        // UI may not be built yet (setter can fire before/independently of ConstructUI).
-        if (previewImage == null)
-        {
-            return;
-        }
-
-        try
-        {
-            // Bump the token so any in-flight load knows it's stale.
-            var token = ++previewRequestToken;
-
-            // Stop a previous coroutine and release a previous handle before starting fresh.
-            if (previewRoutine != null)
-            {
-                Plugin._StopCoroutine(previewRoutine);
-                previewRoutine = null;
-            }
-
-            ReleasePreviewHandle();
-
-            previewImage.texture = null;
-
-            var key = NormalizeAddress(rawAddress);
-
-            if (string.IsNullOrEmpty(key))
-            {
-                SetPreviewStatus("Preview unavailable");
-                return;
-            }
-
-            SetPreviewStatus("Loading...");
-
-            previewRoutine = Plugin._StartCoroutine(LoadPreviewRoutine(key, token));
-        }
-        catch (Exception e)
-        {
-            Plugin.LogSource.LogError($"[lstwoMODS PropSpawner] preview refresh failed: {e}");
-            SetPreviewStatus("Preview unavailable");
-        }
-    }
-
-    private IEnumerator LoadPreviewRoutine(string key, int token)
-    {
-        AsyncOperationHandle<GameObject> handle = default;
-        var started = false;
-
-        // Kick off the Addressables load (NOT inside try/catch with a yield in it).
-        try
-        {
-            handle = Addressables.LoadAssetAsync<GameObject>(key);
-            previewHandle = handle;
-            previewHandleValid = true;
-            started = true;
-        }
-        catch (Exception e)
-        {
-            Plugin.LogSource.LogError($"[lstwoMODS PropSpawner] preview load start failed for '{key}': {e}");
-
-            if (token == previewRequestToken)
-            {
-                SetPreviewStatus("Preview unavailable");
-            }
-        }
-
-        // C# forbids 'yield' inside a catch clause, so bail out here instead.
-        if (!started)
-        {
-            yield break;
-        }
-
-        // Wait for completion (yields cannot live inside a try/catch with a catch clause).
-        while (!handle.IsDone)
-        {
-            // A newer selection arrived — abandon this one.
-            if (token != previewRequestToken)
-            {
-                yield break;
-            }
-
-            yield return null;
-        }
-
-        // Stale result: a newer request superseded us while loading.
-        if (token != previewRequestToken)
-        {
-            yield break;
-        }
-
-        previewRoutine = null;
-
-        if (handle.Status != AsyncOperationStatus.Succeeded || handle.Result == null)
-        {
-            SetPreviewStatus("Preview unavailable");
-            ReleasePreviewHandle();
-            yield break;
-        }
-
-        // Instantiate + neutralize + render, all crash-safe.
-        try
-        {
-            RenderPreview(handle.Result);
-        }
-        catch (Exception e)
-        {
-            Plugin.LogSource.LogError($"[lstwoMODS PropSpawner] preview render failed for '{key}': {e}");
-            SetPreviewStatus("Preview unavailable");
-        }
-        finally
-        {
-            // The asset is fully consumed once rendered; release the handle either way.
-            ReleasePreviewHandle();
-        }
-    }
-
-    private void RenderPreview(GameObject prefab)
-    {
-        GameObject instance = null;
-
-        try
-        {
-            instance = UnityEngine.Object.Instantiate(prefab);
-
-            // Park it far away from the live world.
-            instance.transform.position = PreviewWorldPos;
-
-            // Neutralize anything that could run/interfere: scripts, physics, colliders.
-            SetLayerRecursively(instance.transform, PreviewLayer);
-
-            foreach (var mb in instance.GetComponentsInChildren<MonoBehaviour>(true))
-            {
-                if (mb != null)
-                {
-                    try { mb.enabled = false; } catch { }
-                }
-            }
-
-            foreach (var rb in instance.GetComponentsInChildren<Rigidbody>(true))
-            {
-                if (rb != null)
-                {
-                    try { rb.isKinematic = true; rb.detectCollisions = false; } catch { }
-                }
-            }
-
-            foreach (var col in instance.GetComponentsInChildren<Collider>(true))
-            {
-                if (col != null)
-                {
-                    try { col.enabled = false; } catch { }
-                }
-            }
-
-            // Artifacts & some props ship with their Renderer DISABLED (the mesh is only revealed when
-            // the item is collected/used). Force-enable every renderer — and activate its GameObject if
-            // the prefab left it inactive — so the preview both FRAMES and DRAWS them.
-            var renderers = instance.GetComponentsInChildren<Renderer>(true);
-            foreach (var r in renderers)
-            {
-                if (r == null) continue;
-                try
-                {
-                    if (!r.gameObject.activeSelf) r.gameObject.SetActive(true);
-                    r.enabled = true;
-                }
-                catch { }
-            }
-
-            // Compute combined world-space bounds from all (now-enabled) renderers.
-            bool hasBounds = false;
-            Bounds bounds = new(PreviewWorldPos, Vector3.zero);
-
-            foreach (var r in renderers)
-            {
-                if (r == null)
-                {
-                    continue;
-                }
-
-                if (!hasBounds)
-                {
-                    bounds = r.bounds;
-                    hasBounds = true;
-                }
-                else
-                {
-                    bounds.Encapsulate(r.bounds);
-                }
-            }
-
-            if (!hasBounds)
-            {
-                SetPreviewStatus("Preview unavailable");
-                return;
-            }
-
-            EnsureRenderObjects();
-
-            // Frame the bounds with the perspective preview camera.
-            var size = bounds.size;
-            var maxExtent = Mathf.Max(size.x, Mathf.Max(size.y, size.z));
-
-            if (maxExtent <= 0.0001f)
-            {
-                maxExtent = 1f;
-            }
-
-            var fov = previewCamera.fieldOfView * Mathf.Deg2Rad;
-            // Distance so the largest extent fits, with a little margin.
-            var distance = (maxExtent * 1.25f) / (2f * Mathf.Tan(fov * 0.5f));
-            distance += maxExtent; // back off a touch more so corners stay inside
-
-            // Look from a 3/4 angle for a pleasant thumbnail.
-            var dir = new Vector3(0.5f, 0.4f, -1f).normalized;
-            previewCamera.transform.position = bounds.center - dir * distance;
-            previewCamera.transform.LookAt(bounds.center);
-            previewCamera.nearClipPlane = Mathf.Max(0.01f, distance - maxExtent * 4f);
-            previewCamera.farClipPlane = distance + maxExtent * 8f;
-
-            if (previewLight != null)
-            {
-                previewLight.transform.position = bounds.center;
-                previewLight.transform.rotation = Quaternion.LookRotation(new Vector3(0.3f, -0.6f, 0.5f));
-            }
-
-            previewCamera.targetTexture = previewRT;
-            previewCamera.Render();
-
-            previewImage.texture = previewRT;
-            SetPreviewStatus("");
-        }
-        finally
-        {
-            if (instance != null)
-            {
-                UnityEngine.Object.Destroy(instance);
-            }
-        }
-    }
-
-    // Lazily creates the ONE reusable camera + render texture + light.
-    private void EnsureRenderObjects()
-    {
-        if (previewRT == null)
-        {
-            previewRT = new RenderTexture(PreviewTexSize, PreviewTexSize, 16, RenderTextureFormat.ARGB32);
-            previewRT.Create();
-        }
-
-        if (previewCamera == null)
-        {
-            var camGO = new GameObject("lstwoMODS_PropPreviewCamera");
-            UnityEngine.Object.DontDestroyOnLoad(camGO);
-            camGO.transform.position = PreviewWorldPos;
-
-            previewCamera = camGO.AddComponent<Camera>();
-            previewCamera.enabled = false; // render on demand only
-            previewCamera.clearFlags = CameraClearFlags.SolidColor;
-            previewCamera.backgroundColor = new Color(0.1f, 0.1f, 0.12f, 1f);
-            previewCamera.cullingMask = 1 << PreviewLayer; // ONLY the preview layer
-            previewCamera.orthographic = false;
-            previewCamera.fieldOfView = 35f;
-            previewCamera.nearClipPlane = 0.05f;
-            previewCamera.farClipPlane = 10000f;
-        }
-
-        if (previewLight == null)
-        {
-            var lightGO = new GameObject("lstwoMODS_PropPreviewLight");
-            UnityEngine.Object.DontDestroyOnLoad(lightGO);
-            lightGO.transform.position = PreviewWorldPos;
-
-            previewLight = lightGO.AddComponent<Light>();
-            previewLight.type = LightType.Directional;
-            previewLight.cullingMask = 1 << PreviewLayer;
-            previewLight.intensity = 1.1f;
-            previewLight.transform.rotation = Quaternion.Euler(45f, -30f, 0f);
-        }
-    }
-
-    private static void SetLayerRecursively(Transform t, int layer)
-    {
-        if (t == null)
-        {
-            return;
-        }
-
-        t.gameObject.layer = layer;
-
-        for (var i = 0; i < t.childCount; i++)
-        {
-            SetLayerRecursively(t.GetChild(i), layer);
-        }
-    }
-
-    private void ReleasePreviewHandle()
-    {
-        if (previewHandleValid)
-        {
-            previewHandleValid = false;
-
-            try
-            {
-                if (previewHandle.IsValid())
-                {
-                    Addressables.Release(previewHandle);
-                }
-            }
-            catch (Exception e)
-            {
-                Plugin.LogSource.LogError($"[lstwoMODS PropSpawner] preview handle release failed: {e}");
-            }
-        }
-    }
-
-    private void SetPreviewStatus(string text)
-    {
-        if (previewStatus != null)
-        {
-            previewStatus.text = text;
-        }
-    }
-
     public override void RefreshUI() { }
 
     public override void UpdateUI() { }
@@ -1096,6 +761,12 @@ public class PropCell
     private Text text;
     private ButtonRef button;
     private GameObject childGroup;
+
+    // Leaf-only: a [pretty-name label + inline Spawn button] row, built lazily in ConfigureCell(string).
+    private GameObject leafRow;
+    private Text leafLabel;
+    private ButtonRef leafSpawnBtn;
+    private string fullAddress; // RAW concatenated tree address used for spawning
 
     public GameObject CreateContent(GameObject parent)
     {
@@ -1123,21 +794,8 @@ public class PropCell
     {
         if (state == PropCellState.String)
         {
-            var propAddress = singleProp;
-            var currentParent = parentCell;
-
-            while(true)
-            {
-                if (currentParent == null)
-                {
-                    break;
-                }
-
-                propAddress = currentParent.propDictEntry.Key + propAddress;
-                currentParent = currentParent.parentCell;
-            }
-
-            parentTab.SelectedProp = propAddress;
+            // Leaves spawn via their inline Spawn button; this only fires from the fallback header button.
+            parentTab.SpawnProp(fullAddress ?? BuildFullAddress());
         }
         else
         {
@@ -1187,8 +845,71 @@ public class PropCell
         this.parentCell = parentCell;
         singleProp = propString;
         this.parentTab = parentTab;
-        text.text = propString;
         state = PropCellState.String;
+
+        try
+        {
+            // Compute the full RAW address (every ancestor dict key + the leaf string) — identical to
+            // what the old select-then-spawn produced — and keep it for the inline Spawn button.
+            fullAddress = BuildFullAddress();
+
+            // Leaves don't use the generic header button (only categories do); hide it.
+            if (button != null)
+            {
+                button.GameObject.SetActive(false);
+            }
+
+            // Build the [pretty-name label + fixed-width Spawn button] row once, then just rebind text.
+            if (leafRow == null)
+            {
+                leafRow = UIFactory.CreateUIObject("leafRow", UIRoot);
+                UIFactory.SetLayoutGroup<HorizontalLayoutGroup>(leafRow, false, false, true, true, 6, 0, 0, 0, 0);
+                UIFactory.SetLayoutElement(leafRow, 0, 32, 9999, 0);
+
+                leafLabel = UIFactory.CreateLabel(leafRow, "leafLabel", "", TextAnchor.MiddleLeft);
+                UIFactory.SetLayoutElement(leafLabel.gameObject, 0, 32, 9999, 0);
+
+                leafSpawnBtn = UIFactory.CreateButton(leafRow, "leafSpawn", "Spawn", HacksUIHelper.ButtonColor4);
+                leafSpawnBtn.Transform.GetComponent<Image>().sprite = HacksUIHelper.RoundedRect;
+                UIFactory.SetLayoutElement(leafSpawnBtn.GameObject, 70, 32, 0, 0);
+            }
+
+            leafLabel.text = PropSpawnerTab.PrettifyName(propString);
+
+            var addressToSpawn = fullAddress;
+            leafSpawnBtn.OnClick = () => parentTab.SpawnProp(addressToSpawn);
+            leafRow.SetActive(true);
+        }
+        catch (Exception e)
+        {
+            Plugin.LogSource.LogError($"[lstwoMODS PropSpawner] leaf row build failed for '{propString}': {e}");
+
+            // Fall back to the plain header button so the prop is still spawnable.
+            if (button != null)
+            {
+                button.GameObject.SetActive(true);
+            }
+
+            if (text != null)
+            {
+                text.text = PropSpawnerTab.PrettifyName(propString);
+            }
+        }
+    }
+
+    // Walks the parentCell chain, prepending each ancestor's dictionary key to the leaf string.
+    private string BuildFullAddress()
+    {
+        var propAddress = singleProp;
+        var currentParent = parentCell;
+
+        while (currentParent != null)
+        {
+            propAddress = currentParent.propDictEntry.Key + propAddress;
+            currentParent = currentParent.parentCell;
+        }
+
+        return propAddress;
     }
 }
 
@@ -1286,4 +1007,50 @@ public enum PropCellState
     DictionaryChildren,
     StringChildren,
     String
+}
+
+// A reusable search-result row: a flexible-width pretty-name label + a fixed-width inline Spawn button,
+// matching the leaf row format used in the collapsible tree.
+public class SearchResultRow
+{
+    private readonly GameObject root;
+    private readonly Text label;
+    private readonly ButtonRef spawnBtn;
+    private readonly PropSpawnerTab parentTab;
+    private string fullAddress; // RAW full address used for spawning
+
+    public SearchResultRow(GameObject parent, PropSpawnerTab parentTab)
+    {
+        this.parentTab = parentTab;
+
+        root = UIFactory.CreateUIObject("resultRow", parent);
+        UIFactory.SetLayoutGroup<HorizontalLayoutGroup>(root, false, false, true, true, 6, 0, 0, 0, 0);
+        UIFactory.SetLayoutElement(root, 0, 32, 9999, 0);
+
+        label = UIFactory.CreateLabel(root, "resultLabel", "", TextAnchor.MiddleLeft);
+        UIFactory.SetLayoutElement(label.gameObject, 0, 32, 9999, 0);
+
+        spawnBtn = UIFactory.CreateButton(root, "resultSpawn", "Spawn", HacksUIHelper.ButtonColor4);
+        spawnBtn.Transform.GetComponent<Image>().sprite = HacksUIHelper.RoundedRect;
+        UIFactory.SetLayoutElement(spawnBtn.GameObject, 70, 32, 0, 0);
+        spawnBtn.OnClick = () =>
+        {
+            if (!string.IsNullOrEmpty(fullAddress))
+            {
+                parentTab.SpawnProp(fullAddress);
+            }
+        };
+    }
+
+    // displayName = prettified label; rawFullAddress = RAW address fed to the spawn path.
+    public void Bind(string displayName, string rawFullAddress)
+    {
+        fullAddress = rawFullAddress;
+        label.text = displayName;
+    }
+
+    public void SetActive(bool active)
+    {
+        root.SetActive(active);
+    }
 }
