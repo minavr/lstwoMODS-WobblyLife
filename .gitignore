@@ -408,3 +408,5 @@ paths.ps1
 
 /Thunderstore/
 /Thunderstore/*
+# Local absolute paths config for the Linux scripts (machine-specific)
+paths.sh

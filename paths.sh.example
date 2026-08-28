@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+# Machine-specific paths. Copy to paths.sh and adjust. paths.sh is gitignored.
+WORKSPACE="$HOME/Workspace/mikys-mods"
+CORE_PROJECT="$WORKSPACE/lstwoMODS-Core/lstwoMODS_Core.csproj"
+CORE_OUTPUT="$WORKSPACE/lstwoMODS-Core/bin/Release/net472"
+OVERLAY_PROJECT="$WORKSPACE/lstwoMODS-Core/lstwoMODS_Overlay/lstwoMODS_Overlay.csproj"
+GAME_DIR="$HOME/Games/WobblyLife-v0.9.6-winter2024"
+GAME_PLUGINS="$GAME_DIR/BepInEx/plugins"
+# The .NET 10 SDK: upstream uses the C# `field` keyword, which SDK 8 cannot compile.
+DOTNET="$HOME/.dotnet/dotnet"
